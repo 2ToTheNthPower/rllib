@@ -15,12 +15,7 @@ from rllib.utils.actor_manager import FaultAwareApply, FaultTolerantActorManager
 def load_random_numbers():
     """Loads deterministic random numbers from data file."""
     rllib_dir = Path(__file__).parent.parent.parent
-    pkl_file = os.path.join(
-        rllib_dir,
-        "utils",
-        "tests",
-        "random_numbers.pkl",
-    )
+    pkl_file = os.path.join(os.path.dirname(__file__), "random_numbers.pkl")
     with open(pkl_file, "rb") as f:
         return pickle.load(f)
 

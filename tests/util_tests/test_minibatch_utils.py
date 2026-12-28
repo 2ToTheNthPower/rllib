@@ -14,7 +14,8 @@ from rllib.utils.test_utils import check
 from rllib.utils.torch_utils import convert_to_torch_tensor
 
 tf1, tf, tfv = try_import_tf()
-tf1.enable_eager_execution()
+if tf1 is not None:
+    tf1.enable_eager_execution()
 
 CONFIGS = [
     {"minibatch_size": 256, "num_epochs": 30, "agent_steps": (1652, 1463)},

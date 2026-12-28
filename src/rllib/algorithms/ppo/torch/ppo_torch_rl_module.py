@@ -7,3 +7,7 @@ deprecation_warning(
     "DefaultPPOTorchRLModule",
     error=False,
 )
+
+from rllib.algorithms.ppo.torch.default_ppo_torch_rl_module import (
+    DefaultPPOTorchRLModule as PPOTorchRLModule,  # noqa: F401, TC001
+)

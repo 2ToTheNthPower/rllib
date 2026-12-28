@@ -12,6 +12,7 @@ from rllib.core.distribution.torch.torch_distribution import (
 )
 from rllib.core.rl_module.apis import InferenceOnlyAPI
 from rllib.core.rl_module.rl_module import RLModule
+from rllib.core.rl_module.torch.torch_compile_config import TorchCompileConfig  # noqa: F401, TC001
 from rllib.utils.annotations import OverrideToImplementCustomLogic, override
 from rllib.utils.framework import try_import_torch
 from rllib.utils.numpy import convert_to_numpy
@@ -23,7 +24,6 @@ from rllib.utils.torch_utils import (
 if TYPE_CHECKING:
     from collections.abc import Collection
 
-    from rllib.core.rl_module.torch.torch_compile_config import TorchCompileConfig
     from rllib.utils.typing import StateDict
 
 torch, nn = try_import_torch()

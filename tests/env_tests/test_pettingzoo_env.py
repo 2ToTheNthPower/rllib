@@ -3,7 +3,7 @@ import unittest
 import ray
 from numpy import float32
 from pettingzoo.butterfly import pistonball_v6
-from pettingzoo.mpe import simple_spread_v3
+from mpe2 import simple_spread_v4 as simple_spread_v3
 from ray.tune.registry import register_env
 from supersuit import (
     color_reduction_v0,
