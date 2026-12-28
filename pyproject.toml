@@ -1,0 +1,24 @@
+[project]
+name = "rllib"
+version = "0.1.0"
+description = "A standalone copy of ray RLLib"
+readme = "README.md"
+authors = [{ name = "2ToTheNthPower", email = "NA" }]
+requires-python = ">=3.11"
+dependencies = [
+  "gymnasium>=1.4.0",
+  "numpy>=2.4.6",
+  "optree>=0.20.0",
+  "ray[tune]>=2.61.0",
+  "torch>=2.16.0",
+]
+
+[project.scripts]
+rllib = "rllib:main"
+
+[build-system]
+requires = ["uv_build>=0.12.0,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = ["pytest>=9.2.0", "pytest-sugar>=1.1.1", "ruff>=0.17.8", "ty>=1.5.0"]
