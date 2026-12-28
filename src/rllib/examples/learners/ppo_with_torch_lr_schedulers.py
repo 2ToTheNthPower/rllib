@@ -49,11 +49,13 @@ With `--lr-const-factor=0.1`, `--lr-const-iters=10, and `--lr-exp_decay=0.3`.
 +------------------------+------------------------+------------------------+
 """
 
+from __future__ import annotations
+
 import functools
+from typing import TYPE_CHECKING
 
 import numpy as np
 
-from rllib.algorithms.algorithm import Algorithm
 from rllib.algorithms.ppo import PPOConfig
 from rllib.callbacks.callbacks import RLlibCallback
 from rllib.core import DEFAULT_MODULE_ID
@@ -70,7 +72,10 @@ from rllib.utils.metrics import (
     EVALUATION_RESULTS,
     NUM_ENV_STEPS_SAMPLED_LIFETIME,
 )
-from rllib.utils.metrics.metrics_logger import MetricsLogger
+
+if TYPE_CHECKING:
+    from rllib.algorithms.algorithm import Algorithm
+    from rllib.utils.metrics.metrics_logger import MetricsLogger
 
 torch, _ = try_import_torch()
 
@@ -79,7 +84,7 @@ class LRChecker(RLlibCallback):
     def on_algorithm_init(
         self,
         *,
-        algorithm: "Algorithm",
+        algorithm: Algorithm,
         metrics_logger: MetricsLogger | None = None,
         **kwargs,
     ) -> None:
@@ -105,7 +110,7 @@ class LRChecker(RLlibCallback):
     def on_train_result(
         self,
         *,
-        algorithm: "Algorithm",
+        algorithm: Algorithm,
         metrics_logger: MetricsLogger | None = None,
         result: dict,
         **kwargs,

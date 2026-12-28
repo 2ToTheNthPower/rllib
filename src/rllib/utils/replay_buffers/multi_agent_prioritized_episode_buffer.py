@@ -1,13 +1,13 @@
+from __future__ import annotations
+
 import copy
 import hashlib
 from collections import defaultdict, deque
-from typing import Union
+from typing import TYPE_CHECKING
 
 import numpy as np
 import scipy
-from numpy.typing import NDArray
 
-from rllib.env.multi_agent_episode import MultiAgentEpisode
 from rllib.env.single_agent_episode import SingleAgentEpisode
 from rllib.execution.segment_tree import MinSegmentTree, SumSegmentTree
 from rllib.utils import force_list
@@ -18,7 +18,12 @@ from rllib.utils.replay_buffers.multi_agent_episode_buffer import (
 from rllib.utils.replay_buffers.prioritized_episode_buffer import (
     PrioritizedEpisodeReplayBuffer,
 )
-from rllib.utils.typing import ModuleID
+
+if TYPE_CHECKING:
+    from numpy.typing import NDArray
+
+    from rllib.env.multi_agent_episode import MultiAgentEpisode
+    from rllib.utils.typing import ModuleID
 
 
 class MultiAgentPrioritizedEpisodeReplayBuffer(
@@ -189,7 +194,7 @@ class MultiAgentPrioritizedEpisodeReplayBuffer(
     @override(MultiAgentEpisodeReplayBuffer)
     def add(
         self,
-        episodes: Union[list["MultiAgentEpisode"], "MultiAgentEpisode"],
+        episodes: list[MultiAgentEpisode] | MultiAgentEpisode,
         weight: float | dict[ModuleID, float] | None = None,
     ) -> None:
         """Adds incoming episodes to the replay buffer.
@@ -233,7 +238,7 @@ class MultiAgentPrioritizedEpisodeReplayBuffer(
         # Calculate the total number of environment timesteps in the new episodes.
         # Note, we need the potential new sum of timesteps to decide whether to
         # evict episodes.
-        total_env_timesteps = sum([eps.env_steps() for eps in episodes])
+        total_env_timesteps = sum(eps.env_steps() for eps in episodes)
         self._num_timesteps += total_env_timesteps
         self._num_timesteps_added += total_env_timesteps
 
@@ -455,7 +460,7 @@ class MultiAgentPrioritizedEpisodeReplayBuffer(
         modules_to_sample: list[ModuleID] | None = None,
         beta: float = 0.0,
         **kwargs,
-    ) -> list["MultiAgentEpisode"] | list["SingleAgentEpisode"]:
+    ) -> list[MultiAgentEpisode] | list[SingleAgentEpisode]:
         """Samples a list of episodes with multi-agent transitions.
 
         This sampling method also adds (importance sampling) weights to the returned
@@ -808,7 +813,7 @@ class MultiAgentPrioritizedEpisodeReplayBuffer(
         include_extra_model_outputs: bool,
         modules_to_sample: list[ModuleID] | None,
         beta: float | None,
-    ) -> list["SingleAgentEpisode"]:
+    ) -> list[SingleAgentEpisode]:
         """Samples a single-agent episode list with independent transitions.
 
         Note, independent sampling means that each module samples its transitions

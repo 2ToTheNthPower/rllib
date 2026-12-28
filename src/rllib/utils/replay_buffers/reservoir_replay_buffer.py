@@ -1,17 +1,17 @@
-import random
-from typing import Any
+from __future__ import annotations
 
-import psutil  # noqa E402
+import random
+from typing import TYPE_CHECKING, Any
 
 # Import ray before psutil will make sure we use psutil's bundled version
-import ray  # noqa F401
-
 from rllib.utils.annotations import ExperimentalAPI, override
 from rllib.utils.replay_buffers.replay_buffer import (
     ReplayBuffer,
     warn_replay_capacity,
 )
-from rllib.utils.typing import SampleBatchType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import SampleBatchType
 
 
 # __sphinx_doc_reservoir_buffer__begin__

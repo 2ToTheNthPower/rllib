@@ -1,5 +1,7 @@
+from __future__ import annotations
+
 import unittest
-from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 import numpy as np
 import ray
@@ -8,6 +10,9 @@ from scipy.stats import norm
 from rllib.algorithms import ppo
 from rllib.utils.numpy import fc, one_hot
 from rllib.utils.test_utils import check
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 
 def _get_expected_logp(

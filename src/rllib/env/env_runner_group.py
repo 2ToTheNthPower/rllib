@@ -1,22 +1,19 @@
+from __future__ import annotations
+
 import importlib.util
 import logging
 import os
-from collections.abc import Callable, Collection
 from typing import (
     TYPE_CHECKING,
     Any,
-    Optional,
     TypeVar,
-    Union,
 )
 
-import gymnasium as gym
 import ray
 from ray._common.deprecation import (
     DEPRECATED_VALUE,
     deprecation_warning,
 )
-from ray.actor import ActorHandle
 from ray.exceptions import RayActorError
 from ray.util.annotations import DeveloperAPI
 
@@ -28,31 +25,37 @@ from rllib.core import (
 )
 from rllib.core.learner import LearnerGroup
 from rllib.core.rl_module import validate_module_id
-from rllib.core.rl_module.rl_module import RLModuleSpec
-from rllib.env.base_env import BaseEnv
-from rllib.env.env_context import EnvContext
-from rllib.env.env_runner import EnvRunner
 from rllib.evaluation.rollout_worker import RolloutWorker
 from rllib.offline import get_dataset_and_shards
-from rllib.policy.policy import Policy, PolicyState
 from rllib.utils.actor_manager import FaultTolerantActorManager
 from rllib.utils.annotations import OldAPIStack
 from rllib.utils.framework import try_import_tf
 from rllib.utils.metrics import NUM_ENV_STEPS_SAMPLED_LIFETIME, WEIGHTS_SEQ_NO
-from rllib.utils.typing import (
-    AgentID,
-    EnvCreator,
-    EnvType,
-    EpisodeID,
-    PartialAlgorithmConfigDict,
-    PolicyID,
-    SampleBatchType,
-    TensorType,
-)
 
 if TYPE_CHECKING:
+    from collections.abc import Callable, Collection
+
+    import gymnasium as gym
+    from ray.actor import ActorHandle
+
     from rllib.algorithms.algorithm_config import AlgorithmConfig
     from rllib.connectors.connector_v2 import ConnectorV2
+    from rllib.core.rl_module.rl_module import RLModuleSpec
+    from rllib.env.base_env import BaseEnv
+    from rllib.env.env_context import EnvContext
+    from rllib.env.env_runner import EnvRunner
+    from rllib.policy.policy import Policy
+    from rllib.utils.typing import (
+        AgentID,
+        EnvCreator,
+        EnvType,
+        EpisodeID,
+        PartialAlgorithmConfigDict,
+        PolicyID,
+        PolicyState,
+        SampleBatchType,
+        TensorType,
+    )
 
 tf1, tf, tfv = try_import_tf()
 
@@ -75,7 +78,7 @@ class EnvRunnerGroup:
         env_creator: EnvCreator | None = None,
         validate_env: Callable[[EnvType], None] | None = None,
         default_policy_class: type[Policy] | None = None,
-        config: Optional["AlgorithmConfig"] = None,
+        config: AlgorithmConfig | None = None,
         local_env_runner: bool = True,
         logdir: str | None = None,
         _setup: bool = True,
@@ -237,7 +240,7 @@ class EnvRunnerGroup:
         self,
         *,
         validate_env: Callable[[EnvType], None] | None = None,
-        config: Optional["AlgorithmConfig"] = None,
+        config: AlgorithmConfig | None = None,
         num_env_runners: int = 0,
         local_env_runner: bool = True,
     ):
@@ -380,7 +383,7 @@ class EnvRunnerGroup:
     def _merge_env_runner_connector_states(
         self,
         *,
-        config: "AlgorithmConfig",
+        config: AlgorithmConfig,
         connector_states: list[dict[str, Any]] | None,
         from_worker: EnvRunner | None,
         env_to_module,
@@ -470,7 +473,7 @@ class EnvRunnerGroup:
     def get_merged_env_runner_state(
         self,
         *,
-        config: "AlgorithmConfig",
+        config: AlgorithmConfig,
         rl_module_state: dict[str, Any],
         connector_states: list[dict[str, Any]] | None = None,
         env_steps_sampled: int | None = None,
@@ -520,14 +523,14 @@ class EnvRunnerGroup:
     def sync_env_runner_states(
         self,
         *,
-        config: "AlgorithmConfig",
+        config: AlgorithmConfig,
         from_worker: EnvRunner | None = None,
         env_steps_sampled: int | None = None,
         connector_states: list[dict[str, Any]] | None = None,
         rl_module_state: dict[str, Any] | None = None,
         env_runner_indices_to_update: list[int] | None = None,
-        env_to_module: Optional["ConnectorV2"] = None,
-        module_to_env: Optional["ConnectorV2"] = None,
+        env_to_module: ConnectorV2 | None = None,
+        module_to_env: ConnectorV2 | None = None,
     ) -> None:
         """Synchronizes the connectors of this EnvRunnerGroup's EnvRunners.
 
@@ -710,7 +713,7 @@ class EnvRunnerGroup:
     def sync_weights(
         self,
         policies: list[PolicyID] | None = None,
-        from_worker_or_learner_group: Union[EnvRunner, "LearnerGroup"] | None = None,
+        from_worker_or_learner_group: EnvRunner | LearnerGroup | None = None,
         to_worker_indices: list[int] | None = None,
         global_vars: dict[str, TensorType] | None = None,
         timeout_seconds: float | None = 0.0,
@@ -1246,7 +1249,7 @@ class EnvRunnerGroup:
         *,
         observation_space: gym.spaces.Space | None = None,
         action_space: gym.spaces.Space | None = None,
-        config: Union["AlgorithmConfig", PartialAlgorithmConfigDict] | None = None,
+        config: AlgorithmConfig | PartialAlgorithmConfigDict | None = None,
         policy_state: PolicyState | None = None,
         policy_mapping_fn: Callable[[AgentID, EpisodeID], PolicyID] | None = None,
         policies_to_train: Collection[PolicyID]
@@ -1382,7 +1385,7 @@ class EnvRunnerGroup:
         worker_index: int,
         num_workers: int,
         recreated_worker: bool = False,
-        config: "AlgorithmConfig",
+        config: AlgorithmConfig,
         spaces: dict[PolicyID, tuple[gym.spaces.Space, gym.spaces.Space]] | None = None,
     ) -> EnvRunner | ActorHandle:
         kwargs = {

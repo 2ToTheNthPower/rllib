@@ -1,10 +1,11 @@
+from __future__ import annotations
+
 import abc
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ray.util.annotations import DeveloperAPI
 
 from rllib.core.learner.utils import make_target_network
-from rllib.core.models.base import Encoder, Model
 from rllib.core.rl_module.apis import InferenceOnlyAPI, QNetAPI, TargetNetworkAPI
 from rllib.core.rl_module.rl_module import RLModule
 from rllib.utils.annotations import (
@@ -12,7 +13,10 @@ from rllib.utils.annotations import (
     override,
 )
 from rllib.utils.schedules.scheduler import Scheduler
-from rllib.utils.typing import NetworkType, TensorType
+
+if TYPE_CHECKING:
+    from rllib.core.models.base import Encoder, Model
+    from rllib.utils.typing import NetworkType, TensorType
 
 QF_PREDS = "qf_preds"
 ATOMS = "atoms"

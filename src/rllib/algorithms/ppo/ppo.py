@@ -8,6 +8,8 @@ See `ppo_[tf|torch]_policy.py` for the definition of the policy loss.
 Detailed documentation: https://docs.ray.io/en/latest/rllib/algorithms.html#ppo
 """
 
+from __future__ import annotations
+
 import logging
 from typing import TYPE_CHECKING, Any, Self
 
@@ -25,7 +27,6 @@ from rllib.execution.train_ops import (
     multi_gpu_train_one_step,
     train_one_step,
 )
-from rllib.policy.policy import Policy
 from rllib.utils.annotations import OldAPIStack, override
 from rllib.utils.metrics import (
     ALL_MODULES,
@@ -43,10 +44,11 @@ from rllib.utils.metrics import (
 )
 from rllib.utils.metrics.learner_info import LEARNER_STATS_KEY
 from rllib.utils.schedules.scheduler import Scheduler
-from rllib.utils.typing import ResultDict
 
 if TYPE_CHECKING:
     from rllib.core.learner.learner import Learner
+    from rllib.policy.policy import Policy
+    from rllib.utils.typing import ResultDict
 
 
 logger = logging.getLogger(__name__)
@@ -157,7 +159,7 @@ class PPOConfig(AlgorithmConfig):
             )
 
     @override(AlgorithmConfig)
-    def get_default_learner_class(self) -> type["Learner"] | str:
+    def get_default_learner_class(self) -> type[Learner] | str:
         if self.framework_str == "torch":
             from rllib.algorithms.ppo.torch.ppo_torch_learner import (
                 PPOTorchLearner,

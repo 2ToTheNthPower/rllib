@@ -1,13 +1,18 @@
+from __future__ import annotations
+
 import json
+from typing import TYPE_CHECKING
 
 import numpy as np
 import torch
 from ray import serve
 from ray.serve.schema import LoggingConfig
-from starlette.requests import Request
 
 from rllib.core import Columns
 from rllib.core.rl_module.rl_module import RLModule
+
+if TYPE_CHECKING:
+    from starlette.requests import Request
 
 
 @serve.deployment(logging_config=LoggingConfig(log_level="WARN"))

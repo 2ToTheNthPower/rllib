@@ -1,15 +1,16 @@
+from __future__ import annotations
+
 import logging
 import math
-from typing import Optional
+from typing import TYPE_CHECKING
 
-import gymnasium as gym
 import numpy as np
 import ray
 from ray._common.deprecation import Deprecated
 from ray.util.debug import log_once
 
 from rllib.models.modelv2 import ModelV2
-from rllib.policy.policy import Policy, PolicySpec, PolicyState
+from rllib.policy.policy import Policy, PolicySpec
 from rllib.policy.rnn_sequencing import pad_batch_to_sequences_of_same_size
 from rllib.policy.sample_batch import SampleBatch
 from rllib.utils import force_list, tree
@@ -26,12 +27,17 @@ from rllib.utils.metrics.learner_info import LEARNER_STATS_KEY
 from rllib.utils.spaces.space_utils import normalize_action
 from rllib.utils.tf_run_builder import _TFRunBuilder
 from rllib.utils.tf_utils import TensorFlowVariables, get_gpu_devices
-from rllib.utils.typing import (
-    AlgorithmConfigDict,
-    LocalOptimizer,
-    ModelGradients,
-    TensorType,
-)
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+
+    from rllib.utils.typing import (
+        AlgorithmConfigDict,
+        LocalOptimizer,
+        ModelGradients,
+        PolicyState,
+        TensorType,
+    )
 
 tf1, tf, tfv = try_import_tf()
 logger = logging.getLogger(__name__)
@@ -83,7 +89,7 @@ class TFPolicy(Policy):
         observation_space: gym.spaces.Space,
         action_space: gym.spaces.Space,
         config: AlgorithmConfigDict,
-        sess: "tf1.Session",
+        sess: tf1.Session,
         obs_input: TensorType,
         sampled_action: TensorType,
         loss: TensorType | list[TensorType],
@@ -468,7 +474,7 @@ class TFPolicy(Policy):
         return builder.get(fetches)
 
     @staticmethod
-    def _tf1_from_state_helper(state: PolicyState) -> "Policy":
+    def _tf1_from_state_helper(state: PolicyState) -> Policy:
         """Recovers a TFPolicy from a state object.
 
         The `state` of an instantiated TFPolicy can be retrieved by calling its
@@ -588,8 +594,8 @@ class TFPolicy(Policy):
                 sd = signature_def_map[
                     tf1.saved_model.signature_constants.DEFAULT_SERVING_SIGNATURE_DEF_KEY
                 ]
-                inputs = [v.name for k, v in sd.inputs.items()]
-                outputs = [v.name for k, v in sd.outputs.items()]
+                inputs = [v.name for v in sd.inputs.values()]
+                outputs = [v.name for v in sd.outputs.values()]
 
                 from tf2onnx import tf_loader
 
@@ -638,7 +644,7 @@ class TFPolicy(Policy):
                 return self.model.import_from_h5(import_file)
 
     @override(Policy)
-    def get_session(self) -> Optional["tf1.Session"]:
+    def get_session(self) -> tf1.Session | None:
         """Returns a reference to the TF session for this policy."""
         return self._sess
 
@@ -651,7 +657,7 @@ class TFPolicy(Policy):
         else:
             return self.model.variables()
 
-    def get_placeholder(self, name: str) -> "tf1.placeholder":
+    def get_placeholder(self, name: str) -> tf1.placeholder:
         """Returns the given action or loss input placeholder by name.
 
         If the loss has not been initialized and a loss input placeholder is
@@ -769,7 +775,7 @@ class TFPolicy(Policy):
             [v for o in self._optimizers for v in o.variables()], self.get_session()
         )
 
-    def copy(self, existing_inputs: list[tuple[str, "tf1.placeholder"]]) -> "TFPolicy":
+    def copy(self, existing_inputs: list[tuple[str, tf1.placeholder]]) -> TFPolicy:
         """Creates a copy of self using existing input placeholders.
 
         Optional: Only required to work with the multi-GPU optimizer.
@@ -840,7 +846,7 @@ class TFPolicy(Policy):
         """
         return {LEARNER_STATS_KEY: {}}  # e.g, stats, td error, etc.
 
-    def optimizer(self) -> "tf.keras.optimizers.Optimizer":
+    def optimizer(self) -> tf.keras.optimizers.Optimizer:
         """TF optimizer to use for policy optimization.
 
         Returns:
@@ -891,7 +897,7 @@ class TFPolicy(Policy):
         self,
         optimizer: LocalOptimizer | list[LocalOptimizer],
         grads_and_vars: ModelGradients | list[ModelGradients],
-    ) -> "tf.Operation":
+    ) -> tf.Operation:
         """Override this for a custom gradient apply computation behavior.
 
         Args:

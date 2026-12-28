@@ -1,11 +1,10 @@
-from typing import TYPE_CHECKING, Optional
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 import numpy as np
 from gymnasium.spaces import Box, Discrete, Space
 
-from rllib.env.base_env import BaseEnv
-from rllib.models.action_dist import ActionDistribution
-from rllib.models.modelv2 import ModelV2
 from rllib.models.tf.tf_action_dist import Categorical, Deterministic
 from rllib.models.torch.torch_action_dist import (
     TorchCategorical,
@@ -17,10 +16,13 @@ from rllib.utils.exploration.exploration import Exploration
 from rllib.utils.framework import get_variable, try_import_tf, try_import_torch
 from rllib.utils.from_config import from_config
 from rllib.utils.numpy import SMALL_NUMBER, softmax
-from rllib.utils.typing import TensorType
 
 if TYPE_CHECKING:
+    from rllib.env.base_env import BaseEnv
+    from rllib.models.action_dist import ActionDistribution
+    from rllib.models.modelv2 import ModelV2
     from rllib.policy.policy import Policy
+    from rllib.utils.typing import TensorType
 
 tf1, tf, tfv = try_import_tf()
 torch, _ = try_import_torch()
@@ -165,7 +167,7 @@ class ParameterNoise(Exploration):
         *,
         timestep: int | None = None,
         explore: bool | None = None,
-        tf_sess: Optional["tf.Session"] = None,
+        tf_sess: tf.Session | None = None,
     ):
         explore = explore if explore is not None else self.policy_config["explore"]
 
@@ -198,11 +200,11 @@ class ParameterNoise(Exploration):
     @override(Exploration)
     def on_episode_start(
         self,
-        policy: "Policy",
+        policy: Policy,
         *,
         environment: BaseEnv = None,
         episode: int | None = None,
-        tf_sess: Optional["tf.Session"] = None,
+        tf_sess: tf.Session | None = None,
     ):
         # We have to delay the noise-adding step by one forward call.
         # This is due to the fact that the optimizer does it's step right
@@ -228,9 +230,9 @@ class ParameterNoise(Exploration):
     @override(Exploration)
     def postprocess_trajectory(
         self,
-        policy: "Policy",
+        policy: Policy,
         sample_batch: SampleBatch,
-        tf_sess: Optional["tf.Session"] = None,
+        tf_sess: tf.Session | None = None,
     ):
         noisy_action_dist = noise_free_action_dist = None
         # Adjust the stddev depending on the action (pi)-distance.
@@ -347,7 +349,7 @@ class ParameterNoise(Exploration):
 
         self.weights_are_currently_noisy = True
 
-    def _add_stored_noise(self, *, tf_sess: Optional["tf.Session"] = None):
+    def _add_stored_noise(self, *, tf_sess: tf.Session | None = None):
         """Adds the stored `self.noise` to the model's parameters.
 
         Note: No new sampling of noise here.
@@ -388,7 +390,7 @@ class ParameterNoise(Exploration):
         with tf1.control_dependencies([ret]):
             return tf.no_op()
 
-    def _remove_noise(self, *, tf_sess: Optional["tf.Session"] = None):
+    def _remove_noise(self, *, tf_sess: tf.Session | None = None):
         """Removes the current action noise from the model parameters.
 
         Args:
@@ -432,7 +434,7 @@ class ParameterNoise(Exploration):
         return {"cur_stddev": self.stddev_val}
 
     @override(Exploration)
-    def set_state(self, state: dict, sess: Optional["tf.Session"] = None) -> None:
+    def set_state(self, state: dict, sess: tf.Session | None = None) -> None:
         self.stddev_val = state["cur_stddev"]
         # Set self.stddev to calculated value.
         if self.framework == "tf":

@@ -1,7 +1,7 @@
-import math
-from typing import Any
+from __future__ import annotations
 
-from ray.data import Dataset
+import math
+from typing import TYPE_CHECKING, Any
 
 from rllib.offline.estimators.off_policy_estimator import OffPolicyEstimator
 from rllib.offline.offline_evaluation_utils import (
@@ -9,8 +9,12 @@ from rllib.offline.offline_evaluation_utils import (
     remove_time_dim,
 )
 from rllib.offline.offline_evaluator import OfflineEvaluator
-from rllib.policy.sample_batch import SampleBatch
 from rllib.utils.annotations import DeveloperAPI, override
+
+if TYPE_CHECKING:
+    from ray.data import Dataset
+
+    from rllib.policy.sample_batch import SampleBatch
 
 
 @DeveloperAPI

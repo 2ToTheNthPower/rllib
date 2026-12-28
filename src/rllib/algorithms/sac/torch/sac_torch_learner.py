@@ -1,10 +1,10 @@
-from typing import Any
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 import gymnasium as gym
 
-from rllib.algorithms.algorithm_config import AlgorithmConfig
 from rllib.algorithms.dqn.torch.dqn_torch_learner import DQNTorchLearner
-from rllib.algorithms.sac.sac import SACConfig
 from rllib.algorithms.sac.sac_learner import (
     ACTION_LOG_PROBS,
     ACTION_LOG_PROBS_NEXT,
@@ -29,7 +29,11 @@ from rllib.core.learner.learner import (
 from rllib.utils.annotations import override
 from rllib.utils.framework import try_import_torch
 from rllib.utils.metrics import ALL_MODULES, TD_ERROR_KEY
-from rllib.utils.typing import ModuleID, ParamDict, TensorType
+
+if TYPE_CHECKING:
+    from rllib.algorithms.algorithm_config import AlgorithmConfig
+    from rllib.algorithms.sac.sac import SACConfig
+    from rllib.utils.typing import ModuleID, ParamDict, TensorType
 
 torch, nn = try_import_torch()
 
@@ -251,9 +255,9 @@ class SACTorchLearner(DQNTorchLearner, SACLearner):
             window=1,  # <- single items (should not be mean/ema-reduced over time).
         )
 
-        self._temp_losses[(module_id, POLICY_LOSS_KEY)] = policy_loss
-        self._temp_losses[(module_id, QF_LOSS_KEY)] = critic_loss
-        self._temp_losses[(module_id, "alpha_loss")] = alpha_loss
+        self._temp_losses[module_id, POLICY_LOSS_KEY] = policy_loss
+        self._temp_losses[module_id, QF_LOSS_KEY] = critic_loss
+        self._temp_losses[module_id, "alpha_loss"] = alpha_loss
 
         # If twin Q networks should be used add a critic loss for the twin Q network.
         # Note, we need this in the `self.compute_gradients()` to optimize.
@@ -263,7 +267,7 @@ class SACTorchLearner(DQNTorchLearner, SACLearner):
                 value=critic_twin_loss,
                 window=1,  # <- single items (should not be mean/ema-reduced over time).
             )
-            self._temp_losses[(module_id, QF_TWIN_LOSS_KEY)] = critic_twin_loss
+            self._temp_losses[module_id, QF_TWIN_LOSS_KEY] = critic_twin_loss
 
         return total_loss
 
@@ -383,9 +387,9 @@ class SACTorchLearner(DQNTorchLearner, SACLearner):
             window=1,  # <- single items (should not be mean/ema-reduced over time).
         )
 
-        self._temp_losses[(module_id, POLICY_LOSS_KEY)] = actor_loss
-        self._temp_losses[(module_id, QF_LOSS_KEY)] = critic_loss
-        self._temp_losses[(module_id, "alpha_loss")] = alpha_loss
+        self._temp_losses[module_id, POLICY_LOSS_KEY] = actor_loss
+        self._temp_losses[module_id, QF_LOSS_KEY] = critic_loss
+        self._temp_losses[module_id, "alpha_loss"] = alpha_loss
 
         # If twin Q networks should be used add a critic loss for the twin Q network.
         # Note, we need this in the `self.compute_gradients()` to optimize.
@@ -395,7 +399,7 @@ class SACTorchLearner(DQNTorchLearner, SACLearner):
                 value=critic_twin_loss,
                 window=1,  # <- single items (should not be mean/ema-reduced over time).
             )
-            self._temp_losses[(module_id, QF_TWIN_LOSS_KEY)] = critic_twin_loss
+            self._temp_losses[module_id, QF_TWIN_LOSS_KEY] = critic_twin_loss
 
         return total_loss
 

@@ -1,13 +1,14 @@
+from __future__ import annotations
+
 import abc
 from typing import TYPE_CHECKING, Any
 
 from ray.util.annotations import PublicAPI
 
-from rllib.utils.typing import ModuleID, TensorType
-
 if TYPE_CHECKING:
     from rllib.algorithms.algorithm_config import AlgorithmConfig
     from rllib.core.learner.learner import Learner
+    from rllib.utils.typing import ModuleID, TensorType
 
 
 @PublicAPI(stability="alpha")
@@ -24,9 +25,9 @@ class SelfSupervisedLossAPI(abc.ABC):
     def compute_self_supervised_loss(
         self,
         *,
-        learner: "Learner",
+        learner: Learner,
         module_id: ModuleID,
-        config: "AlgorithmConfig",
+        config: AlgorithmConfig,
         batch: dict[str, Any],
         fwd_out: dict[str, TensorType],
         **kwargs,

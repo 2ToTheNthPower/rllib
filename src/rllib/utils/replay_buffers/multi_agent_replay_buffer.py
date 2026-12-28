@@ -1,7 +1,9 @@
+from __future__ import annotations
+
 import collections
 import logging
 from enum import Enum
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ray._common.deprecation import Deprecated
 from ray.util.annotations import DeveloperAPI
@@ -17,7 +19,9 @@ from rllib.utils.replay_buffers.replay_buffer import (
     ReplayBuffer,
     StorageUnit,
 )
-from rllib.utils.typing import PolicyID, SampleBatchType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import PolicyID, SampleBatchType
 
 logger = logging.getLogger(__name__)
 

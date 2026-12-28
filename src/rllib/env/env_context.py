@@ -1,8 +1,12 @@
+from __future__ import annotations
+
 import copy
+from typing import TYPE_CHECKING
 
 from ray.util.annotations import DeveloperAPI
 
-from rllib.utils.typing import EnvConfigDict
+if TYPE_CHECKING:
+    from rllib.utils.typing import EnvConfigDict
 
 
 @DeveloperAPI
@@ -62,7 +66,7 @@ class EnvContext(dict):
         remote: bool | None = None,
         num_workers: int | None = None,
         recreated_worker: bool | None = None,
-    ) -> "EnvContext":
+    ) -> EnvContext:
         """Returns a copy of this EnvContext with some attributes overridden.
 
         Args:

@@ -1,13 +1,14 @@
+from __future__ import annotations
+
 import copy
 import time
 import uuid
 from collections import defaultdict
-from collections.abc import Callable, Collection
 from typing import (
+    TYPE_CHECKING,
     Any,
 )
 
-import gymnasium as gym
 from ray._common.deprecation import Deprecated
 from ray.util.annotations import PublicAPI
 
@@ -17,7 +18,13 @@ from rllib.policy.sample_batch import MultiAgentBatch
 from rllib.utils import force_list
 from rllib.utils.error import MultiAgentEnvError
 from rllib.utils.spaces.space_utils import batch
-from rllib.utils.typing import AgentID, ModuleID, MultiAgentDict
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Collection
+
+    import gymnasium as gym
+
+    from rllib.utils.typing import AgentID, ModuleID, MultiAgentDict
 
 
 # TODO (simon): Include cases in which the number of agents in an
@@ -95,7 +102,7 @@ class MultiAgentEpisode:
         len_lookback_buffer: int | str = "auto",
         agent_episode_ids: dict[AgentID, str] | None = None,
         agent_module_ids: dict[AgentID, ModuleID] | None = None,
-        agent_to_module_mapping_fn: Callable[[AgentID, "MultiAgentEpisode"], ModuleID]
+        agent_to_module_mapping_fn: Callable[[AgentID, MultiAgentEpisode], ModuleID]
         | None = None,
     ):
         """Initializes a `MultiAgentEpisode`.
@@ -454,13 +461,13 @@ class MultiAgentEpisode:
 
             # Collect value to be passed (at end of for-loop) into `add_env_step()`
             # call.
-            _observation = observations.get(agent_id)
-            _action = actions.get(agent_id)
-            _reward = rewards.get(agent_id)
-            _infos = infos.get(agent_id)
-            _terminated = terminateds.get(agent_id, False) or self.is_terminated
-            _truncated = truncateds.get(agent_id, False) or self.is_truncated
-            _extra_model_outputs = extra_model_outputs.get(agent_id)
+            observation = observations.get(agent_id)
+            action = actions.get(agent_id)
+            reward = rewards.get(agent_id)
+            infos_ = infos.get(agent_id)
+            terminated = terminateds.get(agent_id, False) or self.is_terminated
+            truncated = truncateds.get(agent_id, False) or self.is_truncated
+            extra_model_outputs_ = extra_model_outputs.get(agent_id)
 
             # The value to place into the env- to agent-step map for this agent ID.
             # _agent_step = self.SKIP_ENV_TS_TAG
@@ -469,22 +476,22 @@ class MultiAgentEpisode:
             # step should NOT have received any data in this step.
             if sa_episode.is_done and any(
                 v is not None
-                for v in [_observation, _action, _reward, _infos, _extra_model_outputs]
+                for v in [observation, action, reward, infos_, extra_model_outputs_]
             ):
                 raise MultiAgentEnvError(
                     f"Agent {agent_id} already had its `SingleAgentEpisode.is_done` "
                     f"set to True, but still received data in a following step! "
-                    f"obs={_observation} act={_action} rew={_reward} info={_infos} "
-                    f"extra_model_outputs={_extra_model_outputs}."
+                    f"obs={observation} act={action} rew={reward} info={infos_} "
+                    f"extra_model_outputs={extra_model_outputs_}."
                 )
-            _reward = _reward or 0.0
+            reward = reward or 0.0
 
             # CASE 1: A complete agent step is available (in one env step).
             # -------------------------------------------------------------
             # We have an observation and an action for this agent ->
             # Add the agent step to the single agent episode.
             # ... action -> next obs + reward ...
-            if _observation is not None and _action is not None:
+            if observation is not None and action is not None:
                 if agent_id not in rewards:
                     raise MultiAgentEnvError(
                         f"Agent {agent_id} acted (and received next obs), but did NOT "
@@ -497,25 +504,25 @@ class MultiAgentEpisode:
             # a) Action (and extra model outputs) must be hanging already. Also use
             # collected hanging rewards and extra_model_outputs.
             # b) The observation is the first observation for this agent ID.
-            elif _observation is not None and _action is None:
-                _action = self._hanging_actions_end.pop(agent_id, None)
+            elif observation is not None and action is None:
+                action = self._hanging_actions_end.pop(agent_id, None)
 
                 # We have a hanging action (the agent had acted after the previous
                 # observation, but the env had not responded - until now - with another
                 # observation).
                 # ...[hanging action] ... ... -> next obs + (reward)? ...
-                if _action is not None:
+                if action is not None:
                     # Get the extra model output if available.
-                    _extra_model_outputs = self._hanging_extra_model_outputs_end.pop(
+                    extra_model_outputs_ = self._hanging_extra_model_outputs_end.pop(
                         agent_id, None
                     )
-                    _reward = self._hanging_rewards_end.pop(agent_id, 0.0) + _reward
+                    reward = self._hanging_rewards_end.pop(agent_id, 0.0) + reward
                 # First observation for this agent, we have no hanging action.
                 # ... [done]? ... -> [1st obs for agent ID]
                 else:
                     # The agent is already done -> The agent thus has never stepped once
                     # and we do not have to create a SingleAgentEpisode for it.
-                    if _terminated or _truncated:
+                    if terminated or truncated:
                         self._del_hanging(agent_id)
                         continue
                     # This must be the agent's initial observation.
@@ -529,9 +536,9 @@ class MultiAgentEpisode:
                             agent_id
                         ].lookback = self._len_lookback_buffers
                         # Make `add_env_reset` call and continue with next agent.
-                        sa_episode.add_env_reset(observation=_observation, infos=_infos)
+                        sa_episode.add_env_reset(observation=observation, infos=infos_)
                         # Add possible reward to begin cache.
-                        self._hanging_rewards_begin[agent_id] += _reward
+                        self._hanging_rewards_begin[agent_id] += reward
                         # Now that the SAEps is valid, add it to our dict.
                         self.agent_episodes[agent_id] = sa_episode
                         continue
@@ -544,7 +551,7 @@ class MultiAgentEpisode:
                 # Agent got truncated -> Error b/c we would need a last (truncation)
                 # observation for this (otherwise, e.g. bootstrapping would not work).
                 # [previous obs] [action] (hanging) ... ... [truncated]
-                if _truncated:
+                if truncated:
                     raise MultiAgentEnvError(
                         f"Agent {agent_id} acted and then got truncated, but did NOT "
                         "receive a last (truncation) observation, required for e.g. "
@@ -552,22 +559,22 @@ class MultiAgentEpisode:
                     )
                 # Agent got terminated.
                 # [previous obs] [action] (hanging) ... ... [terminated]
-                elif _terminated:
+                elif terminated:
                     # If the agent was terminated and no observation is provided,
                     # duplicate the previous one (this is a technical "fix" to properly
                     # complete the single agent episode; this last observation is never
                     # used for learning anyway).
-                    _observation = sa_episode._last_added_observation
-                    _infos = sa_episode._last_added_infos
+                    observation = sa_episode._last_added_observation
+                    infos_ = sa_episode._last_added_infos
                 # Agent is still alive.
                 # [previous obs] [action] (hanging) ...
                 else:
                     # Hanging action, reward, and extra_model_outputs.
                     assert agent_id not in self._hanging_actions_end
-                    self._hanging_actions_end[agent_id] = _action
-                    self._hanging_rewards_end[agent_id] = _reward
+                    self._hanging_actions_end[agent_id] = action
+                    self._hanging_rewards_end[agent_id] = reward
                     self._hanging_extra_model_outputs_end[agent_id] = (
-                        _extra_model_outputs
+                        extra_model_outputs_
                     )
 
             # CASE 4: Step has started in the past and is still ongoing (no observation,
@@ -575,21 +582,21 @@ class MultiAgentEpisode:
             # --------------------------------------------------------------------------
             # Record reward and terminated/truncated flags.
             else:
-                _action = self._hanging_actions_end.get(agent_id)
+                action = self._hanging_actions_end.get(agent_id)
 
                 # Agent is done.
-                if _terminated or _truncated:
+                if terminated or truncated:
                     # If the agent has NOT stepped, we treat it as not being
                     # part of this episode.
                     # ... ... [other agents doing stuff] ... ... [agent done]
-                    if _action is None:
+                    if action is None:
                         self._del_hanging(agent_id)
                         continue
 
                     # Agent got truncated -> Error b/c we would need a last (truncation)
                     # observation for this (otherwise, e.g. bootstrapping would not
                     # work).
-                    if _truncated:
+                    if truncated:
                         raise MultiAgentEnvError(
                             f"Agent {agent_id} acted and then got truncated, but did "
                             "NOT receive a last (truncation) observation, required "
@@ -601,34 +608,34 @@ class MultiAgentEpisode:
                     # duplicate the previous one (this is a technical "fix" to properly
                     # complete the single agent episode; this last observation is never
                     # used for learning anyway).
-                    _observation = sa_episode._last_added_observation
-                    _infos = sa_episode._last_added_infos
+                    observation = sa_episode._last_added_observation
+                    infos_ = sa_episode._last_added_infos
                     # `_action` is already `get` above. We don't need to pop out from
                     # the cache as it gets wiped out anyway below b/c the agent is
                     # done.
-                    _extra_model_outputs = self._hanging_extra_model_outputs_end.pop(
+                    extra_model_outputs_ = self._hanging_extra_model_outputs_end.pop(
                         agent_id, None
                     )
-                    _reward = self._hanging_rewards_end.pop(agent_id, 0.0) + _reward
+                    reward = self._hanging_rewards_end.pop(agent_id, 0.0) + reward
                 # The agent is still alive, just add current reward to cache.
                 else:
                     # But has never stepped in this episode -> add to begin cache.
                     if agent_id not in self.agent_episodes:
-                        self._hanging_rewards_begin[agent_id] += _reward
+                        self._hanging_rewards_begin[agent_id] += reward
                     # Otherwise, add to end cache.
                     else:
-                        self._hanging_rewards_end[agent_id] += _reward
+                        self._hanging_rewards_end[agent_id] += reward
 
             # If agent is stepping, add timestep to `SingleAgentEpisode`.
-            if _observation is not None:
+            if observation is not None:
                 sa_episode.add_env_step(
-                    observation=_observation,
-                    action=_action,
-                    reward=_reward,
-                    infos=_infos,
-                    terminated=_terminated,
-                    truncated=_truncated,
-                    extra_model_outputs=_extra_model_outputs,
+                    observation=observation,
+                    action=action,
+                    reward=reward,
+                    infos=infos_,
+                    terminated=terminated,
+                    truncated=truncated,
+                    extra_model_outputs=extra_model_outputs_,
                 )
                 # Update the env- to agent-step mapping.
                 self.env_t_to_agent_t[agent_id].append(
@@ -637,7 +644,7 @@ class MultiAgentEpisode:
 
             # Agent is also done. -> Erase all hanging values for this agent
             # (they should be empty at this point anyways).
-            if _terminated or _truncated:
+            if terminated or truncated:
                 self._del_hanging(agent_id)
 
         # Validate our data.
@@ -721,7 +728,7 @@ class MultiAgentEpisode:
         """
         return self.is_terminated or self.is_truncated
 
-    def to_numpy(self) -> "MultiAgentEpisode":
+    def to_numpy(self) -> MultiAgentEpisode:
         """Converts this Episode's list attributes to numpy arrays.
 
         This means in particular that this episodes' lists (per single agent) of
@@ -794,7 +801,7 @@ class MultiAgentEpisode:
 
         return self
 
-    def concat_episode(self, other: "MultiAgentEpisode") -> None:
+    def concat_episode(self, other: MultiAgentEpisode) -> None:
         """Adds the given `other` MultiAgentEpisode to the right side of `self`.
 
         In order for this to work, both chunks (`self` and `other`) must fit
@@ -891,7 +898,7 @@ class MultiAgentEpisode:
         # Validate.
         self.validate()
 
-    def cut(self, len_lookback_buffer: int = 0) -> "MultiAgentEpisode":
+    def cut(self, len_lookback_buffer: int = 0) -> MultiAgentEpisode:
         """Returns a successor episode chunk (of len=0) continuing from this Episode.
 
         The successor will have the same ID as `self`.
@@ -1447,7 +1454,7 @@ class MultiAgentEpisode:
         slice_: slice,
         *,
         len_lookback_buffer: int | None = None,
-    ) -> "MultiAgentEpisode":
+    ) -> MultiAgentEpisode:
         """Returns a slice of this episode with the given slice object.
 
         Works analogous to
@@ -1597,26 +1604,26 @@ class MultiAgentEpisode:
         truncateds["__all__"] = all(truncateds.get(aid) for aid in self.agent_episodes)
 
         # Determine all other slice contents.
-        _lb = len_lookback_buffer if len_lookback_buffer is not None else ref_lookback
-        if start - _lb < 0 and ref_lookback < (_lb - start):
-            _lb = ref_lookback + start
+        lb = len_lookback_buffer if len_lookback_buffer is not None else ref_lookback
+        if start - lb < 0 and ref_lookback < (lb - start):
+            lb = ref_lookback + start
         observations = self.get_observations(
-            slice(start - _lb, stop + 1),
+            slice(start - lb, stop + 1),
             neg_index_as_lookback=True,
             return_list=True,
         )
         actions = self.get_actions(
-            slice(start - _lb, stop),
+            slice(start - lb, stop),
             neg_index_as_lookback=True,
             return_list=True,
         )
         rewards = self.get_rewards(
-            slice(start - _lb, stop),
+            slice(start - lb, stop),
             neg_index_as_lookback=True,
             return_list=True,
         )
         extra_model_outputs = self.get_extra_model_outputs(
-            indices=slice(start - _lb, stop),
+            indices=slice(start - lb, stop),
             neg_index_as_lookback=True,
             return_list=True,
         )
@@ -1633,7 +1640,7 @@ class MultiAgentEpisode:
             extra_model_outputs=extra_model_outputs,
             terminateds=terminateds,
             truncateds=truncateds,
-            len_lookback_buffer=_lb,
+            len_lookback_buffer=lb,
             env_t_started=self.env_t_started + start,
             agent_episode_ids={
                 aid: eid.id_ for aid, eid in self.agent_episodes.items()
@@ -1737,7 +1744,7 @@ class MultiAgentEpisode:
         }
 
     @staticmethod
-    def from_state(state: dict[str, Any]) -> "MultiAgentEpisode":
+    def from_state(state: dict[str, Any]) -> MultiAgentEpisode:
         """Creates a multi-agent episode from a state dictionary.
 
         See `MultiAgentEpisode.get_state()` for creating a state for
@@ -2120,7 +2127,7 @@ class MultiAgentEpisode:
         """
         return sum(len(eps) for eps in self.agent_episodes.values())
 
-    def __getitem__(self, item: slice) -> "MultiAgentEpisode":
+    def __getitem__(self, item: slice) -> MultiAgentEpisode:
         """Enable squared bracket indexing- and slicing syntax, e.g. episode[-4:]."""
         if isinstance(item, slice):
             return self.slice(slice_=item)
@@ -2792,7 +2799,7 @@ class MultiAgentEpisode:
         elif what == "rewards":
             return self._hanging_rewards_end.get(agent_id)
 
-    def _copy_hanging(self, agent_id: AgentID, other: "MultiAgentEpisode") -> None:
+    def _copy_hanging(self, agent_id: AgentID, other: MultiAgentEpisode) -> None:
         """Copies hanging action, reward, extra_model_outputs from `other` to `self."""
         if agent_id in other._hanging_rewards_begin:
             self._hanging_rewards_begin[agent_id] = other._hanging_rewards_begin[

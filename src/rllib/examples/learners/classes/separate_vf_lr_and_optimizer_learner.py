@@ -1,9 +1,15 @@
-from rllib.algorithms.algorithm_config import AlgorithmConfig
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from rllib.algorithms.ppo.torch.ppo_torch_learner import PPOTorchLearner
 from rllib.core.learner.torch.torch_learner import TorchLearner
 from rllib.utils.annotations import override
 from rllib.utils.framework import try_import_torch
-from rllib.utils.typing import ModuleID
+
+if TYPE_CHECKING:
+    from rllib.algorithms.algorithm_config import AlgorithmConfig
+    from rllib.utils.typing import ModuleID
 
 torch, _ = try_import_torch()
 
@@ -29,7 +35,7 @@ class PPOTorchLearnerWithSeparateVfOptimizer(PPOTorchLearner):
     def configure_optimizers_for_module(
         self,
         module_id: ModuleID,
-        config: "AlgorithmConfig" = None,
+        config: AlgorithmConfig = None,
     ) -> None:
         """Registers 2 optimizers for the given ModuleID with this Learner."""
         # Make sure the RLModule has the correct properties.

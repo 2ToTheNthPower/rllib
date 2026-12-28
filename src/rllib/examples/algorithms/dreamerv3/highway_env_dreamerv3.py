@@ -14,7 +14,7 @@ https://arxiv.org/pdf/2010.02193.pdf
 # python [this script name].py --help
 
 try:
-    import highway_env  # noqa
+    import highway_env
 except (ImportError, ModuleNotFoundError):
     print("You have to `pip install highway_env` in order to run this example!")
 

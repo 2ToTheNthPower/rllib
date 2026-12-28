@@ -1,16 +1,22 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import numpy as np
 
 from rllib.core.models.base import Model
-from rllib.core.models.configs import (
-    CNNTransposeHeadConfig,
-    FreeLogStdMLPHeadConfig,
-    MLPHeadConfig,
-)
 from rllib.core.models.torch.base import TorchModel
 from rllib.core.models.torch.primitives import TorchCNNTranspose, TorchMLP
 from rllib.models.utils import get_initializer_fn
 from rllib.utils.annotations import override
 from rllib.utils.framework import try_import_torch
+
+if TYPE_CHECKING:
+    from rllib.core.models.configs import (
+        CNNTransposeHeadConfig,
+        FreeLogStdMLPHeadConfig,
+        MLPHeadConfig,
+    )
 
 torch, nn = try_import_torch()
 

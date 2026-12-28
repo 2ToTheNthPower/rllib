@@ -1,5 +1,7 @@
+from __future__ import annotations
+
 from collections import defaultdict
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from rllib.connectors.common.add_observations_from_episodes_to_batch import (
     AddObservationsFromEpisodesToBatch,
@@ -10,8 +12,6 @@ from rllib.connectors.learner.add_next_observations_from_episodes_to_train_batch
 from rllib.core.learner.learner import Learner
 from rllib.core.learner.utils import update_target_network
 from rllib.core.rl_module.apis import QNetAPI, TargetNetworkAPI
-from rllib.core.rl_module.multi_rl_module import MultiRLModuleSpec
-from rllib.core.rl_module.rl_module import RLModuleSpec
 from rllib.utils.annotations import (
     OverrideToImplementCustomLogic_CallToSuperRecommended,
     override,
@@ -21,7 +21,11 @@ from rllib.utils.metrics import (
     NUM_ENV_STEPS_SAMPLED_LIFETIME,
     NUM_TARGET_UPDATES,
 )
-from rllib.utils.typing import ModuleID, ShouldModuleBeUpdatedFn
+
+if TYPE_CHECKING:
+    from rllib.core.rl_module.multi_rl_module import MultiRLModuleSpec
+    from rllib.core.rl_module.rl_module import RLModuleSpec
+    from rllib.utils.typing import ModuleID, ShouldModuleBeUpdatedFn
 
 # Now, this is double defined: In `SACRLModule` and here. I would keep it here
 # or push it into the `Learner` as these are recurring keys in RL.

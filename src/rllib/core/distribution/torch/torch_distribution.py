@@ -4,9 +4,11 @@ the code. This matches the design pattern of torch distribution which developers
 already be familiar with.
 """
 
+from __future__ import annotations
+
 import abc
 import math
-from collections.abc import Iterable
+from typing import TYPE_CHECKING
 
 import gymnasium as gym
 import numpy as np
@@ -16,7 +18,11 @@ from rllib.utils import tree
 from rllib.utils.annotations import DeveloperAPI, override
 from rllib.utils.framework import try_import_torch
 from rllib.utils.numpy import MAX_LOG_NN_OUTPUT, MIN_LOG_NN_OUTPUT, SMALL_NUMBER
-from rllib.utils.typing import TensorType, Tuple, Union
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
+
+    from rllib.utils.typing import TensorType
 
 torch, nn = try_import_torch()
 
@@ -32,7 +38,7 @@ class TorchDistribution(Distribution, abc.ABC):
     @abc.abstractmethod
     def _get_torch_distribution(
         self, *args, **kwargs
-    ) -> "torch.distributions.Distribution":
+    ) -> torch.distributions.Distribution:
         """Returns the torch.distributions.Distribution object to use."""
 
     @override(Distribution)
@@ -44,7 +50,7 @@ class TorchDistribution(Distribution, abc.ABC):
         return self._dist.entropy()
 
     @override(Distribution)
-    def kl(self, other: "Distribution") -> TensorType:
+    def kl(self, other: Distribution) -> TensorType:
         return torch.distributions.kl.kl_divergence(self._dist, other._dist)
 
     @override(Distribution)
@@ -52,7 +58,7 @@ class TorchDistribution(Distribution, abc.ABC):
         self,
         *,
         sample_shape=None,
-    ) -> Union[TensorType, Tuple[TensorType, TensorType]]:
+    ) -> TensorType | tuple[TensorType, TensorType]:
         sample = self._dist.sample(
             sample_shape if sample_shape is not None else torch.Size()
         )
@@ -63,7 +69,7 @@ class TorchDistribution(Distribution, abc.ABC):
         self,
         *,
         sample_shape=None,
-    ) -> Union[TensorType, Tuple[TensorType, TensorType]]:
+    ) -> TensorType | tuple[TensorType, TensorType]:
         rsample = self._dist.rsample(
             sample_shape if sample_shape is not None else torch.Size()
         )
@@ -79,7 +85,7 @@ class TorchDistribution(Distribution, abc.ABC):
 
     @classmethod
     @override(Distribution)
-    def from_logits(cls, logits: TensorType, **kwargs) -> "TorchDistribution":
+    def from_logits(cls, logits: TensorType, **kwargs) -> TorchDistribution:
         return cls(logits=logits, **kwargs)
 
 
@@ -117,8 +123,8 @@ class TorchCategorical(TorchDistribution):
     @override(TorchDistribution)
     def __init__(
         self,
-        logits: "torch.Tensor" = None,
-        probs: "torch.Tensor" = None,
+        logits: torch.Tensor = None,
+        probs: torch.Tensor = None,
     ) -> None:
         # We assert this here because to_deterministic makes this assumption.
         assert (probs is None) != (logits is None), (
@@ -136,9 +142,9 @@ class TorchCategorical(TorchDistribution):
     @override(TorchDistribution)
     def _get_torch_distribution(
         self,
-        logits: "torch.Tensor" = None,
-        probs: "torch.Tensor" = None,
-    ) -> "torch.distributions.Distribution":
+        logits: torch.Tensor = None,
+        probs: torch.Tensor = None,
+    ) -> torch.distributions.Distribution:
         return torch.distributions.categorical.Categorical(
             logits=logits, probs=probs, validate_args=False
         )
@@ -158,7 +164,7 @@ class TorchCategorical(TorchDistribution):
         one_hot_sample = self._one_hot.sample(sample_shape)
         return (one_hot_sample - self.probs).detach() + self.probs
 
-    def to_deterministic(self) -> "TorchDeterministic":
+    def to_deterministic(self) -> TorchDeterministic:
         probs_or_logits = self.probs if self.probs is not None else self.logits
 
         return TorchDeterministic(loc=torch.argmax(probs_or_logits, dim=-1))
@@ -204,13 +210,13 @@ class TorchDiagGaussian(TorchDistribution):
     @override(TorchDistribution)
     def __init__(
         self,
-        loc: Union[float, "torch.Tensor"],
-        scale: Union[float, "torch.Tensor"] | None,
+        loc: float | torch.Tensor,
+        scale: float | torch.Tensor | None,
     ):
         self.loc = loc
         super().__init__(loc=loc, scale=scale)
 
-    def _get_torch_distribution(self, loc, scale) -> "torch.distributions.Distribution":
+    def _get_torch_distribution(self, loc, scale) -> torch.distributions.Distribution:
         return torch.distributions.normal.Normal(loc, scale, validate_args=False)
 
     @override(TorchDistribution)
@@ -222,7 +228,7 @@ class TorchDiagGaussian(TorchDistribution):
         return super().entropy().sum(-1)
 
     @override(TorchDistribution)
-    def kl(self, other: "TorchDistribution") -> TensorType:
+    def kl(self, other: TorchDistribution) -> TensorType:
         return super().kl(other).sum(-1)
 
     @staticmethod
@@ -233,12 +239,12 @@ class TorchDiagGaussian(TorchDistribution):
 
     @classmethod
     @override(Distribution)
-    def from_logits(cls, logits: TensorType, **kwargs) -> "TorchDiagGaussian":
+    def from_logits(cls, logits: TensorType, **kwargs) -> TorchDiagGaussian:
         loc, log_std = logits.chunk(2, dim=-1)
         scale = log_std.exp()
         return cls(loc=loc, scale=scale)
 
-    def to_deterministic(self) -> "TorchDeterministic":
+    def to_deterministic(self) -> TorchDeterministic:
         return TorchDeterministic(loc=self.loc)
 
 
@@ -247,8 +253,8 @@ class TorchSquashedGaussian(TorchDistribution):
     @override(TorchDistribution)
     def __init__(
         self,
-        loc: Union[float, "torch.Tensor"],
-        scale: Union[float, "torch.Tensor"] | None = 1.0,
+        loc: float | torch.Tensor,
+        scale: float | torch.Tensor | None = 1.0,
         low: float = -1.0,
         high: float = 1.0,
     ):
@@ -258,13 +264,13 @@ class TorchSquashedGaussian(TorchDistribution):
 
         super().__init__(loc=loc, scale=scale)
 
-    def _get_torch_distribution(self, loc, scale) -> "torch.distributions.Distribution":
+    def _get_torch_distribution(self, loc, scale) -> torch.distributions.Distribution:
         return torch.distributions.normal.Normal(loc, scale, validate_args=False)
 
     @override(TorchDistribution)
     def sample(
         self, *, sample_shape=None
-    ) -> Union[TensorType, Tuple[TensorType, TensorType]]:
+    ) -> TensorType | tuple[TensorType, TensorType]:
         sample = super().sample(
             sample_shape=sample_shape if sample_shape is not None else torch.Size()
         )
@@ -273,7 +279,7 @@ class TorchSquashedGaussian(TorchDistribution):
     @override(TorchDistribution)
     def rsample(
         self, *, sample_shape=None
-    ) -> Union[TensorType, Tuple[TensorType, TensorType]]:
+    ) -> TensorType | tuple[TensorType, TensorType]:
         sample = super().rsample(
             sample_shape=sample_shape if sample_shape is not None else torch.Size()
         )
@@ -347,7 +353,7 @@ class TorchSquashedGaussian(TorchDistribution):
     @override(TorchDistribution)
     def from_logits(
         cls, logits: TensorType, low: float = -1.0, high: float = 1.0, **kwargs
-    ) -> "TorchSquashedGaussian":
+    ) -> TorchSquashedGaussian:
         loc, log_std = logits.chunk(2, dim=-1)
         # Clip the `scale` values (coming from the `RLModule.forward()`) to
         # reasonable values.
@@ -387,7 +393,7 @@ class TorchDeterministic(Distribution):
     """
 
     @override(Distribution)
-    def __init__(self, loc: "torch.Tensor") -> None:
+    def __init__(self, loc: torch.Tensor) -> None:
         super().__init__()
         self.loc = loc
 
@@ -397,7 +403,7 @@ class TorchDeterministic(Distribution):
         *,
         sample_shape=None,
         **kwargs,
-    ) -> Union[TensorType, Tuple[TensorType, TensorType]]:
+    ) -> TensorType | tuple[TensorType, TensorType]:
         device = self.loc.device
         dtype = self.loc.dtype
         shape = (
@@ -408,9 +414,9 @@ class TorchDeterministic(Distribution):
     def rsample(
         self,
         *,
-        sample_shape: Tuple[int, ...] = None,
+        sample_shape: tuple[int, ...] = None,
         **kwargs,
-    ) -> Union[TensorType, Tuple[TensorType, TensorType]]:
+    ) -> TensorType | tuple[TensorType, TensorType]:
         raise NotImplementedError
 
     @override(Distribution)
@@ -422,7 +428,7 @@ class TorchDeterministic(Distribution):
         raise RuntimeError(f"`entropy()` not supported for {self.__class__.__name__}.")
 
     @override(Distribution)
-    def kl(self, other: "Distribution", **kwargs) -> TensorType:
+    def kl(self, other: Distribution, **kwargs) -> TensorType:
         raise RuntimeError(f"`kl()` not supported for {self.__class__.__name__}.")
 
     @staticmethod
@@ -431,7 +437,7 @@ class TorchDeterministic(Distribution):
         assert isinstance(space, gym.spaces.Box)
         return int(np.prod(space.shape, dtype=np.int32))
 
-    def to_deterministic(self) -> "TorchDeterministic":
+    def to_deterministic(self) -> TorchDeterministic:
         return self
 
 
@@ -460,7 +466,7 @@ class TorchMultiCategorical(Distribution):
         return sample_
 
     @override(Distribution)
-    def logp(self, value: "torch.Tensor") -> TensorType:
+    def logp(self, value: torch.Tensor) -> TensorType:
         value = torch.unbind(value, dim=-1)
         logps = torch.stack(
             [cat.logp(act) for cat, act in zip(self._cats, value, strict=False)]
@@ -494,11 +500,11 @@ class TorchMultiCategorical(Distribution):
     @override(Distribution)
     def from_logits(
         cls,
-        logits: "torch.Tensor",
+        logits: torch.Tensor,
         input_lens: list[int],
         temperatures: list[float] | None = None,
         **kwargs,
-    ) -> "TorchMultiCategorical":
+    ) -> TorchMultiCategorical:
         """Creates this Distribution from logits (and additional arguments).
 
         If you wish to create this distribution from logits only, please refer to
@@ -536,7 +542,7 @@ class TorchMultiCategorical(Distribution):
 
         return cls(categoricals=categoricals)
 
-    def to_deterministic(self) -> "TorchDeterministic":
+    def to_deterministic(self) -> TorchDeterministic:
         """Converts `TorchMultiCategorical` into `TorchDeterministic`."""
         logits_list = [cat.logits for cat in self._cats]
         # Check, if the module is recurrent.
@@ -583,7 +589,7 @@ class TorchMultiDistribution(Distribution):
 
     def __init__(
         self,
-        child_distribution_struct: Union[Tuple, list, dict],
+        child_distribution_struct: tuple | list | dict,
     ):
         """Initializes a TorchMultiDistribution object.
 
@@ -599,9 +605,9 @@ class TorchMultiDistribution(Distribution):
     def rsample(
         self,
         *,
-        sample_shape: Tuple[int, ...] = None,
+        sample_shape: tuple[int, ...] = None,
         **kwargs,
-    ) -> Union[TensorType, Tuple[TensorType, TensorType]]:
+    ) -> TensorType | tuple[TensorType, TensorType]:
         rsamples = []
         for dist in self._flat_child_distributions:
             rsample = dist.rsample(sample_shape=sample_shape, **kwargs)
@@ -689,11 +695,11 @@ class TorchMultiDistribution(Distribution):
     @override(Distribution)
     def from_logits(
         cls,
-        logits: "torch.Tensor",
-        child_distribution_cls_struct: Union[dict, Iterable],
-        input_lens: Union[dict, list[int]],
+        logits: torch.Tensor,
+        child_distribution_cls_struct: dict | Iterable,
+        input_lens: dict | list[int],
         **kwargs,
-    ) -> "TorchMultiDistribution":
+    ) -> TorchMultiDistribution:
         """Creates this Distribution from logits (and additional arguments).
 
         If you wish to create this distribution from logits only, please refer to
@@ -731,7 +737,7 @@ class TorchMultiDistribution(Distribution):
             child_distribution_struct=child_distribution_struct,
         )
 
-    def to_deterministic(self) -> "TorchMultiDistribution":
+    def to_deterministic(self) -> TorchMultiDistribution:
         flat_deterministic_dists = [
             dist.to_deterministic() for dist in self._flat_child_distributions
         ]

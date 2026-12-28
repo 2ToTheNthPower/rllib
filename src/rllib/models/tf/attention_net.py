@@ -8,7 +8,9 @@
       https://www.aclweb.org/anthology/P19-1285.pdf.
 """
 
-from typing import Any
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 import gymnasium as gym
 import numpy as np
@@ -31,7 +33,9 @@ from rllib.utils.annotations import OldAPIStack, override
 from rllib.utils.framework import try_import_tf
 from rllib.utils.spaces.space_utils import get_base_struct_from_space
 from rllib.utils.tf_utils import flatten_inputs_to_1d_tensor, one_hot
-from rllib.utils.typing import List, ModelConfigDict, TensorType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import ModelConfigDict, TensorType
 
 tf1, tf, tfv = try_import_tf()
 
@@ -157,8 +161,8 @@ class TrXLNet(RecurrentNetwork):
 
     @override(RecurrentNetwork)
     def forward_rnn(
-        self, inputs: TensorType, state: List[TensorType], seq_lens: TensorType
-    ) -> (TensorType, List[TensorType]):
+        self, inputs: TensorType, state: list[TensorType], seq_lens: TensorType
+    ) -> (TensorType, list[TensorType]):
         # To make Attention work with current RLlib's ModelV2 API:
         # We assume `state` is the history of L recent observations (all
         # concatenated into one tensor) and append the current inputs to the
@@ -174,7 +178,7 @@ class TrXLNet(RecurrentNetwork):
         return logits, [observations]
 
     @override(RecurrentNetwork)
-    def get_initial_state(self) -> List[np.ndarray]:
+    def get_initial_state(self) -> list[np.ndarray]:
         # State is the T last observations concat'd together into one Tensor.
         # Plus all Transformer blocks' E(l) outputs concat'd together (up to
         # tau timesteps).
@@ -359,8 +363,8 @@ class GTrXLNet(RecurrentNetwork):
 
     @override(ModelV2)
     def forward(
-        self, input_dict, state: List[TensorType], seq_lens: TensorType
-    ) -> (TensorType, List[TensorType]):
+        self, input_dict, state: list[TensorType], seq_lens: TensorType
+    ) -> (TensorType, list[TensorType]):
         assert seq_lens is not None
 
         # Add the time dim to observations.
@@ -384,7 +388,7 @@ class GTrXLNet(RecurrentNetwork):
         return out, [tf.reshape(m, [-1, self.attention_dim]) for m in memory_outs]
 
     @override(RecurrentNetwork)
-    def get_initial_state(self) -> List[np.ndarray]:
+    def get_initial_state(self) -> list[np.ndarray]:
         return [
             tf.zeros(self.view_requirements[f"state_in_{i}"].space.shape)
             for i in range(self.num_transformer_units)
@@ -496,9 +500,9 @@ class AttentionWrapper(TFModelV2):
     def forward(
         self,
         input_dict: dict[str, TensorType],
-        state: List[TensorType],
+        state: list[TensorType],
         seq_lens: TensorType,
-    ) -> (TensorType, List[TensorType]):
+    ) -> (TensorType, list[TensorType]):
         assert seq_lens is not None
         # Push obs through "unwrapped" net's `forward()` first.
         wrapped_out, _ = self._wrapped_forward(input_dict, [], None)
@@ -579,7 +583,7 @@ class AttentionWrapper(TFModelV2):
         return tf.reshape(self._value_branch(self._features), [-1])
 
     @override(ModelV2)
-    def get_initial_state(self) -> List[np.ndarray] | List[TensorType]:
+    def get_initial_state(self) -> list[np.ndarray] | list[TensorType]:
         return [
             np.zeros(self.gtrxl.view_requirements[f"state_in_{i}"].space.shape)
             for i in range(self.gtrxl.num_transformer_units)

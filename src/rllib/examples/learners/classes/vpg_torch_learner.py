@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
@@ -9,10 +11,10 @@ from rllib.core.learner.learner import Learner
 from rllib.core.learner.torch.torch_learner import TorchLearner
 from rllib.utils.annotations import override
 from rllib.utils.numpy import convert_to_numpy
-from rllib.utils.typing import ModuleID, TensorType
 
 if TYPE_CHECKING:
     from rllib.algorithms.algorithm_config import AlgorithmConfig
+    from rllib.utils.typing import ModuleID, TensorType
 
 
 class VPGTorchLearner(TorchLearner):
@@ -30,7 +32,7 @@ class VPGTorchLearner(TorchLearner):
         self,
         *,
         module_id: ModuleID,
-        config: "AlgorithmConfig",
+        config: AlgorithmConfig,
         batch: dict[str, Any],
         fwd_out: dict[str, TensorType],
     ) -> TensorType:

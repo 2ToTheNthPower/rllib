@@ -7,7 +7,9 @@ D. Hafner, T. Lillicrap, M. Norouzi, J. Ba
 https://arxiv.org/pdf/2010.02193.pdf
 """
 
-from typing import Any
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
@@ -22,8 +24,10 @@ from rllib.utils.metrics import (
     LEARNER_RESULTS,
     REPLAY_BUFFER_RESULTS,
 )
-from rllib.utils.metrics.metrics_logger import MetricsLogger
 from rllib.utils.torch_utils import inverse_symlog
+
+if TYPE_CHECKING:
+    from rllib.utils.metrics.metrics_logger import MetricsLogger
 
 torch, _ = try_import_torch()
 

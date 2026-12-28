@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import collections
 import logging
 from typing import TYPE_CHECKING
@@ -9,28 +11,28 @@ from ray.util.debug import log_once
 from rllib.env.base_env import _DUMMY_AGENT_ID
 from rllib.evaluation.collectors.agent_collector import AgentCollector
 from rllib.evaluation.collectors.sample_collector import SampleCollector
-from rllib.policy.policy import Policy
-from rllib.policy.policy_map import PolicyMap
 from rllib.policy.sample_batch import MultiAgentBatch, SampleBatch, concat_samples
 from rllib.utils import tree
 from rllib.utils.annotations import OldAPIStack, override
 from rllib.utils.debug import summarize
 from rllib.utils.framework import try_import_tf, try_import_torch
 from rllib.utils.spaces.space_utils import get_dummy_batch_for_space
-from rllib.utils.typing import (
-    AgentID,
-    EnvID,
-    EpisodeID,
-    PolicyID,
-    TensorType,
-    ViewRequirementsDict,
-)
 
 _, tf, _ = try_import_tf()
 torch, _ = try_import_torch()
 
 if TYPE_CHECKING:
     from rllib.callbacks.callbacks import RLlibCallback
+    from rllib.policy.policy import Policy
+    from rllib.policy.policy_map import PolicyMap
+    from rllib.utils.typing import (
+        AgentID,
+        EnvID,
+        EpisodeID,
+        PolicyID,
+        TensorType,
+        ViewRequirementsDict,
+    )
 
 logger = logging.getLogger(__name__)
 
@@ -124,7 +126,7 @@ class SimpleListCollector(SampleCollector):
         self,
         policy_map: PolicyMap,
         clip_rewards: bool | float,
-        callbacks: "RLlibCallback",
+        callbacks: RLlibCallback,
         multiple_episodes_in_batch: bool = True,
         rollout_fragment_length: int = 200,
         count_steps_by: str = "env_steps",
@@ -429,7 +431,7 @@ class SimpleListCollector(SampleCollector):
             # Build only if there is data and agent is part of given episode.
             if collector.agent_steps == 0 or eps_id != episode_id:
                 continue
-            pid = self.agent_key_to_policy_id[(eps_id, agent_id)]
+            pid = self.agent_key_to_policy_id[eps_id, agent_id]
             policy = self.policy_map[pid]
             pre_batch = collector.build_for_training(policy.view_requirements)
             pre_batches[agent_id] = (policy, pre_batch)
@@ -454,7 +456,7 @@ class SimpleListCollector(SampleCollector):
                 raise ValueError(
                     f"Episode {episode_id} terminated for all agents, but we still "
                     f"don't have a last observation for agent {agent_id} (policy "
-                    f"{self.agent_key_to_policy_id[(episode_id, agent_id)]}). "
+                    f"{self.agent_key_to_policy_id[episode_id, agent_id]}). "
                     + "Please ensure that you include the last observations "
                     "of all live agents when setting truncated[__all__] or "
                     "terminated[__all__] to True."
@@ -476,7 +478,7 @@ class SimpleListCollector(SampleCollector):
                 del other_batches[agent_id]
             else:
                 other_batches = {}
-            pid = self.agent_key_to_policy_id[(episode_id, agent_id)]
+            pid = self.agent_key_to_policy_id[episode_id, agent_id]
             policy = self.policy_map[pid]
             if not pre_batch.is_single_trajectory():
                 raise ValueError(

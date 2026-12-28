@@ -1,14 +1,13 @@
+from __future__ import annotations
+
 import logging
-from typing import Union
+from typing import TYPE_CHECKING
 
 import gymnasium as gym
 import numpy as np
 
 from rllib.evaluation.postprocessing import compute_bootstrap_value
-from rllib.models.action_dist import ActionDistribution
-from rllib.models.modelv2 import ModelV2
 from rllib.models.torch.torch_action_dist import TorchCategorical
-from rllib.policy.policy import Policy
 from rllib.policy.sample_batch import SampleBatch
 from rllib.policy.torch_mixins import (
     EntropyCoeffSchedule,
@@ -25,7 +24,12 @@ from rllib.utils.torch_utils import (
     global_norm,
     sequence_mask,
 )
-from rllib.utils.typing import AlgorithmConfigDict, TensorType
+
+if TYPE_CHECKING:
+    from rllib.models.action_dist import ActionDistribution
+    from rllib.models.modelv2 import ModelV2
+    from rllib.policy.policy import Policy
+    from rllib.utils.typing import AlgorithmConfigDict, TensorType
 
 torch, nn = try_import_torch()
 
@@ -189,7 +193,7 @@ class VTraceOptimizer:
 
     def optimizer(
         self,
-    ) -> Union[list["torch.optim.Optimizer"], "torch.optim.Optimizer"]:
+    ) -> list[torch.optim.Optimizer] | torch.optim.Optimizer:
 
         if self.config["_separate_vf_optimizer"]:
             # Figure out, which parameters of the model belong to the value
@@ -429,7 +433,7 @@ class ImpalaTorchPolicy(
 
     @override(TorchPolicyV2)
     def extra_grad_process(
-        self, optimizer: "torch.optim.Optimizer", loss: TensorType
+        self, optimizer: torch.optim.Optimizer, loss: TensorType
     ) -> dict[str, TensorType]:
         return apply_grad_clipping(self, optimizer, loss)
 

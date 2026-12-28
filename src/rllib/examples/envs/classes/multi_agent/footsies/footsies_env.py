@@ -1,11 +1,12 @@
+from __future__ import annotations
+
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import psutil
 from gymnasium import spaces
 
-from rllib.env import EnvContext
 from rllib.env.multi_agent_env import MultiAgentEnv
 from rllib.examples.envs.classes.multi_agent.footsies.encoder import FootsiesEncoder
 from rllib.examples.envs.classes.multi_agent.footsies.game import constants
@@ -15,7 +16,10 @@ from rllib.examples.envs.classes.multi_agent.footsies.game.footsies_binary impor
 from rllib.examples.envs.classes.multi_agent.footsies.game.footsies_game import (
     FootsiesGame,
 )
-from rllib.utils.typing import AgentID, EnvActionType, EnvObsType
+
+if TYPE_CHECKING:
+    from rllib.env import EnvContext
+    from rllib.utils.typing import AgentID, EnvActionType, EnvObsType
 
 logger = logging.getLogger("rllib")
 

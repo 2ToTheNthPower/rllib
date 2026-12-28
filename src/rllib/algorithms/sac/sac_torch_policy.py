@@ -1,8 +1,10 @@
 """PyTorch policy class used for SAC."""
 
-import logging
+from __future__ import annotations
 
-import gymnasium as gym
+import logging
+from typing import TYPE_CHECKING
+
 from gymnasium.spaces import Box, Discrete
 
 from rllib.algorithms.dqn.dqn_tf_policy import PRIO_WEIGHTS
@@ -12,7 +14,6 @@ from rllib.algorithms.sac.sac_tf_policy import (
     validate_spaces,
 )
 from rllib.models.catalog import ModelCatalog
-from rllib.models.modelv2 import ModelV2
 from rllib.models.torch.torch_action_dist import (
     TorchBeta,
     TorchCategorical,
@@ -21,7 +22,6 @@ from rllib.models.torch.torch_action_dist import (
     TorchDistributionWrapper,
     TorchSquashedGaussian,
 )
-from rllib.policy.policy import Policy
 from rllib.policy.policy_template import build_policy_class
 from rllib.policy.sample_batch import SampleBatch
 from rllib.policy.torch_mixins import TargetNetworkMixin
@@ -33,12 +33,18 @@ from rllib.utils.torch_utils import (
     concat_multi_gpu_td_errors,
     huber_loss,
 )
-from rllib.utils.typing import (
-    AlgorithmConfigDict,
-    LocalOptimizer,
-    ModelInputDict,
-    TensorType,
-)
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+
+    from rllib.models.modelv2 import ModelV2
+    from rllib.policy.policy import Policy
+    from rllib.utils.typing import (
+        AlgorithmConfigDict,
+        LocalOptimizer,
+        ModelInputDict,
+        TensorType,
+    )
 
 torch, nn = try_import_torch()
 F = nn.functional

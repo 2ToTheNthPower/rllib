@@ -1,7 +1,9 @@
+from __future__ import annotations
+
 from abc import ABCMeta
 from collections import deque
 from itertools import chain
-from typing import Any, Union
+from typing import Any
 
 import numpy as np
 from ray.util.annotations import DeveloperAPI
@@ -77,7 +79,7 @@ class SeriesStats(StatsBase, metaclass=ABCMeta):
         else:
             raise ValueError("Either stats_object or state must be provided")
 
-    def reduce(self, compile: bool = True) -> Union[Any, "SeriesStats"]:
+    def reduce(self, compile: bool = True) -> Any | SeriesStats:
         """Reduces the internal values list according to the constructor settings."""
         if self._window is None:
             if len(self.values) <= 1 or not compile:
@@ -137,7 +139,7 @@ class SeriesStats(StatsBase, metaclass=ABCMeta):
             # For windowed operations, append to values and trim if needed
             self.values.append(value)
 
-    def merge(self, incoming_stats: list["SeriesStats"]) -> None:
+    def merge(self, incoming_stats: list[SeriesStats]) -> None:
         """Merges SeriesStats objects.
 
         Args:
@@ -242,9 +244,7 @@ class SeriesStats(StatsBase, metaclass=ABCMeta):
         # Otherwise use numpy reduction
         return [self._np_reduce_fn([value_1, value_2])]
 
-    def window_reduce(
-        self, values: Union[list[Any], "deque[Any]"] | None = None
-    ) -> list[Any]:
+    def window_reduce(self, values: list[Any] | deque[Any] | None = None) -> list[Any]:
         """Reduces the internal values list according to the constructor settings.
 
         If values are PyTorch GPU tensors, reduction happens on GPU and result

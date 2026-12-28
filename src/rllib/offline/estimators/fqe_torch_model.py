@@ -1,15 +1,19 @@
-from typing import Any
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 from gymnasium.spaces import Discrete
 
 from rllib.models.catalog import ModelCatalog
-from rllib.models.torch.torch_modelv2 import TorchModelV2
 from rllib.models.utils import get_initializer
 from rllib.policy import Policy
 from rllib.policy.sample_batch import SampleBatch
 from rllib.utils.annotations import DeveloperAPI, is_overridden
 from rllib.utils.framework import try_import_torch
-from rllib.utils.typing import ModelConfigDict, TensorType
+
+if TYPE_CHECKING:
+    from rllib.models.torch.torch_modelv2 import TorchModelV2
+    from rllib.utils.typing import ModelConfigDict, TensorType
 
 torch, nn = try_import_torch()
 
@@ -282,7 +286,7 @@ class FQETorchModel:
         self.target_q_model.load_state_dict(state["target_q_model_state"])
 
     @classmethod
-    def from_state(cls, state: dict[str, Any]) -> "FQETorchModel":
+    def from_state(cls, state: dict[str, Any]) -> FQETorchModel:
         """Creates a FQE Model from a state dict.
 
         Args:

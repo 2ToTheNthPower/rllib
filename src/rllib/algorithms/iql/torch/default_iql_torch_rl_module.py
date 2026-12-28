@@ -1,4 +1,6 @@
-from typing import Any
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 import gymnasium as gym
 
@@ -12,7 +14,9 @@ from rllib.core.models.base import ENCODER_OUT
 from rllib.core.rl_module.apis.value_function_api import ValueFunctionAPI
 from rllib.utils.annotations import override
 from rllib.utils.framework import try_import_torch
-from rllib.utils.typing import TensorType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import TensorType
 
 torch, nn = try_import_torch()
 

@@ -1,8 +1,13 @@
-from gymnasium.spaces import Space
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 from rllib.utils.annotations import OldAPIStack
 from rllib.utils.exploration.ornstein_uhlenbeck_noise import OrnsteinUhlenbeckNoise
 from rllib.utils.schedules import ConstantSchedule
+
+if TYPE_CHECKING:
+    from gymnasium.spaces import Space
 
 
 @OldAPIStack

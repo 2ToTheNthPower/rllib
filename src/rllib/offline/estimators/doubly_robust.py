@@ -1,10 +1,10 @@
+from __future__ import annotations
+
 import logging
 import math
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
-import pandas as pd
-from ray.data import Dataset
 
 from rllib.offline.estimators.fqe_torch_model import FQETorchModel
 from rllib.offline.estimators.off_policy_estimator import OffPolicyEstimator
@@ -13,11 +13,16 @@ from rllib.offline.offline_evaluation_utils import (
     compute_q_and_v_values,
 )
 from rllib.offline.offline_evaluator import OfflineEvaluator
-from rllib.policy import Policy
 from rllib.policy.sample_batch import SampleBatch, convert_ma_batch_to_sample_batch
 from rllib.utils.annotations import DeveloperAPI, override
 from rllib.utils.numpy import convert_to_numpy
-from rllib.utils.typing import SampleBatchType
+
+if TYPE_CHECKING:
+    import pandas as pd
+    from ray.data import Dataset
+
+    from rllib.policy import Policy
+    from rllib.utils.typing import SampleBatchType
 
 logger = logging.getLogger()
 

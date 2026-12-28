@@ -1,15 +1,14 @@
+from __future__ import annotations
+
 import dataclasses
 import enum
 import functools
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import gymnasium as gym
 import numpy as np
 from gymnasium.spaces import Box, Dict, Discrete, MultiDiscrete, Tuple
 from ray._common.deprecation import DEPRECATED_VALUE, deprecation_warning
 
-from rllib.core.distribution.distribution import Distribution
-from rllib.core.models.base import Encoder
 from rllib.core.models.configs import (
     CNNEncoderConfig,
     MLPEncoderConfig,
@@ -27,6 +26,12 @@ from rllib.utils.annotations import (
 from rllib.utils.error import UnsupportedSpaceException
 from rllib.utils.spaces.simplex import Simplex
 from rllib.utils.spaces.space_utils import flatten_space, get_base_struct_from_space
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+
+    from rllib.core.distribution.distribution import Distribution
+    from rllib.core.models.base import Encoder
 
 
 class Catalog:
@@ -583,7 +588,7 @@ class Catalog:
 
 
 def _multi_action_dist_partial_helper(
-    catalog_cls: "Catalog", action_space: gym.Space, framework: str
+    catalog_cls: Catalog, action_space: gym.Space, framework: str
 ) -> Distribution:
     """Helper method to get a partial of a MultiActionDistribution.
 

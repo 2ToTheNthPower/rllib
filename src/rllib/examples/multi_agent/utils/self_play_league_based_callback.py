@@ -75,7 +75,7 @@ class SelfPlayLeagueBasedCallback(RLlibCallback):
         local_worker = algorithm.env_runner
 
         # Avoid `self` being pickled into the remote function below.
-        _trainable_policies = self.trainable_policies
+        trainable_policies = self.trainable_policies
 
         # Get the win rate for the train batch.
         # Note that normally, one should set up a proper evaluation config,
@@ -187,7 +187,7 @@ class SelfPlayLeagueBasedCallback(RLlibCallback):
 
                         # Only record match stats once per match.
                         if hash(episode.id_) % 2 == agent_id:
-                            self._matching_stats[(self.exploiter, opponent)] += 1
+                            self._matching_stats[self.exploiter, opponent] += 1
                             return self.exploiter
                         else:
                             return opponent
@@ -210,7 +210,7 @@ class SelfPlayLeagueBasedCallback(RLlibCallback):
 
                         # Only record match stats once per match.
                         if hash(episode.id_) % 2 == agent_id:
-                            self._matching_stats[(self.exploiter, main)] += 1
+                            self._matching_stats[self.exploiter, main] += 1
                             return self.exploiter
                         else:
                             return main
@@ -258,7 +258,7 @@ class SelfPlayLeagueBasedCallback(RLlibCallback):
                         # This setting doesn't really matter for EnvRunners (no
                         # training going on there, but we'll update this as well
                         # here for good measure).
-                        policies_to_train=_trainable_policies,
+                        policies_to_train=trainable_policies,
                     ),
                     local_env_runner=True,
                 )
@@ -266,7 +266,7 @@ class SelfPlayLeagueBasedCallback(RLlibCallback):
                 # value.
                 algorithm.learner_group.foreach_learner(
                     func=lambda learner: learner.config.multi_agent(
-                        policies_to_train=_trainable_policies,
+                        policies_to_train=trainable_policies,
                     ),
                     timeout_seconds=0.0,  # fire-and-forget
                 )

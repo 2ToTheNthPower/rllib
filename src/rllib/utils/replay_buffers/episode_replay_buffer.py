@@ -1,7 +1,9 @@
+from __future__ import annotations
+
 import copy
 import hashlib
 from collections import deque
-from typing import Any, Union
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import scipy
@@ -68,7 +70,9 @@ from rllib.utils.metrics import (
 )
 from rllib.utils.metrics.metrics_logger import MetricsLogger
 from rllib.utils.replay_buffers.base import ReplayBufferInterface
-from rllib.utils.typing import AgentID, ModuleID, ResultDict, SampleBatchType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import AgentID, ModuleID, ResultDict, SampleBatchType
 
 
 class EpisodeReplayBuffer(ReplayBufferInterface):
@@ -184,7 +188,7 @@ class EpisodeReplayBuffer(ReplayBufferInterface):
         return self.get_num_timesteps()
 
     @override(ReplayBufferInterface)
-    def add(self, episodes: Union[list["SingleAgentEpisode"], "SingleAgentEpisode"]):
+    def add(self, episodes: list[SingleAgentEpisode] | SingleAgentEpisode):
         """Converts incoming SampleBatch into a number of SingleAgentEpisode objects.
 
         Then adds these episodes to the internal deque.

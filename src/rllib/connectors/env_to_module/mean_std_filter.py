@@ -1,5 +1,6 @@
-from collections.abc import Collection
-from typing import Any
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 import gymnasium as gym
 import numpy as np
@@ -7,13 +8,17 @@ from gymnasium.spaces import Discrete, MultiDiscrete
 from ray.util.annotations import PublicAPI
 
 from rllib.connectors.connector_v2 import ConnectorV2
-from rllib.core.rl_module.rl_module import RLModule
 from rllib.utils import tree
 from rllib.utils.annotations import override
 from rllib.utils.filter import MeanStdFilter as _MeanStdFilter
 from rllib.utils.filter import RunningStat
 from rllib.utils.spaces.space_utils import get_base_struct_from_space
-from rllib.utils.typing import AgentID, EpisodeType, StateDict
+
+if TYPE_CHECKING:
+    from collections.abc import Collection
+
+    from rllib.core.rl_module.rl_module import RLModule
+    from rllib.utils.typing import AgentID, EpisodeType, StateDict
 
 
 @PublicAPI(stability="alpha")
@@ -36,12 +41,12 @@ class MeanStdFilter(ConnectorV2):
         input_observation_space: gym.Space,
         input_action_space: gym.Space,
     ) -> gym.Space:
-        _input_observation_space_struct = get_base_struct_from_space(
+        input_observation_space_struct = get_base_struct_from_space(
             input_observation_space
         )
 
         # Adjust our observation space's Boxes (only if clipping is active).
-        _observation_space_struct = tree.map_structure(
+        observation_space_struct = tree.map_structure(
             lambda s: (
                 s
                 if not isinstance(s, gym.spaces.Box)
@@ -52,12 +57,12 @@ class MeanStdFilter(ConnectorV2):
                     dtype=s.dtype,
                 )
             ),
-            _input_observation_space_struct,
+            input_observation_space_struct,
         )
         if isinstance(input_observation_space, (gym.spaces.Dict, gym.spaces.Tuple)):
-            return type(input_observation_space)(_observation_space_struct)
+            return type(input_observation_space)(observation_space_struct)
         else:
-            return _observation_space_struct
+            return observation_space_struct
 
     def __init__(
         self,
@@ -197,7 +202,7 @@ class MeanStdFilter(ConnectorV2):
                     and agent_state["clip_by_value"] == ref["clip_by_value"]
                 )
 
-                _filter = _MeanStdFilter(
+                filter_ = _MeanStdFilter(
                     ref["shape"],
                     demean=ref["de_mean_to_zero"],
                     destd=ref["de_std_to_one"],
@@ -205,7 +210,7 @@ class MeanStdFilter(ConnectorV2):
                 )
                 # Override running stats of the filter with the ones stored in
                 # `agent_state`.
-                _filter.buffer = tree.unflatten_as(
+                filter_.buffer = tree.unflatten_as(
                     agent_state["shape"],
                     [
                         RunningStat.from_state(stats)
@@ -215,7 +220,7 @@ class MeanStdFilter(ConnectorV2):
 
                 # Leave the buffers as-is, since they should always only reflect
                 # what has happened on the particular env runner.
-                self._filters[agent_id].apply_changes(_filter, with_buffer=False)
+                self._filters[agent_id].apply_changes(filter_, with_buffer=False)
 
         return MeanStdFilter._get_state_from_filters(self._filters)
 

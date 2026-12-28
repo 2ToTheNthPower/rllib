@@ -1,14 +1,20 @@
-import contextlib
-import re
+from __future__ import annotations
 
-import gymnasium as gym
+from typing import TYPE_CHECKING
+
 from ray._common.deprecation import deprecation_warning
 from ray.util import log_once
 
 from rllib.models.modelv2 import ModelV2
 from rllib.utils.annotations import OldAPIStack, override
 from rllib.utils.framework import try_import_tf
-from rllib.utils.typing import ModelConfigDict, TensorType
+
+if TYPE_CHECKING:
+    import contextlib
+
+    import gymnasium as gym
+
+    from rllib.utils.typing import ModelConfigDict, TensorType
 
 tf1, tf, tfv = try_import_tf()
 
@@ -111,7 +117,7 @@ class TFModelV2(ModelV2):
         if isinstance(struct, (tf.keras.models.Model, tf.Module)):
             ret = {}
             for var in struct.variables:
-                name = re.sub("/", ".", var.name)
+                name = var.name.replace("/", ".")
                 key = current_key + "." + name
                 ret[key] = var
             return ret

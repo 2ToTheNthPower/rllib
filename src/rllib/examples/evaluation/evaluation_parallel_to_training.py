@@ -67,10 +67,13 @@ the experiment takes considerably longer (~70sec vs ~80sec):
 +------------------+--------+----------+--------------------+
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from ray.tune.registry import get_trainable_cls, register_env
 from ray.tune.result import TRAINING_ITERATION
 
-from rllib.algorithms.algorithm import Algorithm
 from rllib.callbacks.callbacks import RLlibCallback
 from rllib.examples.envs.classes.multi_agent import MultiAgentCartPole
 from rllib.examples.utils import (
@@ -85,8 +88,11 @@ from rllib.utils.metrics import (
     NUM_ENV_STEPS_SAMPLED_LIFETIME,
     NUM_EPISODES,
 )
-from rllib.utils.metrics.metrics_logger import MetricsLogger
-from rllib.utils.typing import ResultDict
+
+if TYPE_CHECKING:
+    from rllib.algorithms.algorithm import Algorithm
+    from rllib.utils.metrics.metrics_logger import MetricsLogger
+    from rllib.utils.typing import ResultDict
 
 parser = add_rllib_example_script_args(
     default_timesteps=200000,

@@ -1,17 +1,22 @@
+from __future__ import annotations
+
 import logging
 import queue
 import threading
+from typing import TYPE_CHECKING
 
 from ray._common.deprecation import deprecation_warning
 from ray.util.timer import _Timer
 
-from rllib.evaluation.rollout_worker import RolloutWorker
 from rllib.execution.learner_thread import LearnerThread
 from rllib.execution.minibatch_buffer import MinibatchBuffer
 from rllib.policy.sample_batch import SampleBatch
 from rllib.utils.annotations import OldAPIStack, override
 from rllib.utils.framework import try_import_tf
 from rllib.utils.metrics.learner_info import LearnerInfoBuilder
+
+if TYPE_CHECKING:
+    from rllib.evaluation.rollout_worker import RolloutWorker
 
 tf1, tf, tfv = try_import_tf()
 

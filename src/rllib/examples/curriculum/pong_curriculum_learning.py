@@ -38,13 +38,14 @@ For logging to your WandB account, use:
 
 """
 
+from __future__ import annotations
+
 import functools
-from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 import gymnasium as gym
 from ray import tune
 
-from rllib.algorithms.algorithm import Algorithm
 from rllib.algorithms.ppo import PPOConfig
 from rllib.callbacks.callbacks import RLlibCallback
 from rllib.connectors.env_to_module.frame_stacking import FrameStackingEnvToModule
@@ -56,6 +57,11 @@ from rllib.examples.utils import (
     run_rllib_example_script_experiment,
 )
 from rllib.utils.metrics import ENV_RUNNER_RESULTS, EPISODE_RETURN_MEAN
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from rllib.algorithms.algorithm import Algorithm
 
 parser = add_rllib_example_script_args(
     default_reward=float("inf"),
@@ -106,7 +112,7 @@ class PongEnvTaskCallback(RLlibCallback):
     def on_algorithm_init(
         self,
         *,
-        algorithm: "Algorithm",
+        algorithm: Algorithm,
         **kwargs,
     ) -> None:
         # Set the initial task to 1, which corresponds to a frameskip of 1.

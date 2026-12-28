@@ -1,9 +1,15 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import gymnasium as gym
 import numpy as np
 
 from rllib.env.multi_agent_env import MultiAgentEnv
 from rllib.utils.annotations import override
-from rllib.utils.typing import AgentID
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import AgentID
 
 
 class DoubleRowCorridorEnv(MultiAgentEnv):

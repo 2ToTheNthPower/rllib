@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import copy
 import functools
 import logging
@@ -5,17 +7,14 @@ import math
 import os
 import threading
 import time
-from typing import Any, Union
+from typing import TYPE_CHECKING, Any
 
-import gymnasium as gym
 import numpy as np
 import ray
 from packaging import version
 
 from rllib.models.catalog import ModelCatalog
-from rllib.models.modelv2 import ModelV2
 from rllib.models.torch.torch_action_dist import TorchDistributionWrapper
-from rllib.models.torch.torch_modelv2 import TorchModelV2
 from rllib.policy.policy import Policy
 from rllib.policy.rnn_sequencing import pad_batch_to_sequences_of_same_size
 from rllib.policy.sample_batch import SampleBatch
@@ -43,15 +42,21 @@ from rllib.utils.torch_utils import (
     TORCH_COMPILE_REQUIRED_VERSION,
     convert_to_torch_tensor,
 )
-from rllib.utils.typing import (
-    AlgorithmConfigDict,
-    GradInfoDict,
-    ModelGradients,
-    ModelWeights,
-    PolicyState,
-    TensorStructType,
-    TensorType,
-)
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+
+    from rllib.models.modelv2 import ModelV2
+    from rllib.models.torch.torch_modelv2 import TorchModelV2
+    from rllib.utils.typing import (
+        AlgorithmConfigDict,
+        GradInfoDict,
+        ModelGradients,
+        ModelWeights,
+        PolicyState,
+        TensorStructType,
+        TensorType,
+    )
 
 torch, nn = try_import_torch()
 
@@ -329,7 +334,7 @@ class TorchPolicyV2(Policy):
 
     @OverrideToImplementCustomLogic_CallToSuperRecommended
     def extra_grad_process(
-        self, optimizer: "torch.optim.Optimizer", loss: TensorType
+        self, optimizer: torch.optim.Optimizer, loss: TensorType
     ) -> dict[str, TensorType]:
         """Called after each optimizer.zero_grad() + loss.backward() call.
 
@@ -413,7 +418,7 @@ class TorchPolicyV2(Policy):
     @OverrideToImplementCustomLogic
     def optimizer(
         self,
-    ) -> Union[list["torch.optim.Optimizer"], "torch.optim.Optimizer"]:
+    ) -> list[torch.optim.Optimizer] | torch.optim.Optimizer:
         """Custom the local PyTorch optimizer(s) to use.
 
         Returns:

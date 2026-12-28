@@ -1,10 +1,11 @@
+from __future__ import annotations
+
 import logging
 import time
 import types
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-import numpy as np
 import pyarrow.fs
 import ray
 from ray.util.annotations import PublicAPI
@@ -20,6 +21,8 @@ from rllib.utils.annotations import (
 )
 
 if TYPE_CHECKING:
+    import numpy as np
+
     from rllib.algorithms.algorithm_config import AlgorithmConfig
 
 logger = logging.getLogger(__name__)
@@ -40,7 +43,7 @@ class OfflineData:
     """
 
     @OverrideToImplementCustomLogic_CallToSuperRecommended
-    def __init__(self, config: "AlgorithmConfig"):
+    def __init__(self, config: AlgorithmConfig):
 
         # TODO (simon): Define self.spaces here.
         self.config = config

@@ -1,14 +1,18 @@
+from __future__ import annotations
+
 import copy
 import unittest
 from collections import defaultdict
-from typing import Any, Optional, SupportsFloat
+from typing import TYPE_CHECKING, Any, Optional, SupportsFloat
 
 import gymnasium as gym
 import numpy as np
-from gymnasium.core import ActType, ObsType
 
 from rllib.env.single_agent_episode import SingleAgentEpisode
 from rllib.utils.test_utils import check
+
+if TYPE_CHECKING:
+    from gymnasium.core import ActType, ObsType
 
 # TODO (simon): Add to the tests `info` and `extra_model_outputs`
 #  as soon as #39732 is merged.
@@ -21,7 +25,7 @@ class TestEnv(gym.Env):
         self.t = 0
 
     def reset(
-        self, *, seed: int | None = None, options=Optional[dict[str, Any]]
+        self, *, seed: int | None = None, options: dict[str, Any] | None
     ) -> tuple[ObsType, dict[str, Any]]:
         self.t = 0
         return 0, {}

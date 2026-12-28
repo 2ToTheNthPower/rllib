@@ -1,7 +1,9 @@
+from __future__ import annotations
+
 import copy
 import logging
 import queue
-from typing import Self
+from typing import TYPE_CHECKING, Self
 
 import ray
 from ray import ObjectRef
@@ -22,7 +24,6 @@ from rllib.env.env_runner_state_server import EnvRunnerStateServer
 from rllib.execution.buffers.mixin_replay_buffer import MixInMultiAgentReplayBuffer
 from rllib.execution.learner_thread import LearnerThread
 from rllib.execution.multi_gpu_learner_thread import MultiGPULearnerThread
-from rllib.policy.policy import Policy
 from rllib.policy.sample_batch import concat_samples
 from rllib.utils.annotations import OldAPIStack, override
 from rllib.utils.metrics import (
@@ -55,12 +56,15 @@ from rllib.utils.metrics.ray_metrics import (
 from rllib.utils.replay_buffers.multi_agent_replay_buffer import ReplayMode
 from rllib.utils.replay_buffers.replay_buffer import _ALL_POLICIES
 from rllib.utils.schedules.scheduler import Scheduler
-from rllib.utils.typing import (
-    LearningRateOrSchedule,
-    PolicyID,
-    ResultDict,
-    SampleBatchType,
-)
+
+if TYPE_CHECKING:
+    from rllib.policy.policy import Policy
+    from rllib.utils.typing import (
+        LearningRateOrSchedule,
+        PolicyID,
+        ResultDict,
+        SampleBatchType,
+    )
 
 logger = logging.getLogger(__name__)
 
@@ -730,19 +734,19 @@ class IMPALA(Algorithm):
                             tag="get_batches",
                         )
 
-                        _dropped = self.config.train_batch_size_per_learner * (
+                        dropped = self.config.train_batch_size_per_learner * (
                             len(packs) - sent
                         )
-                        if _dropped > 0:
+                        if dropped > 0:
                             self._metrics_impala_training_step_env_steps_dropped.inc(
-                                value=_dropped
+                                value=dropped
                             )
                         self.metrics.log_value(
                             (
                                 AGGREGATOR_ACTOR_RESULTS,
                                 "num_env_steps_dropped_lifetime",
                             ),
-                            _dropped,
+                            dropped,
                             reduce="sum",
                         )
                     # Get n lists of m ObjRef[MABatch] (m=num_learners) to perform n calls to

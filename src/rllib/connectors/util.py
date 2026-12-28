@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import logging
 from typing import TYPE_CHECKING, Any
 
@@ -27,7 +29,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-def __preprocessing_enabled(config: "AlgorithmConfig"):
+def __preprocessing_enabled(config: AlgorithmConfig):
     if config._disable_preprocessor_api:
         return False
     # Same conditions as in RolloutWorker.__init__.
@@ -36,7 +38,7 @@ def __preprocessing_enabled(config: "AlgorithmConfig"):
     return config.preprocessor_pref is not None
 
 
-def __clip_rewards(config: "AlgorithmConfig"):
+def __clip_rewards(config: AlgorithmConfig):
     # Same logic as in RolloutWorker.__init__.
     # We always clip rewards for Atari games.
     return config.clip_rewards or config.is_atari
@@ -45,7 +47,7 @@ def __clip_rewards(config: "AlgorithmConfig"):
 @OldAPIStack
 def get_agent_connectors_from_config(
     ctx: ConnectorContext,
-    config: "AlgorithmConfig",
+    config: AlgorithmConfig,
 ) -> AgentConnectorPipeline:
     connectors = []
 
@@ -79,7 +81,7 @@ def get_agent_connectors_from_config(
 @OldAPIStack
 def get_action_connectors_from_config(
     ctx: ConnectorContext,
-    config: "AlgorithmConfig",
+    config: AlgorithmConfig,
 ) -> ActionConnectorPipeline:
     """Default list of action connectors to use for a new policy.
 
@@ -100,7 +102,7 @@ def get_action_connectors_from_config(
 
 
 @OldAPIStack
-def create_connectors_for_policy(policy: "Policy", config: "AlgorithmConfig"):
+def create_connectors_for_policy(policy: Policy, config: AlgorithmConfig):
     """Util to create agent and action connectors for a Policy.
 
     Args:
@@ -123,7 +125,7 @@ def create_connectors_for_policy(policy: "Policy", config: "AlgorithmConfig"):
 
 @OldAPIStack
 def restore_connectors_for_policy(
-    policy: "Policy", connector_config: tuple[str, tuple[Any]]
+    policy: Policy, connector_config: tuple[str, tuple[Any]]
 ) -> Connector:
     """Util to create connector for a Policy based on serialized config.
 

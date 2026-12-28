@@ -1,19 +1,21 @@
+from __future__ import annotations
+
 import abc
 import logging
 from typing import TYPE_CHECKING, Any
 
 from rllib.utils.actor_manager import FaultAwareApply
 from rllib.utils.metrics.metrics_logger import MetricsLogger
-from rllib.utils.typing import DeviceType, TensorType
 
 if TYPE_CHECKING:
     from rllib.algorithms.algorithm_config import AlgorithmConfig
+    from rllib.utils.typing import DeviceType, TensorType
 
 logger = logging.getLogger(__name__)
 
 
 class Runner(FaultAwareApply, metaclass=abc.ABCMeta):
-    def __init__(self, *, config: "AlgorithmConfig", **kwargs):
+    def __init__(self, *, config: AlgorithmConfig, **kwargs):
         """Initializes a `Runner` instance.
 
         Args:

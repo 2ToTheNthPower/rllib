@@ -3,16 +3,16 @@
 Implements the TQC loss computation with quantile Huber loss.
 """
 
-from typing import Any
+from __future__ import annotations
 
-from rllib.algorithms.algorithm_config import AlgorithmConfig
+from typing import TYPE_CHECKING, Any
+
 from rllib.algorithms.sac.sac_learner import (
     LOGPS_KEY,
     QF_PREDS,
     QF_TARGET_NEXT,
 )
 from rllib.algorithms.sac.torch.sac_torch_learner import SACTorchLearner
-from rllib.algorithms.tqc.tqc import TQCConfig
 from rllib.algorithms.tqc.tqc_learner import (
     QF_LOSS_KEY,
     QF_MAX_KEY,
@@ -26,7 +26,11 @@ from rllib.core.learner.learner import POLICY_LOSS_KEY
 from rllib.utils.annotations import override
 from rllib.utils.framework import try_import_torch
 from rllib.utils.metrics import TD_ERROR_KEY
-from rllib.utils.typing import ModuleID, TensorType
+
+if TYPE_CHECKING:
+    from rllib.algorithms.algorithm_config import AlgorithmConfig
+    from rllib.algorithms.tqc.tqc import TQCConfig
+    from rllib.utils.typing import ModuleID, TensorType
 
 torch, nn = try_import_torch()
 
@@ -276,9 +280,9 @@ class TQCTorchLearner(SACTorchLearner, TQCLearner):
         )
 
         # Store losses for gradient computation
-        self._temp_losses[(module_id, POLICY_LOSS_KEY)] = actor_loss
-        self._temp_losses[(module_id, QF_LOSS_KEY)] = critic_loss
-        self._temp_losses[(module_id, "alpha_loss")] = alpha_loss
+        self._temp_losses[module_id, POLICY_LOSS_KEY] = actor_loss
+        self._temp_losses[module_id, QF_LOSS_KEY] = critic_loss
+        self._temp_losses[module_id, "alpha_loss"] = alpha_loss
 
         return total_loss
 

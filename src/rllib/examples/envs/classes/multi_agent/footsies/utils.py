@@ -1,22 +1,28 @@
+from __future__ import annotations
+
 import collections
 import logging
 import platform
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
-import gymnasium as gym
 import numpy as np
 
-from rllib.algorithms.algorithm import Algorithm
 from rllib.algorithms.callbacks import RLlibCallback
 from rllib.core.rl_module import RLModuleSpec
-from rllib.env.env_runner import EnvRunner
-from rllib.env.multi_agent_episode import MultiAgentEpisode
 from rllib.examples.envs.classes.multi_agent.footsies.game.constants import (
     FOOTSIES_ACTION_IDS,
 )
 from rllib.utils.metrics import ENV_RUNNER_RESULTS
-from rllib.utils.metrics.metrics_logger import MetricsLogger
-from rllib.utils.typing import EpisodeType
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+
+    from rllib.algorithms.algorithm import Algorithm
+    from rllib.env.env_runner import EnvRunner
+    from rllib.env.multi_agent_episode import MultiAgentEpisode
+    from rllib.utils.metrics.metrics_logger import MetricsLogger
+    from rllib.utils.typing import EpisodeType
 
 logger = logging.getLogger("rllib")
 
@@ -232,7 +238,7 @@ class MixManagerCallback(RLlibCallback):
         1. update the policy_mapping_fn for (training and evaluation) env runners
         2. if the new policy is a trained one (not a fixed RL module), modify Algorithm's state (initialize the state of the newly added RLModule by using the main policy)
         """
-        _main_module = algorithm.get_module(self.main_policy)
+        main_module = algorithm.get_module(self.main_policy)
         new_module_id = None
         new_module_spec = None
 
@@ -260,7 +266,7 @@ class MixManagerCallback(RLlibCallback):
             # we will add a new RL Module by taking main policy and adding an instance of it to the mix
             if new_module_id is None:
                 new_module_id = f"{self.main_policy}_v{self._trained_policy_idx}"
-                new_module_spec = RLModuleSpec.from_module(_main_module)
+                new_module_spec = RLModuleSpec.from_module(main_module)
                 self._trained_policy_idx += 1
 
             # create new policy mapping function, to ensure that the main policy plays against newly added policy
@@ -289,7 +295,7 @@ class MixManagerCallback(RLlibCallback):
                         "learner_group": {
                             "learner": {
                                 "rl_module": {
-                                    new_module_id: _main_module.get_state(),
+                                    new_module_id: main_module.get_state(),
                                 }
                             }
                         },

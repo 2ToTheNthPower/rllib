@@ -11,9 +11,11 @@ meaningfully affect the loss function. This happens to be true for all the
 current algorithms: https://github.com/ray-project/ray/issues/2992
 """
 
+from __future__ import annotations
+
 import functools
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from ray.util import log_once
@@ -23,7 +25,9 @@ from rllib.utils import tree
 from rllib.utils.annotations import OldAPIStack
 from rllib.utils.debug import summarize
 from rllib.utils.framework import try_import_tf, try_import_torch
-from rllib.utils.typing import SampleBatchType, TensorType, ViewRequirementsDict
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import SampleBatchType, TensorType, ViewRequirementsDict
 
 tf1, tf, tfv = try_import_tf()
 torch, _ = try_import_torch()
@@ -457,7 +461,7 @@ def timeslice_along_seq_lens_with_overlap(
     zero_pad_max_seq_len: int = 0,
     pre_overlap: int = 0,
     zero_init_states: bool = True,
-) -> list["SampleBatch"]:
+) -> list[SampleBatch]:
     """Slices batch along `seq_lens` (each seq-len item produces one batch).
 
     Args:

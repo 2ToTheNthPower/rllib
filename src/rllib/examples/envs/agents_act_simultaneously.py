@@ -43,7 +43,9 @@ Note that b/c we are playing a zero-sum game, the overall return remains 0.0 at
 all times.
 """
 
-from ray.tune.registry import get_trainable_cls, register_env  # noqa
+from ray.tune.registry import (
+    get_trainable_cls,
+)
 
 from rllib.connectors.env_to_module.flatten_observations import FlattenObservations
 from rllib.examples.envs.classes.multi_agent.rock_paper_scissors import (

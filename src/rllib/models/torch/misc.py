@@ -1,13 +1,17 @@
 """Code adapted from https://github.com/ikostrikov/pytorch-a3c."""
 
-from typing import Any
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
 from rllib.models.utils import get_activation_fn
 from rllib.utils.annotations import DeveloperAPI
 from rllib.utils.framework import try_import_torch
-from rllib.utils.typing import TensorType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import TensorType
 
 torch, nn = try_import_torch()
 

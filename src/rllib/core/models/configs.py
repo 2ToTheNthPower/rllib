@@ -1,6 +1,7 @@
+from __future__ import annotations
+
 import abc
 import functools
-from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
@@ -15,6 +16,8 @@ from rllib.models.utils import get_activation_fn, get_initializer_fn
 from rllib.utils.annotations import DeveloperAPI
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from rllib.core.models.base import Encoder, Model
 
 
@@ -295,7 +298,7 @@ class MLPHeadConfig(_MLPConfig):
     """
 
     @_framework_implemented()
-    def build(self, framework: str = "torch") -> "Model":
+    def build(self, framework: str = "torch") -> Model:
         self._validate(framework=framework)
 
         if framework == "torch":
@@ -379,7 +382,7 @@ class FreeLogStdMLPHeadConfig(_MLPConfig):
             )
 
     @_framework_implemented()
-    def build(self, framework: str = "torch") -> "Model":
+    def build(self, framework: str = "torch") -> Model:
         self._validate(framework=framework)
 
         if framework == "torch":
@@ -630,7 +633,7 @@ class CNNTransposeHeadConfig(ModelConfig):
             )
 
     @_framework_implemented()
-    def build(self, framework: str = "torch") -> "Model":
+    def build(self, framework: str = "torch") -> Model:
         self._validate(framework)
 
         if framework == "torch":
@@ -806,7 +809,7 @@ class CNNEncoderConfig(ModelConfig):
             )
 
     @_framework_implemented()
-    def build(self, framework: str = "torch") -> "Model":
+    def build(self, framework: str = "torch") -> Model:
         self._validate(framework)
 
         if framework == "torch":
@@ -867,7 +870,7 @@ class MLPEncoderConfig(_MLPConfig):
     """
 
     @_framework_implemented()
-    def build(self, framework: str = "torch") -> "Encoder":
+    def build(self, framework: str = "torch") -> Encoder:
         self._validate(framework)
 
         if framework == "torch":
@@ -1013,7 +1016,7 @@ class RecurrentEncoderConfig(ModelConfig):
             )
 
     @_framework_implemented()
-    def build(self, framework: str = "torch") -> "Encoder":
+    def build(self, framework: str = "torch") -> Encoder:
         if framework == "torch":
             from rllib.core.models.torch.encoder import (
                 TorchGRUEncoder as GRU,
@@ -1051,7 +1054,7 @@ class ActorCriticEncoderConfig(ModelConfig):
     inference_only: bool = False
 
     @_framework_implemented()
-    def build(self, framework: str = "torch") -> "Encoder":
+    def build(self, framework: str = "torch") -> Encoder:
         if framework == "torch":
             from rllib.core.models.torch.encoder import (
                 TorchActorCriticEncoder,
@@ -1181,7 +1184,7 @@ class MultiStreamEncoderConfig(ModelConfig):
         get_initializer_fn(self.output_layer_bias_initializer, framework=framework)
 
     @_framework_implemented()
-    def build(self, framework: str = "torch") -> "Encoder":
+    def build(self, framework: str = "torch") -> Encoder:
         # Validate config.
         self._validate(framework)
 

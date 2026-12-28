@@ -1,16 +1,15 @@
+from __future__ import annotations
+
 import abc
 from collections import defaultdict
 from queue import Queue
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from rllib.algorithms.appo.appo import APPOConfig
 from rllib.algorithms.appo.utils import CircularBuffer
 from rllib.algorithms.impala.impala_learner import IMPALALearner
 from rllib.core.learner.learner import Learner
 from rllib.core.learner.utils import update_target_network
 from rllib.core.rl_module.apis import TargetNetworkAPI, ValueFunctionAPI
-from rllib.core.rl_module.multi_rl_module import MultiRLModuleSpec
-from rllib.core.rl_module.rl_module import RLModuleSpec
 from rllib.utils.annotations import override
 from rllib.utils.lambda_defaultdict import LambdaDefaultDict
 from rllib.utils.metrics import (
@@ -19,8 +18,13 @@ from rllib.utils.metrics import (
     NUM_MODULE_STEPS_TRAINED,
     NUM_TARGET_UPDATES,
 )
-from rllib.utils.schedules.scheduler import Scheduler
-from rllib.utils.typing import ModuleID, ShouldModuleBeUpdatedFn
+
+if TYPE_CHECKING:
+    from rllib.algorithms.appo.appo import APPOConfig
+    from rllib.core.rl_module.multi_rl_module import MultiRLModuleSpec
+    from rllib.core.rl_module.rl_module import RLModuleSpec
+    from rllib.utils.schedules.scheduler import Scheduler
+    from rllib.utils.typing import ModuleID, ShouldModuleBeUpdatedFn
 
 
 class APPOLearner(IMPALALearner):

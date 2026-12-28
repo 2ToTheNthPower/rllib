@@ -1,23 +1,24 @@
-from typing import Optional
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 import numpy as np
-from gymnasium.spaces import Space
 
-from rllib.models.action_dist import ActionDistribution
-from rllib.models.modelv2 import ModelV2
 from rllib.utils.annotations import OldAPIStack, override
 from rllib.utils.exploration.exploration import Exploration
 from rllib.utils.exploration.random import Random
-from rllib.utils.framework import (
-    TensorType,
-    get_variable,
-    try_import_tf,
-    try_import_torch,
-)
+from rllib.utils.framework import get_variable, try_import_tf, try_import_torch
 from rllib.utils.numpy import convert_to_numpy
-from rllib.utils.schedules import Schedule
 from rllib.utils.schedules.piecewise_schedule import PiecewiseSchedule
 from rllib.utils.tf_utils import zero_logps_from_actions
+
+if TYPE_CHECKING:
+    from gymnasium.spaces import Space
+
+    from rllib.models.action_dist import ActionDistribution
+    from rllib.models.modelv2 import ModelV2
+    from rllib.utils.schedules import Schedule
+    from rllib.utils.typing import TensorType
 
 tf1, tf, tfv = try_import_tf()
 torch, _ = try_import_torch()
@@ -226,7 +227,7 @@ class GaussianNoise(Exploration):
         return action, logp
 
     @override(Exploration)
-    def get_state(self, sess: Optional["tf.Session"] = None):
+    def get_state(self, sess: tf.Session | None = None):
         """Returns the current scale value.
 
         Args:
@@ -248,7 +249,7 @@ class GaussianNoise(Exploration):
         }
 
     @override(Exploration)
-    def set_state(self, state: dict, sess: Optional["tf.Session"] = None) -> None:
+    def set_state(self, state: dict, sess: tf.Session | None = None) -> None:
         if self.framework == "tf":
             self.last_timestep.load(state["last_timestep"], session=sess)
         elif isinstance(self.last_timestep, int):

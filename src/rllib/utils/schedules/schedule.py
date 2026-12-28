@@ -1,9 +1,13 @@
+from __future__ import annotations
+
 from abc import ABCMeta, abstractmethod
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from rllib.utils.annotations import OldAPIStack
 from rllib.utils.framework import try_import_tf
-from rllib.utils.typing import TensorType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import TensorType
 
 tf1, tf, tfv = try_import_tf()
 

@@ -1,12 +1,17 @@
+from __future__ import annotations
+
 import logging
+from typing import TYPE_CHECKING
 
 import gymnasium as gym
 
 from rllib.offline.input_reader import InputReader
-from rllib.offline.io_context import IOContext
 from rllib.policy.sample_batch import SampleBatch
 from rllib.utils.annotations import PublicAPI, override
-from rllib.utils.typing import SampleBatchType
+
+if TYPE_CHECKING:
+    from rllib.offline.io_context import IOContext
+    from rllib.utils.typing import SampleBatchType
 
 logger = logging.getLogger(__name__)
 

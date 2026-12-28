@@ -1,9 +1,13 @@
-from collections.abc import Callable
-from typing import Any
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 from rllib.callbacks.callbacks import RLlibCallback
 from rllib.utils import force_list
 from rllib.utils.annotations import OldAPIStack
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 
 def make_callback(

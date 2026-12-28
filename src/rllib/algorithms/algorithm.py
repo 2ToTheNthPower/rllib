@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import concurrent
 import copy
 import functools
@@ -9,17 +11,13 @@ import os
 import pathlib
 import time
 from collections import defaultdict
-from collections.abc import Callable, Collection
-from datetime import datetime
 from typing import (
     TYPE_CHECKING,
     Any,
-    Optional,
 )
 
 import gymnasium as gym
 import numpy as np
-import pyarrow.fs
 import ray
 import ray.cloudpickle as pickle
 from packaging import version
@@ -29,12 +27,10 @@ from ray._common.deprecation import (
     deprecation_warning,
 )
 from ray._common.usage.usage_lib import TagKey, record_extra_usage_tag
-from ray.actor import ActorHandle
 from ray.tune import Checkpoint
 from ray.tune.execution.placement_groups import PlacementGroupFactory
 from ray.tune.experiment.trial import ExportFormat
 from ray.tune.registry import ENV_CREATOR, _global_registry, get_trainable_cls
-from ray.tune.resources import Resources
 from ray.tune.result import TRAINING_ITERATION
 from ray.tune.trainable import Trainable
 from ray.util import log_once
@@ -55,7 +51,6 @@ from rllib.connectors.agent.mean_std_filter import (
     MeanStdObservationFilterAgentConnector,
 )
 from rllib.connectors.agent.obs_preproc import ObsPreprocessorConnector
-from rllib.connectors.connector_pipeline_v2 import ConnectorPipelineV2
 from rllib.core import (
     COMPONENT_ENV_RUNNER,
     COMPONENT_ENV_TO_MODULE_CONNECTOR,
@@ -73,10 +68,7 @@ from rllib.core.rl_module.multi_rl_module import (
     MultiRLModule,
     MultiRLModuleSpec,
 )
-from rllib.core.rl_module.rl_module import RLModule, RLModuleSpec
 from rllib.env import INPUT_ENV_SPACES
-from rllib.env.env_context import EnvContext
-from rllib.env.env_runner import EnvRunner
 from rllib.env.env_runner_group import EnvRunnerGroup
 from rllib.env.utils import _gym_env_creator
 from rllib.evaluation.metrics import (
@@ -165,7 +157,6 @@ from rllib.utils.metrics.ray_metrics import (
     TimerAndPrometheusLogger,
 )
 from rllib.utils.replay_buffers import MultiAgentReplayBuffer, ReplayBuffer
-from rllib.utils.runners.runner_group import RunnerGroup
 from rllib.utils.serialization import NOT_SERIALIZABLE, deserialize_type
 from rllib.utils.spaces import space_utils
 from rllib.utils.typing import (
@@ -190,8 +181,20 @@ from rllib.utils.typing import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Callable, Collection
+    from datetime import datetime
+
+    import pyarrow.fs
+    from ray.actor import ActorHandle
+    from ray.tune.resources import Resources
+
+    from rllib.connectors.connector_pipeline_v2 import ConnectorPipelineV2
     from rllib.core.learner.learner_group import LearnerGroup
+    from rllib.core.rl_module.rl_module import RLModule, RLModuleSpec
+    from rllib.env.env_context import EnvContext
+    from rllib.env.env_runner import EnvRunner
     from rllib.offline.offline_data import OfflineData
+    from rllib.utils.runners.runner_group import RunnerGroup
 
 tf1, tf, tfv = try_import_tf()
 
@@ -237,9 +240,9 @@ class Algorithm(Checkpointable, Trainable):
     #: The `LearnerGroup` instance of the Algorithm, managing either
     #: one local `Learner` or one or more remote `Learner` actors. Responsible for
     #: updating the models from RL environment (episode) data.
-    learner_group: Optional["LearnerGroup"] = None
+    learner_group: LearnerGroup | None = None
     #: An optional OfflineData instance, used for offline RL.
-    offline_data: Optional["OfflineData"] = None
+    offline_data: OfflineData | None = None
 
     # Whether to allow unknown top-level config keys.
     _allow_unknown_configs = False
@@ -292,7 +295,7 @@ class Algorithm(Checkpointable, Trainable):
     def from_checkpoint(
         cls,
         path: str | Checkpoint,
-        filesystem: Optional["pyarrow.fs.FileSystem"] = None,
+        filesystem: pyarrow.fs.FileSystem | None = None,
         *,
         # @OldAPIStack
         policy_ids: Collection[PolicyID] | None = None,
@@ -303,7 +306,7 @@ class Algorithm(Checkpointable, Trainable):
         # deprecated args
         checkpoint: Any = DEPRECATED_VALUE,
         **kwargs,
-    ) -> "Algorithm":
+    ) -> Algorithm:
         """Creates a new algorithm instance from a given checkpoint.
 
         Args:
@@ -1868,16 +1871,16 @@ class Algorithm(Checkpointable, Trainable):
         t0 = time.time()
         algo_iteration = self.iteration
 
-        _round = -1
+        round_ = -1
         while (
             # In case all the remote evaluation workers die during a round of
             # evaluation, we need to stop.
             num_healthy_workers > 0
             # Run at least for one round AND at least for as long as the parallel
             # training step takes.
-            and (_round == -1 or not parallel_train_future.done())
+            and (round_ == -1 or not parallel_train_future.done())
         ):
-            _round += 1
+            round_ += 1
             # New API stack -> EnvRunners return Episodes.
             if self.config.enable_env_runner_and_connector_v2:
                 # Compute rough number of timesteps it takes for a single EnvRunner
@@ -1893,7 +1896,7 @@ class Algorithm(Checkpointable, Trainable):
                     # We only need the throughput since last restore here.
                     default={"throughput_since_last_restore": 0.0},
                 )["throughput_since_last_restore"]
-                _num = min(
+                num = min(
                     # Clamp number of steps to take between a max and a min.
                     self.config.evaluation_auto_duration_max_env_steps_per_sample,
                     max(
@@ -1912,7 +1915,7 @@ class Algorithm(Checkpointable, Trainable):
                 results = (
                     self.eval_env_runner_group.foreach_env_runner_async_fetch_ready(
                         func=_env_runner_remote,
-                        kwargs={"num": _num, "round": _round, "iter": algo_iteration},
+                        kwargs={"num": num, "round": round_, "iter": algo_iteration},
                         tag="_env_runner_remote",
                     )
                 )
@@ -2024,7 +2027,7 @@ class Algorithm(Checkpointable, Trainable):
         # module steps.
 
         t_last_result = time.time()
-        _round = -1
+        round_ = -1
         algo_iteration = self.iteration
 
         # In case all the remote evaluation workers die during a round of
@@ -2036,7 +2039,7 @@ class Algorithm(Checkpointable, Trainable):
             if units_left_to_do <= 0:
                 break
 
-            _round += 1
+            round_ += 1
 
             self.offline_eval_runner_group.foreach_runner_async(
                 func=functools.partial(
@@ -2122,7 +2125,7 @@ class Algorithm(Checkpointable, Trainable):
         env_steps = agent_steps = 0
 
         t_last_result = time.time()
-        _round = -1
+        round_ = -1
         algo_iteration = self.iteration
 
         # In case all the remote evaluation workers die during a round of
@@ -2132,11 +2135,11 @@ class Algorithm(Checkpointable, Trainable):
             if units_left_to_do <= 0:
                 break
 
-            _round += 1
+            round_ += 1
 
             # New API stack -> EnvRunners return Episodes.
             if self.config.enable_env_runner_and_connector_v2:
-                _num = [None] + [  # [None]: skip idx=0 (local worker)
+                num = [None] + [  # [None]: skip idx=0 (local worker)
                     (units_left_to_do // num_healthy_workers)
                     + bool(i <= (units_left_to_do % num_healthy_workers))
                     for i in range(1, num_workers + 1)
@@ -2145,8 +2148,8 @@ class Algorithm(Checkpointable, Trainable):
                 results = self.eval_env_runner_group.foreach_env_runner(
                     func=_env_runner_remote,
                     kwargs={
-                        "num": _num,
-                        "round": _round,
+                        "num": num,
+                        "round": round_,
                         "iter": algo_iteration,
                         "_force_reset": force_reset,
                     },
@@ -3037,7 +3040,7 @@ class Algorithm(Checkpointable, Trainable):
 
     @OldAPIStack
     @staticmethod
-    def from_state(state: dict) -> "Algorithm":
+    def from_state(state: dict) -> Algorithm:
         """Recovers an Algorithm from a state object.
 
         The `state` of an instantiated Algorithm can be retrieved by calling its
@@ -3377,7 +3380,7 @@ class Algorithm(Checkpointable, Trainable):
             self._iteration = state[TRAINING_ITERATION]
 
     @override(Checkpointable)
-    def get_checkpointable_components(self) -> list[tuple[str, "Checkpointable"]]:
+    def get_checkpointable_components(self) -> list[tuple[str, Checkpointable]]:
         components = [
             (COMPONENT_LEARNER_GROUP, self.learner_group),
         ]
@@ -3792,7 +3795,7 @@ class Algorithm(Checkpointable, Trainable):
             Exception: in case something is wrong with the given environment.
         """
 
-    def _run_one_training_iteration(self) -> tuple[ResultDict, "TrainIterCtx"]:
+    def _run_one_training_iteration(self) -> tuple[ResultDict, TrainIterCtx]:
         """Runs one training iteration (`self.iteration` will be +1 after this).
 
         Calls `self.training_step()` repeatedly until the configured minimum time (sec),
@@ -3999,7 +4002,7 @@ class Algorithm(Checkpointable, Trainable):
 
     def _run_one_training_iteration_and_evaluation_in_parallel(
         self,
-    ) -> tuple[ResultDict, ResultDict, "TrainIterCtx"]:
+    ) -> tuple[ResultDict, ResultDict, TrainIterCtx]:
         """Runs one training iteration and one evaluation step in parallel.
 
         First starts the training iteration (via `self._run_one_training_iteration()`)
@@ -4055,7 +4058,7 @@ class Algorithm(Checkpointable, Trainable):
         return offline_eval_results
 
     @classmethod
-    def _should_create_evaluation_env_runners(cls, eval_config: "AlgorithmConfig"):
+    def _should_create_evaluation_env_runners(cls, eval_config: AlgorithmConfig):
         """Determines whether we need to create evaluation workers.
 
         Returns False if we need to run offline evaluation
@@ -4077,7 +4080,7 @@ class Algorithm(Checkpointable, Trainable):
     # away from the currently hard-coded: (1) eval `EnvRunnerGroup`, (2) OfflineData
     # and (3) `OfflineEvaluationRunnerGroup`.
     @classmethod
-    def _should_create_offline_evaluation_runners(cls, eval_config: "AlgorithmConfig"):
+    def _should_create_offline_evaluation_runners(cls, eval_config: AlgorithmConfig):
         """Determines whether we need to create offline evaluation workers."""
         return (
             eval_config.offline_evaluation_interval is not None
@@ -4294,13 +4297,13 @@ class Algorithm(Checkpointable, Trainable):
             )
             if self.eval_env_runner_group:
                 # Avoid `state` being pickled into the remote function below.
-                _eval_policy_mapping_fn = state.get("eval_policy_mapping_fn")
+                eval_policy_mapping_fn = state.get("eval_policy_mapping_fn")
 
                 def _setup_eval_worker(w):
                     w.set_state(ray.get(remote_state_ref))
                     # Override `policy_mapping_fn` as it might be different for eval
                     # workers.
-                    w.set_policy_mapping_fn(_eval_policy_mapping_fn)
+                    w.set_policy_mapping_fn(eval_policy_mapping_fn)
 
                 # If evaluation workers are used, also restore the policies
                 # there in case they are used for evaluation purpose.
@@ -4740,15 +4743,15 @@ class Algorithm(Checkpointable, Trainable):
                 if not hasattr(pp, "is_identity") or not pp.is_identity():
                     pp.in_eval()
                     if observation is not None:
-                        _input_dict = {Columns.OBS: observation}
+                        input_dict_ = {Columns.OBS: observation}
                     elif input_dict is not None:
-                        _input_dict = {Columns.OBS: input_dict[Columns.OBS]}
+                        input_dict_ = {Columns.OBS: input_dict[Columns.OBS]}
                     else:
                         raise ValueError(
                             "Either observation or input_dict must be provided."
                         )
 
-                    acd = AgentConnectorDataType("0", "0", _input_dict)
+                    acd = AgentConnectorDataType("0", "0", input_dict_)
                     pp.reset(env_id="0")
                     ac_o = pp([acd])[0]
                     observation = ac_o.data[Columns.OBS]

@@ -1,14 +1,20 @@
-from collections.abc import Callable, Iterator, Sequence
+from __future__ import annotations
+
 from copy import deepcopy
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import gymnasium as gym
 import numpy as np
-from gymnasium.core import ActType, RenderFrame
 
-from rllib.env.multi_agent_env import MultiAgentEnv
 from rllib.env.vector.vector_multi_agent_env import ArrayType, VectorMultiAgentEnv
-from rllib.utils.typing import AgentID
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterator, Sequence
+
+    from gymnasium.core import ActType, RenderFrame
+
+    from rllib.env.multi_agent_env import MultiAgentEnv
+    from rllib.utils.typing import AgentID
 
 
 class SyncVectorMultiAgentEnv(VectorMultiAgentEnv):

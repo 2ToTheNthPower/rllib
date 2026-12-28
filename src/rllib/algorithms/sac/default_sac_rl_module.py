@@ -1,17 +1,21 @@
+from __future__ import annotations
+
 from abc import abstractmethod
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ray.util.annotations import DeveloperAPI
 
 from rllib.core.learner.utils import make_target_network
-from rllib.core.models.base import Encoder, Model
 from rllib.core.rl_module.apis import InferenceOnlyAPI, QNetAPI, TargetNetworkAPI
 from rllib.core.rl_module.rl_module import RLModule
 from rllib.utils.annotations import (
     OverrideToImplementCustomLogic,
     override,
 )
-from rllib.utils.typing import NetworkType
+
+if TYPE_CHECKING:
+    from rllib.core.models.base import Encoder, Model
+    from rllib.utils.typing import NetworkType
 
 
 @DeveloperAPI

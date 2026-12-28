@@ -1,4 +1,3 @@
-from rllib.env.external.rllink import RLlink  # noqa
 from ray._common.deprecation import deprecation_warning
 
 deprecation_warning(

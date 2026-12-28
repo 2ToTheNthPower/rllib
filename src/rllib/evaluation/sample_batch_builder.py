@@ -1,21 +1,23 @@
+from __future__ import annotations
+
 import collections
 import logging
-from typing import TYPE_CHECKING, Any, Optional
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from ray._common.deprecation import deprecation_warning
 from ray.util.debug import log_once
 
 from rllib.env.base_env import _DUMMY_AGENT_ID
-from rllib.policy.policy import Policy
 from rllib.policy.sample_batch import MultiAgentBatch, SampleBatch
 from rllib.utils.annotations import OldAPIStack
 from rllib.utils.debug import summarize
-from rllib.utils.typing import AgentID, PolicyID
 
 if TYPE_CHECKING:
     from rllib.callbacks.callbacks import RLlibCallback
     from rllib.evaluation.episode_v2 import EpisodeV2
+    from rllib.policy.policy import Policy
+    from rllib.utils.typing import AgentID, PolicyID
 
 logger = logging.getLogger(__name__)
 
@@ -80,7 +82,7 @@ class MultiAgentSampleBatchBuilder:
         self,
         policy_map: dict[PolicyID, Policy],
         clip_rewards: bool,
-        callbacks: "RLlibCallback",
+        callbacks: RLlibCallback,
     ):
         """Initialize a MultiAgentSampleBatchBuilder.
 
@@ -142,7 +144,7 @@ class MultiAgentSampleBatchBuilder:
 
         self.agent_builders[agent_id].add_values(**values)
 
-    def postprocess_batch_so_far(self, episode: Optional["EpisodeV2"] = None) -> None:
+    def postprocess_batch_so_far(self, episode: EpisodeV2 | None = None) -> None:
         """Apply policy postprocessors to any unprocessed rows.
 
         This pushes the postprocessed per-agent batches onto the per-policy
@@ -229,7 +231,7 @@ class MultiAgentSampleBatchBuilder:
                     "to True. "
                 )
 
-    def build_and_reset(self, episode: Optional["EpisodeV2"] = None) -> MultiAgentBatch:
+    def build_and_reset(self, episode: EpisodeV2 | None = None) -> MultiAgentBatch:
         """Returns the accumulated sample batches for each policy.
 
         Any unprocessed rows will be first postprocessed with a policy

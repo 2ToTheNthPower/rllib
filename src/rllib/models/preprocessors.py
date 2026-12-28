@@ -1,6 +1,8 @@
+from __future__ import annotations
+
 import logging
 from collections import OrderedDict
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import gymnasium as gym
 import numpy as np
@@ -9,7 +11,9 @@ from rllib.utils.annotations import OldAPIStack, override
 from rllib.utils.images import resize
 from rllib.utils.spaces.repeated import Repeated
 from rllib.utils.spaces.space_utils import convert_element_to_space_type
-from rllib.utils.typing import TensorType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import TensorType
 
 ATARI_OBS_SHAPE = (210, 160, 3)
 ATARI_RAM_OBS_SHAPE = (128,)

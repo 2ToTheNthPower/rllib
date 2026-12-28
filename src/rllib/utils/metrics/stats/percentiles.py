@@ -1,6 +1,8 @@
+from __future__ import annotations
+
 from collections import deque
 from itertools import chain
-from typing import Any, Union
+from typing import Any
 
 from ray.util.annotations import DeveloperAPI
 
@@ -140,7 +142,7 @@ class PercentilesStats(StatsBase):
 
         self.values.append(value)
 
-    def merge(self, incoming_stats: list["PercentilesStats"]) -> None:
+    def merge(self, incoming_stats: list[PercentilesStats]) -> None:
         """Merges PercentilesStats objects.
 
         This method assumes that the incoming stats have the same percentiles and window size.
@@ -216,7 +218,7 @@ class PercentilesStats(StatsBase):
             return compute_percentiles(values, self._percentiles)
         return values
 
-    def reduce(self, compile: bool = True) -> Union[Any, "PercentilesStats"]:
+    def reduce(self, compile: bool = True) -> Any | PercentilesStats:
         """Reduces the internal values list.
 
         Args:

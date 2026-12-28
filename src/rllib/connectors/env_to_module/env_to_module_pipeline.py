@@ -1,16 +1,20 @@
-from typing import Any
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 from ray.util.annotations import PublicAPI
 
 from rllib.connectors.connector_pipeline_v2 import ConnectorPipelineV2
-from rllib.core.rl_module.rl_module import RLModule
 from rllib.utils.annotations import override
 from rllib.utils.metrics import (
     ENV_TO_MODULE_SUM_EPISODES_LENGTH_IN,
     ENV_TO_MODULE_SUM_EPISODES_LENGTH_OUT,
 )
-from rllib.utils.metrics.metrics_logger import MetricsLogger
-from rllib.utils.typing import EpisodeType
+
+if TYPE_CHECKING:
+    from rllib.core.rl_module.rl_module import RLModule
+    from rllib.utils.metrics.metrics_logger import MetricsLogger
+    from rllib.utils.typing import EpisodeType
 
 
 @PublicAPI(stability="alpha")

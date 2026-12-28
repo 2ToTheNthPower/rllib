@@ -1,13 +1,13 @@
+from __future__ import annotations
+
 import json
 import logging
 import os
 import platform
 from abc import ABCMeta, abstractmethod
-from collections.abc import Callable, Collection
 from typing import (
+    TYPE_CHECKING,
     Any,
-    Optional,
-    Union,
 )
 
 import gymnasium as gym
@@ -20,12 +20,8 @@ from ray._common.deprecation import (
     DEPRECATED_VALUE,
     deprecation_warning,
 )
-from ray.actor import ActorHandle
-from ray.tune import Checkpoint
 
-from rllib.models.action_dist import ActionDistribution
 from rllib.models.catalog import ModelCatalog
-from rllib.models.modelv2 import ModelV2
 from rllib.policy.sample_batch import SampleBatch
 from rllib.policy.view_requirement import ViewRequirement
 from rllib.utils import tree
@@ -56,17 +52,26 @@ from rllib.utils.spaces.space_utils import (
 )
 from rllib.utils.tensor_dtype import get_np_dtype
 from rllib.utils.tf_utils import get_tf_eager_cls_if_necessary
-from rllib.utils.typing import (
-    AgentID,
-    AlgorithmConfigDict,
-    ModelGradients,
-    ModelWeights,
-    PolicyID,
-    PolicyState,
-    T,
-    TensorStructType,
-    TensorType,
-)
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Collection
+
+    from ray.actor import ActorHandle
+    from ray.tune import Checkpoint
+
+    from rllib.models.action_dist import ActionDistribution
+    from rllib.models.modelv2 import ModelV2
+    from rllib.utils.typing import (
+        AgentID,
+        AlgorithmConfigDict,
+        ModelGradients,
+        ModelWeights,
+        PolicyID,
+        PolicyState,
+        T,
+        TensorStructType,
+        TensorType,
+    )
 
 tf1, tf, tfv = try_import_tf()
 torch, _ = try_import_torch()
@@ -104,7 +109,7 @@ class PolicySpec:
         # If None, use {}.
         self.config = config
 
-    def __eq__(self, other: "PolicySpec"):
+    def __eq__(self, other: PolicySpec):
         return (
             self.policy_class == other.policy_class
             and self.observation_space == other.observation_space
@@ -122,7 +127,7 @@ class PolicySpec:
         )
 
     @classmethod
-    def from_state(cls, state: dict[str, Any]) -> "PolicySpec":
+    def from_state(cls, state: dict[str, Any]) -> PolicySpec:
         """Builds a `PolicySpec` from a state."""
         policy_spec = PolicySpec()
         policy_spec.__dict__.update(state)
@@ -154,7 +159,7 @@ class PolicySpec:
         }
 
     @classmethod
-    def deserialize(cls, spec: dict) -> "PolicySpec":
+    def deserialize(cls, spec: dict) -> PolicySpec:
         if isinstance(spec["policy_class"], str):
             # Try to recover the actual policy class from durable name.
             from rllib.algorithms.registry import get_policy_class
@@ -267,7 +272,7 @@ class Policy(metaclass=ABCMeta):
     def from_checkpoint(
         checkpoint: str | Checkpoint,
         policy_ids: Collection[PolicyID] | None = None,
-    ) -> Union["Policy", dict[PolicyID, "Policy"]]:
+    ) -> Policy | dict[PolicyID, Policy]:
         """Creates new Policy instance(s) from a given Policy or Algorithm checkpoint.
 
         Note: This method must remain backward compatible from 2.1.0 on, wrt.
@@ -349,7 +354,7 @@ class Policy(metaclass=ABCMeta):
             return Policy.from_state(state)
 
     @staticmethod
-    def from_state(state: PolicyState) -> "Policy":
+    def from_state(state: PolicyState) -> Policy:
         """Recovers a Policy from a state object.
 
         The `state` of an instantiated Policy can be retrieved by calling its
@@ -672,7 +677,7 @@ class Policy(metaclass=ABCMeta):
     def postprocess_trajectory(
         self,
         sample_batch: SampleBatch,
-        other_agent_batches: dict[AgentID, tuple["Policy", SampleBatch]] | None = None,
+        other_agent_batches: dict[AgentID, tuple[Policy, SampleBatch]] | None = None,
         episode: Any | None = None,
     ) -> SampleBatch:
         """Implements algorithm-specific trajectory postprocessing.
@@ -1021,7 +1026,7 @@ class Policy(metaclass=ABCMeta):
 
     def apply(
         self,
-        func: Callable[["Policy", Any | None, Any | None], T],
+        func: Callable[[Policy, Any | None, Any | None], T],
         *args,
         **kwargs,
     ) -> T:
@@ -1168,7 +1173,7 @@ class Policy(metaclass=ABCMeta):
         """
         raise NotImplementedError
 
-    def get_session(self) -> Optional["tf1.Session"]:
+    def get_session(self) -> tf1.Session | None:
         """Returns tf.Session object to use for computing actions or None.
 
         Note: This method only applies to TFPolicy sub-classes. All other
@@ -1290,8 +1295,7 @@ class Policy(metaclass=ABCMeta):
     def _initialize_loss_from_dummy_batch(
         self,
         auto_remove_unneeded_view_reqs: bool = True,
-        stats_fn: Callable[["Policy", SampleBatch], dict[str, TensorType]]
-        | None = None,
+        stats_fn: Callable[[Policy, SampleBatch], dict[str, TensorType]] | None = None,
     ) -> None:
         """Performs test calls through policy's model and loss.
 

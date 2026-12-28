@@ -7,6 +7,8 @@ D. Hafner, T. Lillicrap, M. Norouzi, J. Ba
 https://arxiv.org/pdf/2010.02193.pdf
 """
 
+from __future__ import annotations
+
 from rllib.algorithms.dreamerv3.torch.models.components import (
     dreamerv3_normal_initializer,
 )
@@ -66,7 +68,7 @@ class RepresentationLayer(nn.Module):
         # Use same initializers as the Author in their JAX repo.
         dreamerv3_normal_initializer(self.z_generating_layer.weight)
 
-    def forward(self, inputs: "torch.Tensor", return_z_probs: bool = False):
+    def forward(self, inputs: torch.Tensor, return_z_probs: bool = False):
         """Produces a discrete, differentiable z-sample from some 1D input tensor.
 
         Pushes the input_ tensor through our dense layer, which outputs

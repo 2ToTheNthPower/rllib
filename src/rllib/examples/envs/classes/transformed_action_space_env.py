@@ -1,6 +1,11 @@
-from collections.abc import Callable
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 import gymnasium as gym
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 
 class ActionTransform(gym.ActionWrapper):
@@ -52,9 +57,9 @@ def transform_action_space(
             inner_env = gym.make(env_name_or_creator)
         else:
             inner_env = env_name_or_creator(config)
-        _low = config.pop("low", -1.0)
-        _high = config.pop("high", 1.0)
-        env = ActionTransform(inner_env, _low, _high)
+        low = config.pop("low", -1.0)
+        high = config.pop("high", 1.0)
+        env = ActionTransform(inner_env, low, high)
         return env
 
     return transformed_action_space_env

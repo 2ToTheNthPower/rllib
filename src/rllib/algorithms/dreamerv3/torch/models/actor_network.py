@@ -3,12 +3,18 @@ D. Hafner, J. Pasukonis, J. Ba, T. Lillicrap
 https://arxiv.org/pdf/2301.04104v1.pdf.
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import gymnasium as gym
 import numpy as np
 
 from rllib.algorithms.dreamerv3.torch.models.components.mlp import MLP
 from rllib.utils.framework import try_import_torch
-from rllib.utils.typing import TensorType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import TensorType
 
 torch, nn = try_import_torch()
 

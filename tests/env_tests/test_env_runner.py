@@ -9,8 +9,10 @@ We have attempted to use a conftest however there is a problem where bazel and p
 view the classes as different causing some of the tests to fail.
 """
 
+from __future__ import annotations
+
 import math
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import gymnasium
 import numpy as np
@@ -21,9 +23,7 @@ from rllib.algorithms import AlgorithmConfig, PPOConfig
 from rllib.callbacks.callbacks import RLlibCallback
 from rllib.connectors.connector_v2 import ConnectorV2
 from rllib.env.multi_agent_env_runner import MultiAgentEnvRunner
-from rllib.env.multi_agent_episode import MultiAgentEpisode
 from rllib.env.single_agent_env_runner import SingleAgentEnvRunner
-from rllib.env.single_agent_episode import SingleAgentEpisode
 from rllib.examples.envs.classes.multi_agent import MultiAgentCartPole
 from rllib.utils import check, override
 from rllib.utils.metrics import (
@@ -39,6 +39,10 @@ from rllib.utils.metrics import (
     NUM_EPISODES,
     NUM_EPISODES_LIFETIME,
 )
+
+if TYPE_CHECKING:
+    from rllib.env.multi_agent_episode import MultiAgentEpisode
+    from rllib.env.single_agent_episode import SingleAgentEpisode
 
 
 @pytest.fixture(scope="module")

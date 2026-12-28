@@ -1,16 +1,22 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import numpy as np
 from gymnasium.spaces import Box, Discrete, Space
 
-from rllib.models.action_dist import ActionDistribution
 from rllib.models.catalog import ModelCatalog
-from rllib.models.modelv2 import ModelV2
 from rllib.policy.sample_batch import SampleBatch
 from rllib.utils.annotations import OldAPIStack, override
 from rllib.utils.exploration.exploration import Exploration
 from rllib.utils.framework import try_import_tf
 from rllib.utils.from_config import from_config
 from rllib.utils.tf_utils import get_placeholder
-from rllib.utils.typing import FromConfigSpec, ModelConfigDict, TensorType
+
+if TYPE_CHECKING:
+    from rllib.models.action_dist import ActionDistribution
+    from rllib.models.modelv2 import ModelV2
+    from rllib.utils.typing import FromConfigSpec, ModelConfigDict, TensorType
 
 tf1, tf, tfv = try_import_tf()
 

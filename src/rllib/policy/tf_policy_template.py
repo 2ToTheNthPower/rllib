@@ -1,28 +1,34 @@
-from collections.abc import Callable
-from typing import Any
+from __future__ import annotations
 
-import gymnasium as gym
+from typing import TYPE_CHECKING, Any
+
 from ray._common.deprecation import (
     DEPRECATED_VALUE,
     deprecation_warning,
 )
 
-from rllib.models.modelv2 import ModelV2
-from rllib.models.tf.tf_action_dist import TFActionDistribution
 from rllib.policy import eager_tf_policy
 from rllib.policy.dynamic_tf_policy import DynamicTFPolicy
 from rllib.policy.policy import Policy
-from rllib.policy.sample_batch import SampleBatch
 from rllib.policy.tf_policy import TFPolicy
 from rllib.utils import add_mixins, force_list
 from rllib.utils.annotations import OldAPIStack, override
 from rllib.utils.framework import try_import_tf
 from rllib.utils.metrics.learner_info import LEARNER_STATS_KEY
-from rllib.utils.typing import (
-    AlgorithmConfigDict,
-    ModelGradients,
-    TensorType,
-)
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    import gymnasium as gym
+
+    from rllib.models.modelv2 import ModelV2
+    from rllib.models.tf.tf_action_dist import TFActionDistribution
+    from rllib.policy.sample_batch import SampleBatch
+    from rllib.utils.typing import (
+        AlgorithmConfigDict,
+        ModelGradients,
+        TensorType,
+    )
 
 tf1, tf, tfv = try_import_tf()
 
@@ -41,16 +47,14 @@ def build_tf_policy(
     ]
     | None = None,
     stats_fn: Callable[[Policy, SampleBatch], dict[str, TensorType]] | None = None,
-    optimizer_fn: Callable[
-        [Policy, AlgorithmConfigDict], "tf.keras.optimizers.Optimizer"
-    ]
+    optimizer_fn: Callable[[Policy, AlgorithmConfigDict], tf.keras.optimizers.Optimizer]
     | None = None,
     compute_gradients_fn: Callable[
-        [Policy, "tf.keras.optimizers.Optimizer", TensorType], ModelGradients
+        [Policy, tf.keras.optimizers.Optimizer, TensorType], ModelGradients
     ]
     | None = None,
     apply_gradients_fn: Callable[
-        [Policy, "tf.keras.optimizers.Optimizer", ModelGradients], "tf.Operation"
+        [Policy, tf.keras.optimizers.Optimizer, ModelGradients], tf.Operation
     ]
     | None = None,
     grad_stats_fn: Callable[
@@ -90,7 +94,7 @@ def build_tf_policy(
     extra_action_fetches_fn: Callable[[Policy], dict[str, TensorType]] | None = None,
     # Use `compute_gradients_fn`.
     gradients_fn: Callable[
-        [Policy, "tf.keras.optimizers.Optimizer", TensorType], ModelGradients
+        [Policy, tf.keras.optimizers.Optimizer, TensorType], ModelGradients
     ]
     | None = None,
 ) -> type[DynamicTFPolicy]:

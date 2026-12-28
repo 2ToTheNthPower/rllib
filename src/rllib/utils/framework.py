@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import logging
 import os
 import sys
@@ -9,14 +11,14 @@ from ray._common.deprecation import Deprecated
 
 from rllib.utils import tree
 from rllib.utils.annotations import DeveloperAPI, PublicAPI
-from rllib.utils.typing import (
-    TensorShape,
-    TensorStructType,
-    TensorType,
-)
 
 if TYPE_CHECKING:
     from rllib.algorithms.algorithm_config import AlgorithmConfig
+    from rllib.utils.typing import (
+        TensorShape,
+        TensorStructType,
+        TensorType,
+    )
 
 logger = logging.getLogger(__name__)
 
@@ -51,7 +53,7 @@ def convert_to_tensor(
 
 
 @PublicAPI
-def get_device(config: "AlgorithmConfig", num_gpus_requested: int = 1):
+def get_device(config: AlgorithmConfig, num_gpus_requested: int = 1):
     """Returns a single device (CPU or some GPU) depending on a config.
 
     Args:

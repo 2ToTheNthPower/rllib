@@ -1,3 +1,7 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from rllib.algorithms.algorithm_config import AlgorithmConfig, NotProvided
 from rllib.algorithms.marwil.marwil import MARWIL, MARWILConfig
 from rllib.connectors.common.add_observations_from_episodes_to_batch import (
@@ -6,10 +10,12 @@ from rllib.connectors.common.add_observations_from_episodes_to_batch import (
 from rllib.connectors.learner.add_next_observations_from_episodes_to_train_batch import (
     AddNextObservationsFromEpisodesToTrainBatch,
 )
-from rllib.core.learner.learner import Learner
 from rllib.core.rl_module.rl_module import RLModuleSpec
 from rllib.utils.annotations import override
-from rllib.utils.typing import LearningRateOrSchedule, RLModuleSpecType
+
+if TYPE_CHECKING:
+    from rllib.core.learner.learner import Learner
+    from rllib.utils.typing import LearningRateOrSchedule, RLModuleSpecType
 
 
 class IQLConfig(MARWILConfig):
@@ -111,7 +117,7 @@ class IQLConfig(MARWILConfig):
         target_network_update_freq: int | None = NotProvided,
         tau: float | None = NotProvided,
         **kwargs,
-    ) -> "IQLConfig":
+    ) -> IQLConfig:
         """Sets the training related configuration.
 
         Args:
@@ -156,7 +162,7 @@ class IQLConfig(MARWILConfig):
         return self
 
     @override(MARWILConfig)
-    def get_default_learner_class(self) -> type["Learner"] | str:
+    def get_default_learner_class(self) -> type[Learner] | str:
         if self.framework_str == "torch":
             from rllib.algorithms.iql.torch.iql_torch_learner import IQLTorchLearner
 

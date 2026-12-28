@@ -3,24 +3,23 @@
 It supports both traced and non-traced eager execution modes.
 """
 
+from __future__ import annotations
+
 import logging
 import os
 import threading
-from typing import Any, Union
+from typing import TYPE_CHECKING, Any
 
-import gymnasium as gym
 from ray.util.debug import log_once
 
 from rllib.models.catalog import ModelCatalog
-from rllib.models.modelv2 import ModelV2
-from rllib.models.tf.tf_action_dist import TFActionDistribution
 from rllib.policy.eager_tf_policy import (
     _convert_to_tf,
     _disallow_var_creation,
     _OptimizerWrapper,
     _traced_eager_policy,
 )
-from rllib.policy.policy import Policy, PolicyState
+from rllib.policy.policy import Policy
 from rllib.policy.rnn_sequencing import pad_batch_to_sequences_of_same_size
 from rllib.policy.sample_batch import SampleBatch
 from rllib.utils import force_list, tree
@@ -43,12 +42,19 @@ from rllib.utils.numpy import convert_to_numpy
 from rllib.utils.spaces.space_utils import normalize_action
 from rllib.utils.tf_utils import get_gpu_devices
 from rllib.utils.threading import with_lock
-from rllib.utils.typing import (
-    AlgorithmConfigDict,
-    LocalOptimizer,
-    ModelGradients,
-    TensorType,
-)
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+
+    from rllib.models.modelv2 import ModelV2
+    from rllib.models.tf.tf_action_dist import TFActionDistribution
+    from rllib.utils.typing import (
+        AlgorithmConfigDict,
+        LocalOptimizer,
+        ModelGradients,
+        PolicyState,
+        TensorType,
+    )
 
 tf1, tf, tfv = try_import_tf()
 logger = logging.getLogger(__name__)
@@ -156,7 +162,7 @@ class EagerTFPolicyV2(Policy):
     @override(Policy)
     def loss(
         self,
-        model: Union[ModelV2, "tf.keras.Model"],
+        model: ModelV2 | tf.keras.Model,
         dist_class: type[TFActionDistribution],
         train_batch: SampleBatch,
     ) -> TensorType | list[TensorType]:
@@ -242,9 +248,9 @@ class EagerTFPolicyV2(Policy):
     @OverrideToImplementCustomLogic
     def apply_gradients_fn(
         self,
-        optimizer: "tf.keras.optimizers.Optimizer",
+        optimizer: tf.keras.optimizers.Optimizer,
         grads: ModelGradients,
-    ) -> "tf.Operation":
+    ) -> tf.Operation:
         """Gradients computing function (from loss tensor, using local optimizer).
 
         Args:
@@ -364,7 +370,7 @@ class EagerTFPolicyV2(Policy):
     @OverrideToImplementCustomLogic
     def optimizer(
         self,
-    ) -> Union["tf.keras.optimizers.Optimizer", list["tf.keras.optimizers.Optimizer"]]:
+    ) -> tf.keras.optimizers.Optimizer | list[tf.keras.optimizers.Optimizer]:
         """TF optimizer to use for policy optimization.
 
         Returns:

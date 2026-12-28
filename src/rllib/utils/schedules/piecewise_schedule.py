@@ -1,11 +1,17 @@
-from collections.abc import Callable
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 from ray.util.annotations import DeveloperAPI
 
 from rllib.utils.annotations import override
 from rllib.utils.framework import try_import_tf
 from rllib.utils.schedules.schedule import Schedule
-from rllib.utils.typing import TensorType
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from rllib.utils.typing import TensorType
 
 tf1, tf, tfv = try_import_tf()
 

@@ -1,17 +1,21 @@
+from __future__ import annotations
+
 import functools
 from math import log
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import gymnasium as gym
 import numpy as np
 
 from rllib.models.action_dist import ActionDistribution
-from rllib.models.modelv2 import ModelV2
 from rllib.utils import MAX_LOG_NN_OUTPUT, MIN_LOG_NN_OUTPUT, SMALL_NUMBER, tree
 from rllib.utils.annotations import OldAPIStack, override
 from rllib.utils.framework import try_import_tf, try_import_tfp
 from rllib.utils.spaces.space_utils import get_base_struct_from_space
-from rllib.utils.typing import List, ModelConfigDict, TensorType, Tuple, Union
+
+if TYPE_CHECKING:
+    from rllib.models.modelv2 import ModelV2
+    from rllib.utils.typing import ModelConfigDict, TensorType
 
 tf1, tf, tfv = try_import_tf()
 tfp = try_import_tfp()
@@ -22,7 +26,7 @@ class TFActionDistribution(ActionDistribution):
     """TF-specific extensions for building action distributions."""
 
     @override(ActionDistribution)
-    def __init__(self, inputs: List[TensorType], model: ModelV2):
+    def __init__(self, inputs: list[TensorType], model: ModelV2):
         super().__init__(inputs, model)
         self.sample_op = self._build_sample_op()
         self.sampled_action_logp_op = self.logp(self.sample_op)
@@ -51,7 +55,7 @@ class Categorical(TFActionDistribution):
     """Categorical distribution for discrete action spaces."""
 
     def __init__(
-        self, inputs: List[TensorType], model: ModelV2 = None, temperature: float = 1.0
+        self, inputs: list[TensorType], model: ModelV2 = None, temperature: float = 1.0
     ):
         assert temperature > 0.0, "Categorical `temperature` must be > 0.0!"
         # Allow softmax formula w/ temperature != 1.0:
@@ -114,9 +118,9 @@ class MultiCategorical(TFActionDistribution):
 
     def __init__(
         self,
-        inputs: List[TensorType],
+        inputs: list[TensorType],
         model: ModelV2,
-        input_lens: Union[List[int], np.ndarray, Tuple[int, ...]],
+        input_lens: list[int] | np.ndarray | tuple[int, ...],
         action_space=None,
     ):
         # skip TFActionDistribution init
@@ -195,7 +199,7 @@ class MultiCategorical(TFActionDistribution):
     @override(ActionDistribution)
     def required_model_output_shape(
         action_space: gym.Space, model_config: ModelConfigDict
-    ) -> Union[int, np.ndarray]:
+    ) -> int | np.ndarray:
         # Int Box.
         if isinstance(action_space, gym.spaces.Box):
             assert action_space.dtype.name.startswith("int")
@@ -222,7 +226,7 @@ class SlateMultiCategorical(Categorical):
 
     def __init__(
         self,
-        inputs: List[TensorType],
+        inputs: list[TensorType],
         model: ModelV2 = None,
         temperature: float = 1.0,
         action_space: gym.spaces.MultiDiscrete | None = None,
@@ -272,7 +276,7 @@ class GumbelSoftmax(TFActionDistribution):
     """
 
     def __init__(
-        self, inputs: List[TensorType], model: ModelV2 = None, temperature: float = 1.0
+        self, inputs: list[TensorType], model: ModelV2 = None, temperature: float = 1.0
     ):
         """Initializes a GumbelSoftmax distribution.
 
@@ -323,7 +327,7 @@ class GumbelSoftmax(TFActionDistribution):
     @override(ActionDistribution)
     def required_model_output_shape(
         action_space: gym.Space, model_config: ModelConfigDict
-    ) -> Union[int, np.ndarray]:
+    ) -> int | np.ndarray:
         return action_space.n
 
 
@@ -337,7 +341,7 @@ class DiagGaussian(TFActionDistribution):
 
     def __init__(
         self,
-        inputs: List[TensorType],
+        inputs: list[TensorType],
         model: ModelV2,
         *,
         action_space: gym.spaces.Space | None = None,
@@ -395,7 +399,7 @@ class DiagGaussian(TFActionDistribution):
     @override(ActionDistribution)
     def required_model_output_shape(
         action_space: gym.Space, model_config: ModelConfigDict
-    ) -> Union[int, np.ndarray]:
+    ) -> int | np.ndarray:
         return np.prod(action_space.shape, dtype=np.int32) * 2
 
 
@@ -409,7 +413,7 @@ class SquashedGaussian(TFActionDistribution):
 
     def __init__(
         self,
-        inputs: List[TensorType],
+        inputs: list[TensorType],
         model: ModelV2,
         low: float = -1.0,
         high: float = 1.0,
@@ -497,7 +501,7 @@ class SquashedGaussian(TFActionDistribution):
     @override(ActionDistribution)
     def required_model_output_shape(
         action_space: gym.Space, model_config: ModelConfigDict
-    ) -> Union[int, np.ndarray]:
+    ) -> int | np.ndarray:
         return np.prod(action_space.shape, dtype=np.int32) * 2
 
 
@@ -513,7 +517,7 @@ class Beta(TFActionDistribution):
 
     def __init__(
         self,
-        inputs: List[TensorType],
+        inputs: list[TensorType],
         model: ModelV2,
         low: float = 0.0,
         high: float = 1.0,
@@ -552,7 +556,7 @@ class Beta(TFActionDistribution):
     @override(ActionDistribution)
     def required_model_output_shape(
         action_space: gym.Space, model_config: ModelConfigDict
-    ) -> Union[int, np.ndarray]:
+    ) -> int | np.ndarray:
         return np.prod(action_space.shape, dtype=np.int32) * 2
 
 
@@ -580,7 +584,7 @@ class Deterministic(TFActionDistribution):
     @override(ActionDistribution)
     def required_model_output_shape(
         action_space: gym.Space, model_config: ModelConfigDict
-    ) -> Union[int, np.ndarray]:
+    ) -> int | np.ndarray:
         return np.prod(action_space.shape, dtype=np.int32)
 
 
@@ -595,7 +599,7 @@ class MultiActionDistribution(TFActionDistribution):
         *,
         child_distributions: Any,
         input_lens: Any,
-        action_space: Union[gym.spaces.Dict, gym.spaces.Tuple],
+        action_space: gym.spaces.Dict | gym.spaces.Tuple,
         **kwargs,
     ):
         """Initializes a MultiActionDistribution object.
@@ -717,7 +721,7 @@ class Dirichlet(TFActionDistribution):
     e.g. actions that represent resource allocation.
     """
 
-    def __init__(self, inputs: List[TensorType], model: ModelV2):
+    def __init__(self, inputs: list[TensorType], model: ModelV2):
         """Input is a tensor of logits. The exponential of logits is used to
         parametrize the Dirichlet distribution as all parameters need to be
         positive. An arbitrary small epsilon is added to the concentration
@@ -763,5 +767,5 @@ class Dirichlet(TFActionDistribution):
     @override(ActionDistribution)
     def required_model_output_shape(
         action_space: gym.Space, model_config: ModelConfigDict
-    ) -> Union[int, np.ndarray]:
+    ) -> int | np.ndarray:
         return np.prod(action_space.shape, dtype=np.int32)

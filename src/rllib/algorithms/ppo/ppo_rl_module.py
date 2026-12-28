@@ -1,7 +1,4 @@
 # Backward compat import.
-from rllib.algorithms.ppo.default_ppo_rl_module import (  # noqa
-    DefaultPPORLModule as PPORLModule,
-)
 from ray._common.deprecation import deprecation_warning
 
 deprecation_warning(

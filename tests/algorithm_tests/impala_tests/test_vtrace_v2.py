@@ -2,9 +2,6 @@ import unittest
 
 import numpy as np
 from gymnasium.spaces import Box, Discrete
-from rllib.algorithms.impala.tests.test_vtrace_old_api_stack import (
-    _ground_truth_vtrace_calculation,
-)
 
 from rllib.algorithms.impala.torch.vtrace_torch_v2 import (
     make_time_major,
@@ -14,6 +11,9 @@ from rllib.core.distribution.torch.torch_distribution import TorchCategorical
 from rllib.utils.framework import try_import_torch
 from rllib.utils.test_utils import check
 from rllib.utils.torch_utils import convert_to_torch_tensor
+from tests.algorithm_tests.impala_tests.test_vtrace_old_api_stack import (
+    _ground_truth_vtrace_calculation,
+)
 
 torch, _ = try_import_torch()
 

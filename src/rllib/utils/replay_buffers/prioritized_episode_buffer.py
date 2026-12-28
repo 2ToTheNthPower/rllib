@@ -1,11 +1,12 @@
+from __future__ import annotations
+
 import copy
 import hashlib
 from collections import deque
-from typing import Any, Union
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import scipy
-from numpy.typing import NDArray
 
 from rllib.core import DEFAULT_AGENT_ID, DEFAULT_MODULE_ID
 from rllib.env.single_agent_episode import SingleAgentEpisode
@@ -15,7 +16,11 @@ from rllib.utils.annotations import (
     override,
 )
 from rllib.utils.replay_buffers.episode_replay_buffer import EpisodeReplayBuffer
-from rllib.utils.typing import ModuleID, SampleBatchType
+
+if TYPE_CHECKING:
+    from numpy.typing import NDArray
+
+    from rllib.utils.typing import ModuleID, SampleBatchType
 
 
 class PrioritizedEpisodeReplayBuffer(EpisodeReplayBuffer):
@@ -163,7 +168,7 @@ class PrioritizedEpisodeReplayBuffer(EpisodeReplayBuffer):
     @override(EpisodeReplayBuffer)
     def add(
         self,
-        episodes: Union[list["SingleAgentEpisode"], "SingleAgentEpisode"],
+        episodes: list[SingleAgentEpisode] | SingleAgentEpisode,
         weight: float | None = None,
     ) -> None:
         """Adds incoming episodes to the replay buffer.

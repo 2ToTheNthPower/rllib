@@ -1,13 +1,14 @@
+from __future__ import annotations
+
 import logging
 import random
 from enum import Enum
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import psutil
 
 # Import ray before psutil will make sure we use psutil's bundled version
-import ray  # noqa F401
 from ray.util.annotations import DeveloperAPI
 from ray.util.debug import log_once
 
@@ -16,7 +17,9 @@ from rllib.utils.actor_manager import FaultAwareApply
 from rllib.utils.annotations import override
 from rllib.utils.metrics.window_stat import WindowStat
 from rllib.utils.replay_buffers.base import ReplayBufferInterface
-from rllib.utils.typing import SampleBatchType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import SampleBatchType
 
 # Constant that represents all policies in lockstep replay mode.
 _ALL_POLICIES = "__all__"

@@ -1,5 +1,7 @@
+from __future__ import annotations
+
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
@@ -18,7 +20,9 @@ from rllib.evaluation.postprocessing import Postprocessing
 from rllib.utils.annotations import override
 from rllib.utils.framework import try_import_torch
 from rllib.utils.torch_utils import explained_variance
-from rllib.utils.typing import ModuleID, TensorType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import ModuleID, TensorType
 
 torch, nn = try_import_torch()
 

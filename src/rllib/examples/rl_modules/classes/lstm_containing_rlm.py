@@ -1,5 +1,7 @@
+from __future__ import annotations
+
 import abc
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
@@ -16,7 +18,9 @@ from rllib.utils.annotations import (
     override,
 )
 from rllib.utils.framework import try_import_torch
-from rllib.utils.typing import NetworkType, TensorType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import NetworkType, TensorType
 
 torch, nn = try_import_torch()
 

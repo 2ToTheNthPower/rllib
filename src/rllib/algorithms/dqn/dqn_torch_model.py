@@ -1,15 +1,21 @@
 """PyTorch model for DQN."""
 
-from collections.abc import Sequence
+from __future__ import annotations
 
-import gymnasium as gym
+from typing import TYPE_CHECKING
 
 from rllib.models.torch.misc import SlimFC
 from rllib.models.torch.modules.noisy_layer import NoisyLayer
 from rllib.models.torch.torch_modelv2 import TorchModelV2
 from rllib.utils.annotations import OldAPIStack
 from rllib.utils.framework import try_import_torch
-from rllib.utils.typing import ModelConfigDict, TensorType
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    import gymnasium as gym
+
+    from rllib.utils.typing import ModelConfigDict, TensorType
 
 torch, nn = try_import_torch()
 

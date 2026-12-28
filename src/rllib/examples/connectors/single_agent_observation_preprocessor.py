@@ -72,6 +72,10 @@ non-Markovian one.
 +------------------+------------------------+------------------------+
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import gymnasium as gym
 import numpy as np
 from ray.tune.registry import get_trainable_cls
@@ -80,11 +84,13 @@ from rllib.connectors.env_to_module.observation_preprocessor import (
     SingleAgentObservationPreprocessor,
 )
 from rllib.core.rl_module.default_model_config import DefaultModelConfig
-from rllib.env.single_agent_episode import SingleAgentEpisode
 from rllib.examples.utils import (
     add_rllib_example_script_args,
     run_rllib_example_script_experiment,
 )
+
+if TYPE_CHECKING:
+    from rllib.env.single_agent_episode import SingleAgentEpisode
 
 # Read in common example script command line arguments.
 parser = add_rllib_example_script_args(default_timesteps=200000, default_reward=200.0)

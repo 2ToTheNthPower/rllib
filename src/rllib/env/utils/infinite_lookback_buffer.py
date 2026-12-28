@@ -1,4 +1,6 @@
-from typing import Any, Union
+from __future__ import annotations
+
+from typing import Any
 
 import gymnasium as gym
 import numpy as np
@@ -31,7 +33,7 @@ class InfiniteLookbackBuffer:
 
     def __eq__(
         self,
-        other: "InfiniteLookbackBuffer",
+        other: InfiniteLookbackBuffer,
     ) -> bool:
         """Compares two `InfiniteLookbackBuffers.
 
@@ -84,7 +86,7 @@ class InfiniteLookbackBuffer:
         }
 
     @staticmethod
-    def from_state(state: dict[str, Any]) -> "InfiniteLookbackBuffer":
+    def from_state(state: dict[str, Any]) -> InfiniteLookbackBuffer:
         """Creates a new `InfiniteLookbackBuffer` from a state dict.
 
         Args:
@@ -133,7 +135,7 @@ class InfiniteLookbackBuffer:
             for item in items:
                 self.append(item)
 
-    def concat(self, other: "InfiniteLookbackBuffer") -> None:
+    def concat(self, other: InfiniteLookbackBuffer) -> None:
         """Concatenates the data of `other` (w/o its lookback) to `self`.
 
         Args:
@@ -260,8 +262,8 @@ class InfiniteLookbackBuffer:
         return data
 
     def __add__(
-        self, other: Union[list, "InfiniteLookbackBuffer", complex]
-    ) -> "InfiniteLookbackBuffer":
+        self, other: list | InfiniteLookbackBuffer | complex
+    ) -> InfiniteLookbackBuffer:
         """Adds another InfiniteLookbackBuffer object or list to the end of this one.
 
         Args:

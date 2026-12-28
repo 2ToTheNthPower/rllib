@@ -27,9 +27,9 @@ c = config.critic_lr
 
 
 def _env_creator(ctx):
-    import flappy_bird_gymnasium  # noqa doctest: +SKIP
     import gymnasium as gym
     from supersuit.generic_wrappers import resize_v1
+
     from rllib.env.wrappers.atari_wrappers import NormalizedImageEnv
 
     return NormalizedImageEnv(

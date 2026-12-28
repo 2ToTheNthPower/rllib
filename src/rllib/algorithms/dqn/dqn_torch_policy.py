@@ -1,5 +1,9 @@
 """PyTorch policy class used for DQN."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import gymnasium as gym
 
 from rllib.algorithms.dqn.dqn_tf_policy import (
@@ -10,12 +14,10 @@ from rllib.algorithms.dqn.dqn_tf_policy import (
 )
 from rllib.algorithms.dqn.dqn_torch_model import DQNTorchModel
 from rllib.models.catalog import ModelCatalog
-from rllib.models.modelv2 import ModelV2
 from rllib.models.torch.torch_action_dist import (
     TorchDistributionWrapper,
     get_torch_categorical_class_with_temperature,
 )
-from rllib.policy.policy import Policy
 from rllib.policy.policy_template import build_policy_class
 from rllib.policy.sample_batch import SampleBatch
 from rllib.policy.torch_mixins import (
@@ -35,7 +37,11 @@ from rllib.utils.torch_utils import (
     reduce_mean_ignore_inf,
     softmax_cross_entropy_with_logits,
 )
-from rllib.utils.typing import AlgorithmConfigDict, TensorType
+
+if TYPE_CHECKING:
+    from rllib.models.modelv2 import ModelV2
+    from rllib.policy.policy import Policy
+    from rllib.utils.typing import AlgorithmConfigDict, TensorType
 
 torch, nn = try_import_torch()
 F = None
@@ -379,7 +385,7 @@ def build_q_losses(
 @OldAPIStack
 def adam_optimizer(
     policy: Policy, config: AlgorithmConfigDict
-) -> "torch.optim.Optimizer":
+) -> torch.optim.Optimizer:
 
     # By this time, the models have been moved to the GPU - if any - and we
     # can define our optimizers using the correct CUDA variables.
@@ -484,7 +490,7 @@ def compute_q_values(
 
 @OldAPIStack
 def grad_process_and_td_error_fn(
-    policy: Policy, optimizer: "torch.optim.Optimizer", loss: TensorType
+    policy: Policy, optimizer: torch.optim.Optimizer, loss: TensorType
 ) -> dict[str, TensorType]:
     # Clip grads if configured.
     return apply_grad_clipping(policy, optimizer, loss)

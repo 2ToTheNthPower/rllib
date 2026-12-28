@@ -1,7 +1,11 @@
-import queue
-from typing import Any
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 from rllib.utils.annotations import OldAPIStack
+
+if TYPE_CHECKING:
+    import queue
 
 
 @OldAPIStack

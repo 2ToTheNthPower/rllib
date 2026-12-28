@@ -1,13 +1,11 @@
-from typing import Any
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from gymnasium.spaces import Discrete, MultiDiscrete
 
 from rllib.connectors.agent.synced_filter import SyncedFilterAgentConnector
-from rllib.connectors.connector import (
-    AgentConnector,
-    ConnectorContext,
-)
 from rllib.connectors.registry import register_connector
 from rllib.policy.sample_batch import SampleBatch
 from rllib.utils import tree
@@ -19,7 +17,13 @@ from rllib.utils.filter import (
     RunningStat,
 )
 from rllib.utils.spaces.space_utils import get_base_struct_from_space
-from rllib.utils.typing import AgentConnectorDataType
+
+if TYPE_CHECKING:
+    from rllib.connectors.connector import (
+        AgentConnector,
+        ConnectorContext,
+    )
+    from rllib.utils.typing import AgentConnectorDataType
 
 
 @OldAPIStack
@@ -117,7 +121,7 @@ class MeanStdObservationFilterAgentConnector(SyncedFilterAgentConnector):
             )
         self.filter.reset_buffer()
 
-    def apply_changes(self, other: "Filter", *args, **kwargs) -> None:
+    def apply_changes(self, other: Filter, *args, **kwargs) -> None:
         """Updates self with state from other filter."""
         # inline this as soon as we deprecate ordinary filter with non-connector
         # env_runner
@@ -127,7 +131,7 @@ class MeanStdObservationFilterAgentConnector(SyncedFilterAgentConnector):
             )
         return self.filter.apply_changes(other, *args, **kwargs)
 
-    def copy(self) -> "Filter":
+    def copy(self) -> Filter:
         """Creates a new object with same state as self.
 
         This is a legacy Filter method that we need to keep around for now
@@ -139,7 +143,7 @@ class MeanStdObservationFilterAgentConnector(SyncedFilterAgentConnector):
         # env_runner
         return self.filter.copy()
 
-    def sync(self, other: "AgentConnector") -> None:
+    def sync(self, other: AgentConnector) -> None:
         """Copies all state from other filter to self."""
         # inline this as soon as we deprecate ordinary filter with non-connector
         # env_runner

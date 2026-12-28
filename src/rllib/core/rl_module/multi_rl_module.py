@@ -1,14 +1,14 @@
+from __future__ import annotations
+
 import copy
 import dataclasses
 import logging
 import pprint
-from collections.abc import Callable, Collection, ItemsView, KeysView, ValuesView
 from typing import (
+    TYPE_CHECKING,
     Any,
-    Union,
 )
 
-import gymnasium as gym
 from ray._common.deprecation import (
     DEPRECATED_VALUE,
     Deprecated,
@@ -29,7 +29,13 @@ from rllib.utils.serialization import (
     gym_space_to_dict,
     serialize_type,
 )
-from rllib.utils.typing import ModuleID, StateDict, T
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Collection, ItemsView, KeysView, ValuesView
+
+    import gymnasium as gym
+
+    from rllib.utils.typing import ModuleID, StateDict, T
 
 logger = logging.getLogger("rllib")
 
@@ -481,7 +487,7 @@ class MultiRLModule(RLModule):
         return list(self._rl_modules.items())
 
     @override(RLModule)
-    def as_multi_rl_module(self) -> "MultiRLModule":
+    def as_multi_rl_module(self) -> MultiRLModule:
         """Returns self in order to match `RLModule.as_multi_rl_module()` behavior.
 
         This method is overridden to avoid double wrapping.
@@ -677,7 +683,7 @@ class MultiRLModuleSpec:
             self.rl_module_specs.pop(module_id, None)
 
     @classmethod
-    def from_module(self, module: MultiRLModule) -> "MultiRLModuleSpec":
+    def from_module(self, module: MultiRLModule) -> MultiRLModuleSpec:
         """Creates a MultiRLModuleSpec from a MultiRLModule.
 
         Args:
@@ -732,7 +738,7 @@ class MultiRLModuleSpec:
         }
 
     @classmethod
-    def from_dict(cls, d: dict[str, Any]) -> "MultiRLModuleSpec":
+    def from_dict(cls, d: dict[str, Any]) -> MultiRLModuleSpec:
         """Creates a MultiRLModuleSpec from a dictionary.
 
         Args:
@@ -758,7 +764,7 @@ class MultiRLModuleSpec:
 
     def update(
         self,
-        other: Union["MultiRLModuleSpec", RLModuleSpec],
+        other: MultiRLModuleSpec | RLModuleSpec,
         override: bool = False,
     ) -> None:
         """Updates this spec with the other spec.
@@ -790,7 +796,7 @@ class MultiRLModuleSpec:
                     self.inference_only = False
                 self.rl_module_specs.update(other.rl_module_specs)
 
-    def as_multi_rl_module_spec(self) -> "MultiRLModuleSpec":
+    def as_multi_rl_module_spec(self) -> MultiRLModuleSpec:
         """Returns self in order to match `RLModuleSpec.as_multi_rl_module_spec()`.
 
         Returns:
@@ -853,7 +859,7 @@ class MultiRLModuleConfig:
         }
 
     @classmethod
-    def from_dict(cls, d) -> "MultiRLModuleConfig":
+    def from_dict(cls, d) -> MultiRLModuleConfig:
         return cls(
             inference_only=d["inference_only"],
             modules={

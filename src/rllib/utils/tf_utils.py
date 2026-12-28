@@ -1,7 +1,8 @@
+from __future__ import annotations
+
 import logging
 from collections import OrderedDict, deque
-from collections.abc import Callable
-from typing import TYPE_CHECKING, Any, Optional, Union
+from typing import TYPE_CHECKING, Any
 
 import gymnasium as gym
 import numpy as np
@@ -12,22 +13,24 @@ from rllib.utils.annotations import DeveloperAPI, PublicAPI
 from rllib.utils.framework import try_import_tf
 from rllib.utils.numpy import SMALL_NUMBER
 from rllib.utils.spaces.space_utils import get_base_struct_from_space
-from rllib.utils.typing import (
-    LocalOptimizer,
-    ModelGradients,
-    NetworkType,
-    PartialAlgorithmConfigDict,
-    SpaceStruct,
-    TensorStructType,
-    TensorType,
-)
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from rllib.algorithms.algorithm_config import AlgorithmConfig
-    from rllib.core.learner.learner import ParamDict
     from rllib.policy.eager_tf_policy import EagerTFPolicy
     from rllib.policy.eager_tf_policy_v2 import EagerTFPolicyV2
     from rllib.policy.tf_policy import TFPolicy
+    from rllib.utils.typing import (
+        LocalOptimizer,
+        ModelGradients,
+        NetworkType,
+        ParamDict,
+        PartialAlgorithmConfigDict,
+        SpaceStruct,
+        TensorStructType,
+        TensorType,
+    )
 
 logger = logging.getLogger(__name__)
 tf1, tf, tfv = try_import_tf()
@@ -35,7 +38,7 @@ tf1, tf, tfv = try_import_tf()
 
 @PublicAPI
 def clip_gradients(
-    gradients_dict: "ParamDict",
+    gradients_dict: ParamDict,
     *,
     grad_clip: float | None = None,
     grad_clip_by: str,
@@ -236,7 +239,7 @@ def get_placeholder(
     name: str | None = None,
     time_axis: bool = False,
     flatten: bool = True,
-) -> "tf1.placeholder":
+) -> tf1.placeholder:
     """Returns a tf1.placeholder object given optional hints, such as a space.
 
     Note that the returned placeholder will always have a leading batch
@@ -289,9 +292,9 @@ def get_placeholder(
 
 @PublicAPI
 def get_tf_eager_cls_if_necessary(
-    orig_cls: type["TFPolicy"],
-    config: Union["AlgorithmConfig", PartialAlgorithmConfigDict],
-) -> type[Union["TFPolicy", "EagerTFPolicy", "EagerTFPolicyV2"]]:
+    orig_cls: type[TFPolicy],
+    config: AlgorithmConfig | PartialAlgorithmConfigDict,
+) -> type[TFPolicy | EagerTFPolicy | EagerTFPolicyV2]:
     """Returns the corresponding tf-eager class for a given TFPolicy class.
 
     Args:
@@ -379,7 +382,7 @@ def l2_loss(x: TensorType) -> TensorType:
 
 @PublicAPI
 def make_tf_callable(
-    session_or_none: Optional["tf1.Session"], dynamic_shape: bool = False
+    session_or_none: tf1.Session | None, dynamic_shape: bool = False
 ) -> Callable:
     """Returns a function that can be executed in either graph or eager mode.
 
@@ -479,7 +482,7 @@ def make_tf_callable(
 def minimize_and_clip(
     optimizer: LocalOptimizer,
     objective: TensorType,
-    var_list: list["tf.Variable"],
+    var_list: list[tf.Variable],
     clip_val: float = 10.0,
 ) -> ModelGradients:
     """Computes, then clips gradients using objective, optimizer and var list.
@@ -587,8 +590,8 @@ def reduce_mean_ignore_inf(x: TensorType, axis: int | None = None) -> TensorType
 
 @PublicAPI
 def scope_vars(
-    scope: Union[str, "tf1.VariableScope"], trainable_only: bool = False
-) -> list["tf.Variable"]:
+    scope: str | tf1.VariableScope, trainable_only: bool = False
+) -> list[tf.Variable]:
     """Get variables inside a given scope.
 
     Args:
@@ -608,7 +611,7 @@ def scope_vars(
 
 
 @PublicAPI
-def symlog(x: "tf.Tensor") -> "tf.Tensor":
+def symlog(x: tf.Tensor) -> tf.Tensor:
     """The symlog function as described in [1]:
 
     [1] Mastering Diverse Domains through World Models - 2023
@@ -625,7 +628,7 @@ def symlog(x: "tf.Tensor") -> "tf.Tensor":
 
 
 @PublicAPI
-def inverse_symlog(y: "tf.Tensor") -> "tf.Tensor":
+def inverse_symlog(y: tf.Tensor) -> tf.Tensor:
     """Inverse of the `symlog` function as desribed in [1]:
 
     [1] Mastering Diverse Domains through World Models - 2023
@@ -655,11 +658,11 @@ def inverse_symlog(y: "tf.Tensor") -> "tf.Tensor":
 
 @PublicAPI
 def two_hot(
-    value: "tf.Tensor",
+    value: tf.Tensor,
     num_buckets: int = 255,
     lower_bound: float = -20.0,
     upper_bound: float = 20.0,
-    dtype: Optional["tf.DType"] = None,
+    dtype: tf.DType | None = None,
 ):
     """Returns a two-hot vector of dim=num_buckets with two entries that are non-zero.
 
@@ -799,9 +802,7 @@ def zero_logps_from_actions(actions: TensorStructType) -> TensorType:
 
 
 @DeveloperAPI
-def warn_if_infinite_kl_divergence(
-    policy: type["TFPolicy"], mean_kl: TensorType
-) -> None:
+def warn_if_infinite_kl_divergence(policy: type[TFPolicy], mean_kl: TensorType) -> None:
     def print_warning():
         logger.warning(
             "KL divergence is non-finite, this will likely destabilize your model and"
@@ -847,9 +848,9 @@ class TensorFlowVariables:
 
     def __init__(
         self,
-        output: Union["tf.Operation", list["tf.Operation"]],
-        sess: Optional["tf1.Session"] = None,
-        input_variables: list["tf.Variable"] | None = None,
+        output: tf.Operation | list[tf.Operation],
+        sess: tf1.Session | None = None,
+        input_variables: list[tf.Variable] | None = None,
     ):
         """Creates TensorFlowVariables containing extracted variables.
 
@@ -974,7 +975,7 @@ class TensorFlowVariables:
             for v, a in zip(self.variables.values(), arrays, strict=False):
                 v.assign(a)
         else:
-            placeholders = [self.placeholders[k] for k, v in self.variables.items()]
+            placeholders = [self.placeholders[k] for k in self.variables]
             self.sess.run(
                 list(self.assignment_nodes.values()),
                 feed_dict=dict(zip(placeholders, arrays, strict=False)),

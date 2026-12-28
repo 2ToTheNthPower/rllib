@@ -1,19 +1,25 @@
-import random
-from typing import Optional
+from __future__ import annotations
 
-import gymnasium as gym
+import random
+from typing import TYPE_CHECKING
+
 import numpy as np
 
-from rllib.models.action_dist import ActionDistribution
 from rllib.models.torch.torch_action_dist import TorchMultiActionDistribution
 from rllib.utils import tree
 from rllib.utils.annotations import OldAPIStack, override
-from rllib.utils.exploration.exploration import Exploration, TensorType
+from rllib.utils.exploration.exploration import Exploration
 from rllib.utils.framework import get_variable, try_import_tf, try_import_torch
 from rllib.utils.from_config import from_config
 from rllib.utils.numpy import convert_to_numpy
 from rllib.utils.schedules import PiecewiseSchedule, Schedule
 from rllib.utils.torch_utils import FLOAT_MIN
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+
+    from rllib.models.action_dist import ActionDistribution
+    from rllib.utils.typing import TensorType
 
 tf1, tf, tfv = try_import_tf()
 torch, _ = try_import_torch()
@@ -107,7 +113,7 @@ class EpsilonGreedy(Exploration):
         action_distribution: ActionDistribution,
         explore: bool | TensorType,
         timestep: int | TensorType,
-    ) -> "tf.Tensor":
+    ) -> tf.Tensor:
         """TF method to produce the tf op for an epsilon exploration action.
 
         Args:
@@ -170,7 +176,7 @@ class EpsilonGreedy(Exploration):
         action_distribution: ActionDistribution,
         explore: bool,
         timestep: int | TensorType,
-    ) -> "torch.Tensor":
+    ) -> torch.Tensor:
         """Torch method to produce an epsilon exploration action.
 
         Args:
@@ -235,7 +241,7 @@ class EpsilonGreedy(Exploration):
             return exploit_action, action_logp
 
     @override(Exploration)
-    def get_state(self, sess: Optional["tf.Session"] = None):
+    def get_state(self, sess: tf.Session | None = None):
         if sess:
             return sess.run(self._tf_state_op)
         eps = self.epsilon_schedule(self.last_timestep)
@@ -247,7 +253,7 @@ class EpsilonGreedy(Exploration):
         }
 
     @override(Exploration)
-    def set_state(self, state: dict, sess: Optional["tf.Session"] = None) -> None:
+    def set_state(self, state: dict, sess: tf.Session | None = None) -> None:
         if self.framework == "tf":
             self.last_timestep.load(state["last_timestep"], session=sess)
         elif isinstance(self.last_timestep, int):

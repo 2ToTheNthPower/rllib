@@ -1,4 +1,6 @@
-from typing import Any
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from ray.util.annotations import DeveloperAPI
@@ -6,7 +8,9 @@ from ray.util.annotations import DeveloperAPI
 from rllib.policy.sample_batch import MultiAgentBatch
 from rllib.utils.annotations import override
 from rllib.utils.replay_buffers.replay_buffer import ReplayBuffer, StorageUnit
-from rllib.utils.typing import SampleBatchType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import SampleBatchType
 
 
 @DeveloperAPI

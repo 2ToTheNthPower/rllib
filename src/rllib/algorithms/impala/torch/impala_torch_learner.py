@@ -1,6 +1,8 @@
-import contextlib
+from __future__ import annotations
 
-from rllib.algorithms.impala.impala import IMPALAConfig
+import contextlib
+from typing import TYPE_CHECKING
+
 from rllib.algorithms.impala.impala_learner import IMPALALearner
 from rllib.algorithms.impala.torch.vtrace_torch_v2 import (
     make_time_major,
@@ -11,7 +13,10 @@ from rllib.core.learner.learner import ENTROPY_KEY
 from rllib.core.learner.torch.torch_learner import TorchLearner
 from rllib.utils.annotations import override
 from rllib.utils.framework import try_import_torch
-from rllib.utils.typing import ModuleID, ParamDict, TensorType
+
+if TYPE_CHECKING:
+    from rllib.algorithms.impala.impala import IMPALAConfig
+    from rllib.utils.typing import ModuleID, ParamDict, TensorType
 
 torch, nn = try_import_torch()
 

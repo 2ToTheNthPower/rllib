@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import logging
 import math
 import re
@@ -13,10 +15,10 @@ from rllib.offline.io_context import IOContext
 from rllib.offline.json_reader import from_json_data, postprocess_actions
 from rllib.policy.sample_batch import DEFAULT_POLICY_ID, SampleBatch, concat_samples
 from rllib.utils.annotations import PublicAPI, override
-from rllib.utils.typing import SampleBatchType
 
 if TYPE_CHECKING:
     from rllib.algorithms.algorithm_config import AlgorithmConfig
+    from rllib.utils.typing import SampleBatchType
 
 DEFAULT_NUM_CPUS_PER_TASK = 0.5
 
@@ -69,7 +71,7 @@ def _unzip_if_needed(paths: list[str], format: str):
 
 @PublicAPI
 def get_dataset_and_shards(
-    config: "AlgorithmConfig", num_workers: int = 0
+    config: AlgorithmConfig, num_workers: int = 0
 ) -> tuple[ray.data.Dataset, list[ray.data.Dataset]]:
     """Returns a dataset and a list of shards.
 

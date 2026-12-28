@@ -154,7 +154,7 @@ class ParametricActionsModelThatLearnsEmbeddings(DistributionalQTFModel):
 
         # Compute the predicted action embedding
         pred_action_embed, _ = self.pred_action_embed_model({"obs": obs_cart})
-        _value_out = self.pred_action_embed_model.value_function()
+        value_out = self.pred_action_embed_model.value_function()
 
         # Expand the model output to [BATCH, 1, EMBED_SIZE]. Note that the
         # avail actions tensor is of shape [BATCH, MAX_ACTIONS, EMBED_SIZE].
@@ -179,7 +179,7 @@ class ParametricActionsModelThatLearnsEmbeddings(DistributionalQTFModel):
 
         self.param_actions_model = tf.keras.Model(
             inputs=[obs_cart, valid_avail_actions_mask],
-            outputs=[action_logits, _value_out],
+            outputs=[action_logits, value_out],
         )
         self.param_actions_model.summary()
 

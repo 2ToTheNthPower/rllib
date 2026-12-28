@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from collections import defaultdict
 from typing import TYPE_CHECKING
 
@@ -14,7 +16,7 @@ if TYPE_CHECKING:
 
 @DeveloperAPI
 def check_memory_leaks(
-    algorithm: "Algorithm",
+    algorithm: Algorithm,
     to_check: set[str] | None = None,
     repeats: int | None = None,
     max_num_trials: int = 3,

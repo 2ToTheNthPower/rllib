@@ -52,12 +52,15 @@ script with the above recommended options:
 +------------------+------------------------+------------------------+
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import gymnasium as gym
 import numpy as np
 import torch
 from ray.tune.registry import get_trainable_cls
 
-from rllib.algorithms.algorithm import Algorithm
 from rllib.algorithms.ppo.torch.ppo_torch_learner import PPOTorchLearner
 from rllib.connectors.connector_v2 import ConnectorV2
 from rllib.core.learner.torch.torch_learner import TorchLearner
@@ -66,6 +69,9 @@ from rllib.examples.utils import (
     run_rllib_example_script_experiment,
 )
 from rllib.utils.annotations import override
+
+if TYPE_CHECKING:
+    from rllib.algorithms.algorithm import Algorithm
 
 parser = add_rllib_example_script_args(
     default_iters=50, default_reward=150.0, default_timesteps=100000

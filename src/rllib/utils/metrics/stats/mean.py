@@ -1,4 +1,6 @@
-from typing import Any, Union
+from __future__ import annotations
+
+from typing import Any
 
 import numpy as np
 from ray.util.annotations import DeveloperAPI
@@ -31,7 +33,7 @@ class MeanStats(SeriesStats):
     def _np_reduce_fn(self, values: np.ndarray) -> float:
         return np.nanmean(values)
 
-    def _torch_reduce_fn(self, values: "torch.Tensor"):
+    def _torch_reduce_fn(self, values: torch.Tensor):
         """Reduce function for torch tensors (stays on GPU)."""
         return torch.nanmean(values.float())
 
@@ -49,7 +51,7 @@ class MeanStats(SeriesStats):
 
         self.values.append(value)
 
-    def reduce(self, compile: bool = True) -> Union[Any, "MeanStats"]:
+    def reduce(self, compile: bool = True) -> Any | MeanStats:
         reduced_values = self.window_reduce()  # Values are on CPU already after this
         self._set_values([])
 

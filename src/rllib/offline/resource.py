@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 from rllib.utils.annotations import PublicAPI
@@ -10,7 +12,7 @@ DEFAULT_NUM_CPUS_PER_TASK = 0.5
 
 @PublicAPI
 def get_offline_io_resource_bundles(
-    config: "AlgorithmConfig",
+    config: AlgorithmConfig,
 ) -> list[dict[str, float]]:
     """Returns the resource bundles that offline I/O needs, given a config.
 

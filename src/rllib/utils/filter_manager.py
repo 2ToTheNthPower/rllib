@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import logging
 from typing import TYPE_CHECKING
 
@@ -20,8 +22,8 @@ class FilterManager:
 
     @staticmethod
     def synchronize(
-        local_filters: dict[str, "Filter"],
-        worker_set: "EnvRunnerGroup",
+        local_filters: dict[str, Filter],
+        worker_set: EnvRunnerGroup,
         update_remote: bool = True,
         timeout_seconds: float | None = None,
         use_remote_data_for_update: bool = True,

@@ -1,6 +1,10 @@
-import time
+from __future__ import annotations
 
-from ray.util.metrics import Histogram
+import time
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ray.util.metrics import Histogram
 
 _num_buckets = 31
 _coeff = 4

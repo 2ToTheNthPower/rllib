@@ -1,9 +1,15 @@
-import gymnasium as gym
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 from rllib.models.modelv2 import ModelV2
 from rllib.utils.annotations import OldAPIStack, override
 from rllib.utils.framework import try_import_torch
-from rllib.utils.typing import ModelConfigDict, TensorType
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+
+    from rllib.utils.typing import ModelConfigDict, TensorType
 
 _, nn = try_import_torch()
 

@@ -1,15 +1,15 @@
+from __future__ import annotations
+
 import copy
 import logging
 import uuid
 from typing import TYPE_CHECKING, Any
 
-import gymnasium as gym
 import numpy as np
 from ray._common.deprecation import deprecation_warning
 from ray.util.annotations import PublicAPI
 
 from rllib.core.columns import Columns
-from rllib.core.rl_module.multi_rl_module import MultiRLModule
 from rllib.env.single_agent_episode import SingleAgentEpisode
 from rllib.utils import flatten_dict, tree, try_import_torch
 from rllib.utils.annotations import (
@@ -18,10 +18,13 @@ from rllib.utils.annotations import (
 )
 from rllib.utils.compression import unpack_if_needed
 from rllib.utils.replay_buffers.episode_replay_buffer import EpisodeReplayBuffer
-from rllib.utils.typing import EpisodeType, ModuleID
 
 if TYPE_CHECKING:
+    import gymnasium as gym
+
     from rllib.algorithms.algorithm_config import AlgorithmConfig
+    from rllib.core.rl_module.multi_rl_module import MultiRLModule
+    from rllib.utils.typing import EpisodeType, ModuleID
 
 torch, _ = try_import_torch()
 
@@ -53,7 +56,7 @@ logger = logging.getLogger(__name__)
 
 
 def _validate_deprecated_map_args(
-    kwargs: dict, config: "AlgorithmConfig"
+    kwargs: dict, config: AlgorithmConfig
 ) -> tuple[bool, dict, list]:
     """Handles deprecated args for OfflinePreLearner's map functions.
 
@@ -134,7 +137,7 @@ class OfflinePreLearner:
     def __init__(
         self,
         *,
-        config: "AlgorithmConfig",
+        config: AlgorithmConfig,
         spaces: tuple[gym.Space, gym.Space] | None = None,
         module_state: dict[ModuleID, Any] | None = None,
         **kwargs: dict[str, Any],

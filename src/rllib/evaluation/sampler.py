@@ -1,19 +1,18 @@
+from __future__ import annotations
+
 import logging
 import queue
 from abc import ABCMeta, abstractmethod
 from collections import defaultdict, namedtuple
-from collections.abc import Callable
 from typing import (
     TYPE_CHECKING,
     Any,
-    Optional,
 )
 
 from ray._common.deprecation import DEPRECATED_VALUE, deprecation_warning
 from ray.util.debug import log_once
 
 from rllib.env.base_env import BaseEnv, convert_to_base_env
-from rllib.evaluation.collectors.sample_collector import SampleCollector
 from rllib.evaluation.collectors.simple_list_collector import SimpleListCollector
 from rllib.evaluation.env_runner_v2 import EnvRunnerV2, _PerfStats
 from rllib.evaluation.metrics import RolloutMetrics
@@ -21,12 +20,15 @@ from rllib.offline import InputReader
 from rllib.policy.sample_batch import concat_samples
 from rllib.utils.annotations import OldAPIStack, override
 from rllib.utils.framework import try_import_tf
-from rllib.utils.typing import SampleBatchType
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from rllib.callbacks.callbacks import RLlibCallback
+    from rllib.evaluation.collectors.sample_collector import SampleCollector
     from rllib.evaluation.observation_function import ObservationFunction
     from rllib.evaluation.rollout_worker import RolloutWorker
+    from rllib.utils.typing import SampleBatchType
 
 tf1, tf, _ = try_import_tf()
 logger = logging.getLogger(__name__)
@@ -110,16 +112,16 @@ class SyncSampler(SamplerInput):
     def __init__(
         self,
         *,
-        worker: "RolloutWorker",
+        worker: RolloutWorker,
         env: BaseEnv,
         clip_rewards: bool | float,
         rollout_fragment_length: int,
         count_steps_by: str = "env_steps",
-        callbacks: "RLlibCallback",
+        callbacks: RLlibCallback,
         multiple_episodes_in_batch: bool = False,
         normalize_actions: bool = True,
         clip_actions: bool = False,
-        observation_fn: Optional["ObservationFunction"] = None,
+        observation_fn: ObservationFunction | None = None,
         sample_collector_class: type[SampleCollector] | None = None,
         render: bool = False,
         # Obsolete.

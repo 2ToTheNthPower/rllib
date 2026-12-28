@@ -1,18 +1,20 @@
-from typing import TYPE_CHECKING, Optional
+from __future__ import annotations
 
-from gymnasium.spaces import Space
+from typing import TYPE_CHECKING
 
-from rllib.env.base_env import BaseEnv
-from rllib.models.action_dist import ActionDistribution
-from rllib.models.modelv2 import ModelV2
-from rllib.policy.sample_batch import SampleBatch
 from rllib.utils.annotations import OldAPIStack
-from rllib.utils.framework import TensorType, try_import_torch
-from rllib.utils.typing import AlgorithmConfigDict, LocalOptimizer
+from rllib.utils.framework import try_import_torch
 
 if TYPE_CHECKING:
+    from gymnasium.spaces import Space
+
+    from rllib.env.base_env import BaseEnv
+    from rllib.models.action_dist import ActionDistribution
+    from rllib.models.modelv2 import ModelV2
     from rllib.policy.policy import Policy
+    from rllib.policy.sample_batch import SampleBatch
     from rllib.utils import try_import_tf
+    from rllib.utils.typing import AlgorithmConfigDict, LocalOptimizer, TensorType
 
     _, tf, _ = try_import_tf()
 
@@ -67,7 +69,7 @@ class Exploration:
         *,
         timestep: TensorType | int | None = None,
         explore: TensorType | bool | None = None,
-        tf_sess: Optional["tf.Session"] = None,
+        tf_sess: tf.Session | None = None,
         **kwargs,
     ):
         """Hook for preparations before policy.compute_actions() is called.
@@ -114,11 +116,11 @@ class Exploration:
 
     def on_episode_start(
         self,
-        policy: "Policy",
+        policy: Policy,
         *,
         environment: BaseEnv = None,
         episode: int | None = None,
-        tf_sess: Optional["tf.Session"] = None,
+        tf_sess: tf.Session | None = None,
     ):
         """Handles necessary exploration logic at the beginning of an episode.
 
@@ -131,11 +133,11 @@ class Exploration:
 
     def on_episode_end(
         self,
-        policy: "Policy",
+        policy: Policy,
         *,
         environment: BaseEnv = None,
         episode: int | None = None,
-        tf_sess: Optional["tf.Session"] = None,
+        tf_sess: tf.Session | None = None,
     ):
         """Handles necessary exploration logic at the end of an episode.
 
@@ -148,9 +150,9 @@ class Exploration:
 
     def postprocess_trajectory(
         self,
-        policy: "Policy",
+        policy: Policy,
         sample_batch: SampleBatch,
-        tf_sess: Optional["tf.Session"] = None,
+        tf_sess: tf.Session | None = None,
     ):
         """Handles post-processing of done episode trajectories.
 
@@ -185,7 +187,7 @@ class Exploration:
         """
         return optimizers
 
-    def get_state(self, sess: Optional["tf.Session"] = None) -> dict[str, TensorType]:
+    def get_state(self, sess: tf.Session | None = None) -> dict[str, TensorType]:
         """Returns the current exploration state.
 
         Args:
@@ -196,7 +198,7 @@ class Exploration:
         """
         return {}
 
-    def set_state(self, state: object, sess: Optional["tf.Session"] = None) -> None:
+    def set_state(self, state: object, sess: tf.Session | None = None) -> None:
         """Sets the Exploration object's state to the given values.
 
         Note that some exploration components are stateless, even though they

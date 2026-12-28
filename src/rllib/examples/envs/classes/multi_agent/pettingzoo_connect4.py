@@ -1,10 +1,14 @@
-import copy
-from typing import Any
+from __future__ import annotations
 
-from pettingzoo import AECEnv
+import copy
+from typing import TYPE_CHECKING, Any
+
 from pettingzoo.classic.connect_four_v3 import raw_env as connect_four_v3
 
 from rllib.env.multi_agent_env import MultiAgentEnv
+
+if TYPE_CHECKING:
+    from pettingzoo import AECEnv
 
 
 class MultiAgentConnect4(MultiAgentEnv):

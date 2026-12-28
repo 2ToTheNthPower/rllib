@@ -1,7 +1,9 @@
+from __future__ import annotations
+
 import collections
 import logging
 import random
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from ray.util.annotations import DeveloperAPI
@@ -23,7 +25,9 @@ from rllib.utils.replay_buffers.multi_agent_replay_buffer import (
     merge_dicts_with_warning,
 )
 from rllib.utils.replay_buffers.replay_buffer import _ALL_POLICIES, StorageUnit
-from rllib.utils.typing import PolicyID, SampleBatchType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import PolicyID, SampleBatchType
 
 logger = logging.getLogger(__name__)
 
@@ -308,7 +312,7 @@ class MultiAgentMixInReplayBuffer(MultiAgentPrioritizedReplayBuffer):
             # we need one more sample with a probability of
             # (num_items*self.replay_ratio) % 1
 
-            _buffer = self.replay_buffers[_policy_id]
+            buffer = self.replay_buffers[_policy_id]
             output_batches = self.last_added_batches[_policy_id][:max_num_new]
             self.last_added_batches[_policy_id] = self.last_added_batches[_policy_id][
                 max_num_new:
@@ -319,7 +323,7 @@ class MultiAgentMixInReplayBuffer(MultiAgentPrioritizedReplayBuffer):
                 return concat_samples_into_ma_batch(output_batches)
             # Only replay desired
             elif self.replay_ratio == 1.0:
-                return _buffer.sample(num_items, **kwargs)
+                return buffer.sample(num_items, **kwargs)
 
             num_new = len(output_batches)
 
@@ -336,7 +340,7 @@ class MultiAgentMixInReplayBuffer(MultiAgentPrioritizedReplayBuffer):
                     ),
                 )
 
-            output_batches.append(_buffer.sample(num_old, **kwargs))
+            output_batches.append(buffer.sample(num_old, **kwargs))
             # Depending on the implementation of underlying buffers, samples
             # might be SampleBatches
             output_batches = [batch.as_multi_agent() for batch in output_batches]

@@ -1,20 +1,15 @@
+from __future__ import annotations
+
 import contextlib
 import logging
 from itertools import cycle
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import ray
-
-from rllib.algorithms.algorithm_config import AlgorithmConfig
 from rllib.core import ALL_MODULES
 from rllib.core.learner.learner import Learner
-from rllib.core.learner.torch.torch_differentiable_learner import (
-    TorchDifferentiableLearner,
-)
 from rllib.core.learner.torch.torch_learner import TorchLearner
 from rllib.core.learner.training_data import TrainingData
 from rllib.core.rl_module.apis import SelfSupervisedLossAPI
-from rllib.policy.sample_batch import MultiAgentBatch
 from rllib.utils.annotations import (
     OverrideToImplementCustomLogic,
     OverrideToImplementCustomLogic_CallToSuperRecommended,
@@ -27,13 +22,22 @@ from rllib.utils.metrics import (
     DIFFERENTIABLE_LEARNER_RESULTS,
 )
 from rllib.utils.metrics.utils import to_snake_case
-from rllib.utils.typing import (
-    EpisodeType,
-    ModuleID,
-    NamedParamDict,
-    ResultDict,
-    TensorType,
-)
+
+if TYPE_CHECKING:
+    import ray
+
+    from rllib.algorithms.algorithm_config import AlgorithmConfig
+    from rllib.core.learner.torch.torch_differentiable_learner import (
+        TorchDifferentiableLearner,
+    )
+    from rllib.policy.sample_batch import MultiAgentBatch
+    from rllib.utils.typing import (
+        EpisodeType,
+        ModuleID,
+        NamedParamDict,
+        ResultDict,
+        TensorType,
+    )
 
 logger = logging.getLogger(__name__)
 
@@ -413,7 +417,7 @@ class TorchMetaLearner(TorchLearner):
         self,
         *,
         module_id: ModuleID,
-        config: "AlgorithmConfig",
+        config: AlgorithmConfig,
         batch: dict[str, Any],
         fwd_out: dict[str, TensorType],
         others_loss_per_module: list[dict[ModuleID, TensorType]] | None = None,

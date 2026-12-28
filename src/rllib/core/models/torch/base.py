@@ -1,11 +1,16 @@
+from __future__ import annotations
+
 import abc
 import logging
+from typing import TYPE_CHECKING
 
 from rllib.core.models.base import Model
-from rllib.core.models.configs import ModelConfig
 from rllib.utils.annotations import override
 from rllib.utils.framework import try_import_torch
-from rllib.utils.typing import TensorType
+
+if TYPE_CHECKING:
+    from rllib.core.models.configs import ModelConfig
+    from rllib.utils.typing import TensorType
 
 torch, nn = try_import_torch()
 

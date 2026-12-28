@@ -1,6 +1,8 @@
+from __future__ import annotations
+
 import copy
 import logging
-from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 import gymnasium as gym
 import numpy as np
@@ -9,16 +11,20 @@ from ray.util import log_once
 from ray.util.annotations import DeveloperAPI, PublicAPI
 
 from rllib.env.base_env import BaseEnv
-from rllib.env.env_context import EnvContext
 from rllib.utils.annotations import OldAPIStack, override
-from rllib.utils.typing import (
-    AgentID,
-    EnvCreator,
-    EnvID,
-    EnvType,
-    MultiAgentDict,
-    MultiEnvDict,
-)
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from rllib.env.env_context import EnvContext
+    from rllib.utils.typing import (
+        AgentID,
+        EnvCreator,
+        EnvID,
+        EnvType,
+        MultiAgentDict,
+        MultiEnvDict,
+    )
 
 # If the obs space is Dict type, look for the global state under this key.
 ENV_STATE = "state"
@@ -238,7 +244,7 @@ class MultiAgentEnv(gym.Env):
         groups: dict[str, list[AgentID]],
         obs_space: gym.Space = None,
         act_space: gym.Space = None,
-    ) -> "MultiAgentEnv":
+    ) -> MultiAgentEnv:
         """Convenience method for grouping together agents in this env.
 
         An agent group is a list of agent IDs that are mapped to a single
@@ -305,7 +311,7 @@ class MultiAgentEnv(gym.Env):
         remote_envs: bool = False,
         remote_env_batch_wait_ms: int = 0,
         restart_failed_sub_environments: bool = False,
-    ) -> "BaseEnv":
+    ) -> BaseEnv:
         """Converts an RLlib MultiAgentEnv into a BaseEnv object.
 
         The resulting BaseEnv is always vectorized (contains n
@@ -360,7 +366,7 @@ class MultiAgentEnv(gym.Env):
 @DeveloperAPI
 def make_multi_agent(
     env_name_or_creator: str | EnvCreator,
-) -> type["MultiAgentEnv"]:
+) -> type[MultiAgentEnv]:
     """Convenience wrapper for any single-agent env to be converted into MA.
 
     Allows you to convert a simple (single-agent) `gym.Env` class
@@ -500,7 +506,7 @@ class MultiAgentEnvWrapper(BaseEnv):
     def __init__(
         self,
         make_env: Callable[[int], EnvType],
-        existing_envs: list["MultiAgentEnv"],
+        existing_envs: list[MultiAgentEnv],
         num_envs: int,
         restart_failed_sub_environments: bool = False,
     ):
@@ -670,7 +676,7 @@ class MultiAgentEnvWrapper(BaseEnv):
         self, as_dict: bool = False
     ) -> dict[str, EnvType] | list[EnvType]:
         if as_dict:
-            return {_id: env_state.env for _id, env_state in enumerate(self.env_states)}
+            return {id_: env_state.env for id_, env_state in enumerate(self.env_states)}
         return [state.env for state in self.env_states]
 
     @override(BaseEnv)

@@ -1,4 +1,6 @@
-from typing import Any, Self
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any, Self
 
 from ray._common.deprecation import deprecation_warning
 
@@ -10,7 +12,6 @@ from rllib.connectors.learner import (
     AddOneTsToEpisodesAndTruncate,
     GeneralAdvantageEstimation,
 )
-from rllib.core.learner.learner import Learner
 from rllib.core.learner.training_data import TrainingData
 from rllib.core.rl_module.rl_module import RLModuleSpec
 from rllib.execution.rollout_ops import (
@@ -20,7 +21,6 @@ from rllib.execution.train_ops import (
     multi_gpu_train_one_step,
     train_one_step,
 )
-from rllib.policy.policy import Policy
 from rllib.utils.annotations import OldAPIStack, override
 from rllib.utils.metrics import (
     LEARNER_RESULTS,
@@ -33,11 +33,15 @@ from rllib.utils.metrics import (
     SYNCH_WORKER_WEIGHTS_TIMER,
     TIMERS,
 )
-from rllib.utils.typing import (
-    EnvType,
-    ResultDict,
-    RLModuleSpecType,
-)
+
+if TYPE_CHECKING:
+    from rllib.core.learner.learner import Learner
+    from rllib.policy.policy import Policy
+    from rllib.utils.typing import (
+        EnvType,
+        ResultDict,
+        RLModuleSpecType,
+    )
 
 
 # NOT TESTED IN CI: The examples in this docstring don't run in premerge, postmerge,
@@ -281,7 +285,7 @@ class MARWILConfig(AlgorithmConfig):
             )
 
     @override(AlgorithmConfig)
-    def get_default_learner_class(self) -> type["Learner"] | str:
+    def get_default_learner_class(self) -> type[Learner] | str:
         if self.framework_str == "torch":
             from rllib.algorithms.marwil.torch.marwil_torch_learner import (
                 MARWILTorchLearner,
@@ -342,7 +346,7 @@ class MARWILConfig(AlgorithmConfig):
         self,
         env: str | EnvType | None = None,
         **kwargs,
-    ) -> "Algorithm":
+    ) -> Algorithm:
         if not self._set_off_policy_estimation_methods:
             deprecation_warning(
                 old=r"MARWIL used to have off_policy_estimation_methods "

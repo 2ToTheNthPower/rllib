@@ -1,22 +1,24 @@
 """This file defines base types and common structures for RLlib connectors."""
 
+from __future__ import annotations
+
 import abc
 import logging
 from typing import TYPE_CHECKING, Any
 
-import gymnasium as gym
-
-from rllib.policy.view_requirement import ViewRequirement
 from rllib.utils.annotations import OldAPIStack
-from rllib.utils.typing import (
-    ActionConnectorDataType,
-    AgentConnectorDataType,
-    AlgorithmConfigDict,
-    TensorType,
-)
 
 if TYPE_CHECKING:
+    import gymnasium as gym
+
     from rllib.policy.policy import Policy
+    from rllib.policy.view_requirement import ViewRequirement
+    from rllib.utils.typing import (
+        ActionConnectorDataType,
+        AgentConnectorDataType,
+        AlgorithmConfigDict,
+        TensorType,
+    )
 
 logger = logging.getLogger(__name__)
 
@@ -63,7 +65,7 @@ class ConnectorContext:
         self.is_policy_recurrent = is_policy_recurrent
 
     @staticmethod
-    def from_policy(policy: "Policy") -> "ConnectorContext":
+    def from_policy(policy: Policy) -> ConnectorContext:
         """Build ConnectorContext from a given policy.
 
         Args:
@@ -124,7 +126,7 @@ class Connector(abc.ABC):
         return NotImplementedError
 
     @staticmethod
-    def from_state(ctx: ConnectorContext, params: Any) -> "Connector":
+    def from_state(ctx: ConnectorContext, params: Any) -> Connector:
         """De-serialize a JSON params back into a Connector.
 
         from_state is required, so that all Connectors are serializable.

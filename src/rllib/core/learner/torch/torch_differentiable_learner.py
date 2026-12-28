@@ -1,6 +1,8 @@
+from __future__ import annotations
+
 import contextlib
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from rllib.algorithms.algorithm_config import (
     TorchCompileWhatToCompile,
@@ -18,7 +20,9 @@ from rllib.utils.metrics import (
     WEIGHTS_SEQ_NO,
 )
 from rllib.utils.torch_utils import convert_to_torch_tensor
-from rllib.utils.typing import DeviceType, ModuleID, NamedParamDict, TensorType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import DeviceType, ModuleID, NamedParamDict, TensorType
 
 logger = logging.getLogger(__name__)
 
@@ -288,9 +292,7 @@ class TorchDifferentiableLearner(DifferentiableLearner):
         }
 
     @override(DifferentiableLearner)
-    def _get_tensor_variable(
-        self, value, dtype=None, trainable=False
-    ) -> "torch.Tensor":
+    def _get_tensor_variable(self, value, dtype=None, trainable=False) -> torch.Tensor:
         tensor = torch.tensor(
             value,
             requires_grad=trainable,

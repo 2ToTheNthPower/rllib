@@ -1,7 +1,12 @@
-from collections.abc import Callable, Sequence
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 from rllib.utils.annotations import DeveloperAPI
 from rllib.utils.framework import try_import_jax, try_import_tf, try_import_torch
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Sequence
 
 
 @DeveloperAPI

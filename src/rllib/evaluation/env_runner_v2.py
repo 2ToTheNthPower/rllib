@@ -1,7 +1,8 @@
+from __future__ import annotations
+
 import logging
 import time
 from collections import defaultdict
-from collections.abc import Iterator
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -13,12 +14,9 @@ from rllib.env.wrappers.atari_wrappers import MonitorEnv, get_wrapper_by_cls
 from rllib.evaluation.collectors.simple_list_collector import _PolicyCollectorGroup
 from rllib.evaluation.episode_v2 import EpisodeV2
 from rllib.evaluation.metrics import RolloutMetrics
-from rllib.models.preprocessors import Preprocessor
-from rllib.policy.policy import Policy
 from rllib.policy.sample_batch import MultiAgentBatch, SampleBatch, concat_samples
 from rllib.utils import tree
 from rllib.utils.annotations import OldAPIStack
-from rllib.utils.filter import Filter
 from rllib.utils.numpy import convert_to_numpy
 from rllib.utils.spaces.space_utils import get_original_space, unbatch
 from rllib.utils.typing import (
@@ -39,10 +37,15 @@ from rllib.utils.typing import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
+
     from gymnasium.envs.classic_control.rendering import SimpleImageViewer
 
     from rllib.callbacks.callbacks import RLlibCallback
     from rllib.evaluation.rollout_worker import RolloutWorker
+    from rllib.models.preprocessors import Preprocessor
+    from rllib.policy.policy import Policy
+    from rllib.utils.filter import Filter
 
 
 logger = logging.getLogger(__name__)
@@ -212,10 +215,10 @@ class EnvRunnerV2:
 
     def __init__(
         self,
-        worker: "RolloutWorker",
+        worker: RolloutWorker,
         base_env: BaseEnv,
         multiple_episodes_in_batch: bool,
-        callbacks: "RLlibCallback",
+        callbacks: RLlibCallback,
         perf_stats: _PerfStats,
         rollout_fragment_length: int = 200,
         count_steps_by: str = "env_steps",
@@ -332,8 +335,7 @@ class EnvRunnerV2:
             condition, and other fields as dictated by `policy`.
         """
         while True:
-            outputs = self.step()
-            yield from outputs
+            yield from self.step()
 
     def step(self) -> list[SampleBatchType]:
         """Samples training episodes by stepping through environments."""
@@ -572,8 +574,8 @@ class EnvRunnerV2:
                     # If the latest obs we got for this agent is done, or if its
                     # episode state is already done, nothing to do.
                     if (
-                        agent_terminateds.get(agent_id, False)
-                        or agent_truncateds.get(agent_id, False)
+                        agent_terminateds.get(agent_id)
+                        or agent_truncateds.get(agent_id)
                         or episode.is_done(agent_id)
                     ):
                         continue
@@ -642,8 +644,8 @@ class EnvRunnerV2:
                     # Need to evaluate next actions.
                     if not (
                         all_agents_done
-                        or agent_terminateds.get(d.agent_id, False)
-                        or agent_truncateds.get(d.agent_id, False)
+                        or agent_terminateds.get(d.agent_id)
+                        or agent_truncateds.get(d.agent_id)
                         or episode.is_done(d.agent_id)
                     ):
                         # Add to eval set if env is not done and this particular agent
@@ -1038,7 +1040,7 @@ class EnvRunnerV2:
                     raise ValueError(
                         "Policy map changed. The list of eval data that was handled "
                         f"by a same policy is now handled by policy {pid} "
-                        "and {policy_id}. "
+                        f"and {policy_id}. "
                         "Please don't do this in the middle of an episode."
                     )
                 policy_id = pid

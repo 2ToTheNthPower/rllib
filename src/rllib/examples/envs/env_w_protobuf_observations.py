@@ -45,7 +45,9 @@ You should see results similar to the following in your console output:
 +--------+------------------+------------------------+------------------------+
 """
 
-from rllib.examples.connectors.classes.protobuf_cartpole_observation_decoder import (  # noqa
+from ray.tune.registry import get_trainable_cls
+
+from rllib.examples.connectors.classes.protobuf_cartpole_observation_decoder import (
     ProtobufCartPoleObservationDecoder,
 )
 from rllib.examples.envs.classes.cartpole_with_protobuf_observation_space import (
@@ -55,8 +57,6 @@ from rllib.examples.utils import (
     add_rllib_example_script_args,
     run_rllib_example_script_experiment,
 )
-from ray.tune.registry import get_trainable_cls
-
 
 parser = add_rllib_example_script_args(default_timesteps=200000, default_reward=400.0)
 

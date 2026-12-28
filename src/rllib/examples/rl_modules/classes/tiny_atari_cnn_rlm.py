@@ -1,4 +1,6 @@
-from typing import Any
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 from rllib.core.columns import Columns
 from rllib.core.learner.utils import make_target_network
@@ -15,7 +17,9 @@ from rllib.models.torch.misc import (
 )
 from rllib.utils.annotations import override
 from rllib.utils.framework import try_import_torch
-from rllib.utils.typing import TensorType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import TensorType
 
 torch, nn = try_import_torch()
 
@@ -117,11 +121,11 @@ class TinyAtariCNN(TorchRLModule, ValueFunctionAPI, TargetNetworkAPI):
 
         # Add the final CNN 1x1 layer with num_filters == num_actions to be reshaped to
         # yield the logits (no flattening, no additional linear layers required).
-        _final_conv = nn.Conv2d(in_depth, self.action_space.n, 1, 1, bias=True)
-        nn.init.xavier_uniform_(_final_conv.weight)
-        nn.init.zeros_(_final_conv.bias)
+        final_conv = nn.Conv2d(in_depth, self.action_space.n, 1, 1, bias=True)
+        nn.init.xavier_uniform_(final_conv.weight)
+        nn.init.zeros_(final_conv.bias)
         self._logits = nn.Sequential(
-            nn.ZeroPad2d(same_padding(in_size, 1, 1)[0]), _final_conv
+            nn.ZeroPad2d(same_padding(in_size, 1, 1)[0]), final_conv
         )
 
         self._values = nn.Linear(in_depth, 1)

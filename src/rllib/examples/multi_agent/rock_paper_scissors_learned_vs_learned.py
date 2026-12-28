@@ -65,7 +65,7 @@ if __name__ == "__main__":
         .multi_agent(
             policies={"p0", "p1"},
             # `player_0` uses `p0`, `player_1` uses `p1`.
-            policy_mapping_fn=lambda aid, episode: re.sub("^player_", "p", aid),
+            policy_mapping_fn=lambda aid, episode: re.sub(r"^player_", "p", aid),
         )
         .training(
             vf_loss_coeff=0.005,

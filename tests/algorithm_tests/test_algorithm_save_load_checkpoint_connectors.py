@@ -1,14 +1,19 @@
+from __future__ import annotations
+
 import tempfile
 import unittest
+from typing import TYPE_CHECKING
 
 import ray
 
-from rllib.algorithms.algorithm_config import AlgorithmConfig
 from rllib.algorithms.ppo import PPOConfig
 from rllib.connectors.env_to_module.mean_std_filter import MeanStdFilter
 from rllib.core import COMPONENT_ENV_TO_MODULE_CONNECTOR
 from rllib.utils.filter import RunningStat
 from rllib.utils.test_utils import check
+
+if TYPE_CHECKING:
+    from rllib.algorithms.algorithm_config import AlgorithmConfig
 
 algorithms_and_configs = {
     "PPO": (PPOConfig().training(train_batch_size=2, minibatch_size=2))

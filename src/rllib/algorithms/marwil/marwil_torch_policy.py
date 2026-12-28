@@ -1,7 +1,9 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from rllib.algorithms.marwil.marwil_tf_policy import PostprocessAdvantages
 from rllib.evaluation.postprocessing import Postprocessing
-from rllib.models.modelv2 import ModelV2
-from rllib.models.torch.torch_action_dist import TorchDistributionWrapper
 from rllib.policy.sample_batch import SampleBatch
 from rllib.policy.torch_mixins import ValueNetworkMixin
 from rllib.policy.torch_policy_v2 import TorchPolicyV2
@@ -9,7 +11,11 @@ from rllib.utils.annotations import override
 from rllib.utils.framework import try_import_torch
 from rllib.utils.numpy import convert_to_numpy
 from rllib.utils.torch_utils import apply_grad_clipping, explained_variance
-from rllib.utils.typing import TensorType
+
+if TYPE_CHECKING:
+    from rllib.models.modelv2 import ModelV2
+    from rllib.models.torch.torch_action_dist import TorchDistributionWrapper
+    from rllib.utils.typing import TensorType
 
 torch, _ = try_import_torch()
 
@@ -122,6 +128,6 @@ class MARWILTorchPolicy(ValueNetworkMixin, PostprocessAdvantages, TorchPolicyV2)
         return convert_to_numpy(stats)
 
     def extra_grad_process(
-        self, optimizer: "torch.optim.Optimizer", loss: TensorType
+        self, optimizer: torch.optim.Optimizer, loss: TensorType
     ) -> dict[str, TensorType]:
         return apply_grad_clipping(self, optimizer, loss)

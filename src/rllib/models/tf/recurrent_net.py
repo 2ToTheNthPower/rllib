@@ -1,6 +1,8 @@
-import logging
+from __future__ import annotations
 
-import gymnasium as gym
+import logging
+from typing import TYPE_CHECKING
+
 import numpy as np
 from gymnasium.spaces import Discrete, MultiDiscrete
 from ray._common.deprecation import deprecation_warning
@@ -16,7 +18,11 @@ from rllib.utils.annotations import OldAPIStack, override
 from rllib.utils.framework import try_import_tf
 from rllib.utils.spaces.space_utils import get_base_struct_from_space
 from rllib.utils.tf_utils import flatten_inputs_to_1d_tensor, one_hot
-from rllib.utils.typing import ModelConfigDict, TensorType
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+
+    from rllib.utils.typing import ModelConfigDict, TensorType
 
 tf1, tf, tfv = try_import_tf()
 logger = logging.getLogger(__name__)

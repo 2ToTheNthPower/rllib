@@ -4,8 +4,10 @@ Adapted from VTraceTFPolicy to use the PPO surrogate loss.
 Keep in sync with changes to VTraceTFPolicy.
 """
 
+from __future__ import annotations
+
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import gymnasium as gym
 import numpy as np
@@ -21,13 +23,10 @@ from rllib.evaluation.postprocessing import (
     compute_bootstrap_value,
     compute_gae_for_sample_batch,
 )
-from rllib.models.action_dist import ActionDistribution
-from rllib.models.modelv2 import ModelV2
 from rllib.models.torch.torch_action_dist import (
     TorchCategorical,
     TorchDistributionWrapper,
 )
-from rllib.models.torch.torch_modelv2 import TorchModelV2
 from rllib.policy.sample_batch import SampleBatch
 from rllib.policy.torch_mixins import (
     EntropyCoeffSchedule,
@@ -46,7 +45,12 @@ from rllib.utils.torch_utils import (
     global_norm,
     sequence_mask,
 )
-from rllib.utils.typing import TensorType
+
+if TYPE_CHECKING:
+    from rllib.models.action_dist import ActionDistribution
+    from rllib.models.modelv2 import ModelV2
+    from rllib.models.torch.torch_modelv2 import TorchModelV2
+    from rllib.utils.typing import TensorType
 
 torch, nn = try_import_torch()
 
@@ -401,7 +405,7 @@ class APPOTorchPolicy(
 
     @override(TorchPolicyV2)
     def extra_grad_process(
-        self, optimizer: "torch.optim.Optimizer", loss: TensorType
+        self, optimizer: torch.optim.Optimizer, loss: TensorType
     ) -> dict[str, TensorType]:
         return apply_grad_clipping(self, optimizer, loss)
 

@@ -3,10 +3,15 @@
 TQC uses multiple quantile critics, each outputting n_quantiles values.
 """
 
-import gymnasium as gym
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 from rllib.algorithms.sac.sac_catalog import SACCatalog
 from rllib.core.models.configs import MLPHeadConfig
+
+if TYPE_CHECKING:
+    import gymnasium as gym
 
 
 class TQCCatalog(SACCatalog):

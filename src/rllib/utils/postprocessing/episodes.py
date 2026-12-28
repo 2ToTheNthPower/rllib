@@ -1,7 +1,12 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import numpy as np
 from ray.util.annotations import DeveloperAPI
 
-from rllib.env.single_agent_episode import SingleAgentEpisode
+if TYPE_CHECKING:
+    from rllib.env.single_agent_episode import SingleAgentEpisode
 
 
 @DeveloperAPI

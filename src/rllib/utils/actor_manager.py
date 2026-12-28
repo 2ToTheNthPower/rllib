@@ -1,18 +1,23 @@
+from __future__ import annotations
+
 import copy
 import logging
 import sys
 import time
 from collections import defaultdict
-from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import ray
-from ray.actor import ActorHandle
 from ray.exceptions import RayError, RayTaskError
 from ray.util.annotations import DeveloperAPI
 
-from rllib.utils.typing import T
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterator
+
+    from ray.actor import ActorHandle
+
+    from rllib.utils.typing import T
 
 logger = logging.getLogger(__name__)
 

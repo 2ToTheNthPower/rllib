@@ -1,21 +1,28 @@
-import logging
-from collections.abc import Callable
+from __future__ import annotations
 
-import gymnasium as gym
-import numpy as np
+import logging
+from typing import TYPE_CHECKING
+
 from ray.util import log_once
 
 from rllib.env.base_env import _DUMMY_AGENT_ID, BaseEnv
 from rllib.utils.annotations import Deprecated, OldAPIStack, override
-from rllib.utils.typing import (
-    AgentID,
-    EnvActionType,
-    EnvID,
-    EnvInfoDict,
-    EnvObsType,
-    EnvType,
-    MultiEnvDict,
-)
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    import gymnasium as gym
+    import numpy as np
+
+    from rllib.utils.typing import (
+        AgentID,
+        EnvActionType,
+        EnvID,
+        EnvInfoDict,
+        EnvObsType,
+        EnvType,
+        MultiEnvDict,
+    )
 
 logger = logging.getLogger(__name__)
 
@@ -50,7 +57,7 @@ class VectorEnv:
         # Deprecated. These seem to have never been used.
         env_config: dict | None = None,
         policy_config: dict | None = None,
-    ) -> "_VectorizedGymEnv":
+    ) -> _VectorizedGymEnv:
         """Translates any given gym.Env(s) into a VectorizedEnv object.
 
         Args:
@@ -182,7 +189,7 @@ class VectorEnv:
         remote_envs: bool = False,
         remote_env_batch_wait_ms: int = 0,
         restart_failed_sub_environments: bool = False,
-    ) -> "BaseEnv":
+    ) -> BaseEnv:
         """Converts an RLlib MultiAgentEnv into a BaseEnv object.
 
         The resulting BaseEnv is always vectorized (contains n
@@ -216,7 +223,7 @@ class VectorEnv:
         return env
 
     @Deprecated(new="vectorize_gym_envs", error=True)
-    def wrap(self, *args, **kwargs) -> "_VectorizedGymEnv":
+    def wrap(self, *args, **kwargs) -> _VectorizedGymEnv:
         pass
 
     @Deprecated(new="get_sub_environments", error=True)

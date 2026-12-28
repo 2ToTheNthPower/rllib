@@ -10,6 +10,10 @@ Luo et al. 2020
 https://arxiv.org/pdf/1912.00167
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from rllib.algorithms.appo.appo import (
     LEARNER_RESULTS_CURR_KL_COEFF_KEY,
     LEARNER_RESULTS_KL_KEY,
@@ -33,7 +37,9 @@ from rllib.core.rl_module.apis import (
 from rllib.utils.annotations import override
 from rllib.utils.framework import try_import_torch
 from rllib.utils.numpy import convert_to_numpy
-from rllib.utils.typing import ModuleID, TensorType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import ModuleID, TensorType
 
 torch, nn = try_import_torch()
 

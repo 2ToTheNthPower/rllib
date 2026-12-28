@@ -1,10 +1,15 @@
-import uuid
+from __future__ import annotations
 
-import gymnasium as gym
+import uuid
+from typing import TYPE_CHECKING
 
 from rllib.env.external_env import ExternalEnv, _ExternalEnvEpisode
 from rllib.utils.annotations import OldAPIStack, override
-from rllib.utils.typing import MultiAgentDict
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+
+    from rllib.utils.typing import MultiAgentDict
 
 
 @OldAPIStack

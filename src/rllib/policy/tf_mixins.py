@@ -1,23 +1,28 @@
+from __future__ import annotations
+
 import logging
+from typing import TYPE_CHECKING
 
 import numpy as np
 
 from rllib.models.modelv2 import ModelV2
 from rllib.policy.eager_tf_policy import EagerTFPolicy
 from rllib.policy.eager_tf_policy_v2 import EagerTFPolicyV2
-from rllib.policy.policy import PolicyState
 from rllib.policy.sample_batch import SampleBatch
 from rllib.policy.tf_policy import TFPolicy
 from rllib.utils.annotations import OldAPIStack
 from rllib.utils.framework import get_variable, try_import_tf
 from rllib.utils.schedules import PiecewiseSchedule
 from rllib.utils.tf_utils import make_tf_callable
-from rllib.utils.typing import (
-    AlgorithmConfigDict,
-    LocalOptimizer,
-    ModelGradients,
-    TensorType,
-)
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import (
+        AlgorithmConfigDict,
+        LocalOptimizer,
+        ModelGradients,
+        PolicyState,
+        TensorType,
+    )
 
 logger = logging.getLogger(__name__)
 tf1, tf, tfv = try_import_tf()

@@ -3,10 +3,13 @@
 It supports both traced and non-traced eager execution modes.
 """
 
+from __future__ import annotations
+
 import functools
 import logging
 import os
 import threading
+from typing import TYPE_CHECKING
 
 from ray._common.deprecation import (
     DEPRECATED_VALUE,
@@ -16,7 +19,7 @@ from ray.util.debug import log_once
 
 from rllib.models.catalog import ModelCatalog
 from rllib.models.repeated_values import RepeatedValues
-from rllib.policy.policy import Policy, PolicyState
+from rllib.policy.policy import Policy
 from rllib.policy.rnn_sequencing import pad_batch_to_sequences_of_same_size
 from rllib.policy.sample_batch import SampleBatch
 from rllib.utils import add_mixins, force_list, tree
@@ -33,12 +36,15 @@ from rllib.utils.numpy import convert_to_numpy
 from rllib.utils.spaces.space_utils import normalize_action
 from rllib.utils.tf_utils import get_gpu_devices
 from rllib.utils.threading import with_lock
-from rllib.utils.typing import (
-    LocalOptimizer,
-    ModelGradients,
-    TensorStructType,
-    TensorType,
-)
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import (
+        LocalOptimizer,
+        ModelGradients,
+        PolicyState,
+        TensorStructType,
+        TensorType,
+    )
 
 tf1, tf, tfv = try_import_tf()
 logger = logging.getLogger(__name__)

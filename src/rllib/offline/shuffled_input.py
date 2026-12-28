@@ -1,9 +1,14 @@
+from __future__ import annotations
+
 import logging
 import random
+from typing import TYPE_CHECKING
 
 from rllib.offline.input_reader import InputReader
 from rllib.utils.annotations import DeveloperAPI, override
-from rllib.utils.typing import SampleBatchType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import SampleBatchType
 
 logger = logging.getLogger(__name__)
 

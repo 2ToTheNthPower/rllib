@@ -1,15 +1,17 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import gymnasium as gym
 import numpy as np
 
 from rllib.algorithms.dqn.distributional_q_tf_model import DistributionalQTFModel
 from rllib.evaluation.postprocessing import adjust_nstep
 from rllib.models import ModelCatalog
-from rllib.models.modelv2 import ModelV2
 from rllib.models.tf.tf_action_dist import (
     TFActionDistribution,
     get_categorical_class_with_temperature,
 )
-from rllib.policy.policy import Policy
 from rllib.policy.sample_batch import SampleBatch
 from rllib.policy.tf_mixins import LearningRateSchedule, TargetNetworkMixin
 from rllib.policy.tf_policy_template import build_tf_policy
@@ -25,7 +27,11 @@ from rllib.utils.tf_utils import (
     minimize_and_clip,
     reduce_mean_ignore_inf,
 )
-from rllib.utils.typing import AlgorithmConfigDict, ModelGradients, TensorType
+
+if TYPE_CHECKING:
+    from rllib.models.modelv2 import ModelV2
+    from rllib.policy.policy import Policy
+    from rllib.utils.typing import AlgorithmConfigDict, ModelGradients, TensorType
 
 tf1, tf, tfv = try_import_tf()
 
@@ -349,7 +355,7 @@ def build_q_losses(
 @OldAPIStack
 def adam_optimizer(
     policy: Policy, config: AlgorithmConfigDict
-) -> "tf.keras.optimizers.Optimizer":
+) -> tf.keras.optimizers.Optimizer:
     if policy.config["framework"] == "tf2":
         return tf.keras.optimizers.Adam(
             learning_rate=policy.cur_lr, epsilon=config["adam_epsilon"]
@@ -362,7 +368,7 @@ def adam_optimizer(
 
 @OldAPIStack
 def clip_gradients(
-    policy: Policy, optimizer: "tf.keras.optimizers.Optimizer", loss: TensorType
+    policy: Policy, optimizer: tf.keras.optimizers.Optimizer, loss: TensorType
 ) -> ModelGradients:
     if not hasattr(policy, "q_func_vars"):
         policy.q_func_vars = policy.model.variables()

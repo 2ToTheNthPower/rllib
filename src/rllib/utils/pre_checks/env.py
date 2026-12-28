@@ -1,5 +1,7 @@
 """Common pre-checks for all RLlib experiments."""
 
+from __future__ import annotations
+
 import logging
 from typing import TYPE_CHECKING, Any
 
@@ -19,7 +21,7 @@ logger = logging.getLogger(__name__)
 
 
 @DeveloperAPI
-def check_multiagent_environments(env: "MultiAgentEnv") -> None:
+def check_multiagent_environments(env: MultiAgentEnv) -> None:
     """Checking for common errors in RLlib MultiAgentEnvs.
 
     Args:
@@ -180,14 +182,14 @@ def _check_info(info, base_env=False, agent_ids=None):
 
 
 def _not_contained_error(func_name, _type):
-    _error = (
+    error = (
         f"The {_type} collected from {func_name} was not contained within"
         f" your env's {_type} space. Its possible that there was a type"
         f"mismatch (for example {_type}s of np.float32 and a space of"
         f"np.float64 {_type}s), or that one of the sub-{_type}s was"
         f"out of bounds"
     )
-    return _error
+    return error
 
 
 def _check_if_element_multi_agent_dict(

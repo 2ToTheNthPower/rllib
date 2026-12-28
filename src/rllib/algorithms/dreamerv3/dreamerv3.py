@@ -7,8 +7,10 @@ D. Hafner, T. Lillicrap, M. Norouzi, J. Ba
 https://arxiv.org/pdf/2010.02193.pdf
 """
 
+from __future__ import annotations
+
 import logging
-from typing import Any, Self
+from typing import TYPE_CHECKING, Any, Self
 
 import gymnasium as gym
 
@@ -48,7 +50,9 @@ from rllib.utils.metrics import (
 )
 from rllib.utils.numpy import one_hot
 from rllib.utils.replay_buffers.episode_replay_buffer import EpisodeReplayBuffer
-from rllib.utils.typing import LearningRateOrSchedule
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import LearningRateOrSchedule
 
 logger = logging.getLogger(__name__)
 
@@ -550,7 +554,7 @@ class DreamerV3(Algorithm):
                     )
                     == 0
                 ):
-                    _episodes, _env_runner_results = synchronous_parallel_sample(
+                    episodes_, env_runner_results_ = synchronous_parallel_sample(
                         worker_set=self.env_runner_group,
                         max_agent_steps=(
                             self.config.batch_size_B * self.config.batch_length_T
@@ -561,9 +565,9 @@ class DreamerV3(Algorithm):
                         _uses_new_env_runners=True,
                         _return_metrics=True,
                     )
-                    self.metrics.aggregate(_env_runner_results, key=ENV_RUNNER_RESULTS)
-                    self.replay_buffer.add(episodes=_episodes)
-                    total_sampled += sum(len(eps) for eps in _episodes)
+                    self.metrics.aggregate(env_runner_results_, key=ENV_RUNNER_RESULTS)
+                    self.replay_buffer.add(episodes=episodes_)
+                    total_sampled += sum(len(eps) for eps in episodes_)
 
         # Summarize environment interaction and buffer data.
         report_sampling_and_replay_buffer(

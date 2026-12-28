@@ -1,10 +1,10 @@
+from __future__ import annotations
+
 import logging
-from collections.abc import Callable
 from typing import (
     TYPE_CHECKING,
 )
 
-import gymnasium as gym
 import numpy as np
 import ray.cloudpickle as pickle
 from ray._common.deprecation import Deprecated
@@ -28,6 +28,10 @@ from rllib.utils.typing import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    import gymnasium as gym
+
     from rllib.policy.policy import Policy
 
 logger = logging.getLogger(__name__)
@@ -38,12 +42,12 @@ tf1, tf, tfv = try_import_tf()
 @OldAPIStack
 def create_policy_for_framework(
     policy_id: str,
-    policy_class: type["Policy"],
+    policy_class: type[Policy],
     merged_config: PartialAlgorithmConfigDict,
     observation_space: gym.Space,
     action_space: gym.Space,
     worker_index: int = 0,
-    session_creator: Callable[[], "tf1.Session"] | None = None,
+    session_creator: Callable[[], tf1.Session] | None = None,
     seed: int | None = None,
 ):
     """Framework-specific policy creation logics.
@@ -137,7 +141,7 @@ def parse_policy_specs_from_checkpoint(
 
 @OldAPIStack
 def local_policy_inference(
-    policy: "Policy",
+    policy: Policy,
     env_id: str,
     agent_id: str,
     obs: TensorStructType,
@@ -242,7 +246,7 @@ def local_policy_inference(
 
 @OldAPIStack
 def compute_log_likelihoods_from_input_dict(
-    policy: "Policy", batch: SampleBatch | dict[str, TensorStructType]
+    policy: Policy, batch: SampleBatch | dict[str, TensorStructType]
 ):
     """Returns log likelihood for actions in given batch for policy.
 

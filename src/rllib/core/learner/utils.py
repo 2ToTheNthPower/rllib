@@ -1,9 +1,14 @@
+from __future__ import annotations
+
 import copy
+from typing import TYPE_CHECKING
 
 from ray.util import PublicAPI
 
 from rllib.utils.framework import try_import_torch
-from rllib.utils.typing import NetworkType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import NetworkType
 
 torch, _ = try_import_torch()
 

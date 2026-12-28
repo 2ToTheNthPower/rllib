@@ -1,11 +1,12 @@
+from __future__ import annotations
+
 import copy
 import hashlib
 from collections import defaultdict, deque
-from typing import Any, Union
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import scipy
-from gymnasium.core import ActType, ObsType
 
 from rllib.core.columns import Columns
 from rllib.env.multi_agent_episode import MultiAgentEpisode
@@ -17,7 +18,11 @@ from rllib.utils.annotations import (
 )
 from rllib.utils.replay_buffers.episode_replay_buffer import EpisodeReplayBuffer
 from rllib.utils.spaces.space_utils import batch
-from rllib.utils.typing import AgentID, ModuleID, SampleBatchType
+
+if TYPE_CHECKING:
+    from gymnasium.core import ActType, ObsType
+
+    from rllib.utils.typing import AgentID, ModuleID, SampleBatchType
 
 
 @DeveloperAPI
@@ -169,7 +174,7 @@ class MultiAgentEpisodeReplayBuffer(EpisodeReplayBuffer):
     @override(EpisodeReplayBuffer)
     def add(
         self,
-        episodes: Union[list["MultiAgentEpisode"], "MultiAgentEpisode"],
+        episodes: list[MultiAgentEpisode] | MultiAgentEpisode,
     ) -> None:
         """Adds episodes to the replay buffer.
 
@@ -194,7 +199,7 @@ class MultiAgentEpisodeReplayBuffer(EpisodeReplayBuffer):
         episodes: list[MultiAgentEpisode] = force_list(episodes)
 
         new_episode_ids: set[str] = {eps.id_ for eps in episodes}
-        total_env_timesteps = sum([eps.env_steps() for eps in episodes])
+        total_env_timesteps = sum(eps.env_steps() for eps in episodes)
         self._num_timesteps += total_env_timesteps
         self._num_timesteps_added += total_env_timesteps
 
@@ -354,7 +359,7 @@ class MultiAgentEpisodeReplayBuffer(EpisodeReplayBuffer):
         replay_mode: str = "independent",
         modules_to_sample: list[ModuleID] | None = None,
         **kwargs,
-    ) -> list["MultiAgentEpisode"] | list["SingleAgentEpisode"]:
+    ) -> list[MultiAgentEpisode] | list[SingleAgentEpisode]:
         """Samples a batch of multi-agent transitions.
 
         Multi-agent transitions can be sampled either `"independent"` or
@@ -629,7 +634,7 @@ class MultiAgentEpisodeReplayBuffer(EpisodeReplayBuffer):
         include_infos: bool,
         include_extra_model_outputs: bool,
         modules_to_sample: set[ModuleID] | None,
-    ) -> list["SingleAgentEpisode"]:
+    ) -> list[SingleAgentEpisode]:
         """Samples a batch of independent multi-agent transitions."""
         actual_n_step = n_step or 1
         # Sample the n-step if necessary.

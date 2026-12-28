@@ -1,6 +1,9 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from ray.tune.result import TRAINING_ITERATION
 
-from rllib.algorithms.cql.cql import CQLConfig
 from rllib.algorithms.sac.sac_learner import (
     LOGPS_KEY,
     QF_LOSS_KEY,
@@ -20,7 +23,10 @@ from rllib.core.learner.learner import (
 from rllib.utils.annotations import override
 from rllib.utils.framework import try_import_torch
 from rllib.utils.metrics import ALL_MODULES
-from rllib.utils.typing import ModuleID, ParamDict, TensorType
+
+if TYPE_CHECKING:
+    from rllib.algorithms.cql.cql import CQLConfig
+    from rllib.utils.typing import ModuleID, ParamDict, TensorType
 
 torch, nn = try_import_torch()
 
@@ -226,9 +232,9 @@ class CQLTorchLearner(SACTorchLearner):
             key=module_id,
             window=1,  # <- single items (should not be mean/ema-reduced over time).
         )
-        self._temp_losses[(module_id, POLICY_LOSS_KEY)] = actor_loss
-        self._temp_losses[(module_id, QF_LOSS_KEY)] = critic_loss
-        self._temp_losses[(module_id, "alpha_loss")] = alpha_loss
+        self._temp_losses[module_id, POLICY_LOSS_KEY] = actor_loss
+        self._temp_losses[module_id, QF_LOSS_KEY] = critic_loss
+        self._temp_losses[module_id, "alpha_loss"] = alpha_loss
 
         # TODO (simon): Add loss keys for langrangian, if needed.
         # TODO (simon): Add only here then the Langrange parameter optimization.
@@ -238,7 +244,7 @@ class CQLTorchLearner(SACTorchLearner):
                 value=critic_twin_loss,
                 window=1,  # <- single items (should not be mean/ema-reduced over time).
             )
-            self._temp_losses[(module_id, QF_TWIN_LOSS_KEY)] = critic_twin_loss
+            self._temp_losses[module_id, QF_TWIN_LOSS_KEY] = critic_twin_loss
 
         # Return the total loss.
         return total_loss

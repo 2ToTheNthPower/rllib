@@ -1,14 +1,19 @@
-from collections.abc import Callable
+from __future__ import annotations
+
 from dataclasses import dataclass, fields
-from typing import Union
+from typing import TYPE_CHECKING
 
-import gymnasium as gym
-
-from rllib.connectors.connector_v2 import ConnectorV2
 from rllib.core.learner.differentiable_learner import DifferentiableLearner
 from rllib.core.rl_module.multi_rl_module import MultiRLModuleSpec
-from rllib.core.rl_module.rl_module import RLModule
-from rllib.utils.typing import DeviceType, ModuleID
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    import gymnasium as gym
+
+    from rllib.connectors.connector_v2 import ConnectorV2
+    from rllib.core.rl_module.rl_module import RLModule
+    from rllib.utils.typing import DeviceType, ModuleID
 
 
 @dataclass
@@ -20,9 +25,9 @@ class DifferentiableLearnerConfig:
     # The `DifferentiableLearner` class. Must be derived from `DifferentiableLearner`.
     learner_class: Callable
 
-    learner_connector: (
-        Callable[["RLModule"], Union["ConnectorV2", list["ConnectorV2"]]] | None
-    ) = None
+    learner_connector: Callable[[RLModule], ConnectorV2 | list[ConnectorV2]] | None = (
+        None
+    )
 
     add_default_connectors_to_learner_pipeline: bool = True
 

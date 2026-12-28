@@ -1,10 +1,16 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import numpy as np
 
 from rllib.algorithms.dqn.dqn_learner import DQNLearner
 from rllib.core.learner.learner import Learner
 from rllib.utils.annotations import override
 from rllib.utils.lambda_defaultdict import LambdaDefaultDict
-from rllib.utils.typing import ModuleID, TensorType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import ModuleID, TensorType
 
 # Now, this is double defined: In `DefaultSACRLModule` and here. I would keep it here
 # or push it into the `Learner` as these are recurring keys in RL.

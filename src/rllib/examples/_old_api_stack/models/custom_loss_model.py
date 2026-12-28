@@ -1,3 +1,7 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import numpy as np
 
 from rllib.models.modelv2 import ModelV2, restore_original_dimensions
@@ -10,7 +14,9 @@ from rllib.models.torch.torch_modelv2 import TorchModelV2
 from rllib.offline import JsonReader
 from rllib.utils.annotations import override
 from rllib.utils.framework import try_import_tf, try_import_torch
-from rllib.utils.typing import TensorType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import TensorType
 
 tf1, tf, tfv = try_import_tf()
 torch, nn = try_import_torch()

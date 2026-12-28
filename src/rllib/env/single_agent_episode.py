@@ -1,13 +1,14 @@
+from __future__ import annotations
+
 import copy
 import functools
 import time
 import uuid
 from collections import defaultdict
-from typing import Any, SupportsFloat
+from typing import TYPE_CHECKING, Any, SupportsFloat
 
 import gymnasium as gym
 import numpy as np
-from gymnasium.core import ActType, ObsType
 from ray._common.deprecation import Deprecated
 from ray.util.annotations import PublicAPI
 
@@ -16,7 +17,11 @@ from rllib.env.utils.infinite_lookback_buffer import InfiniteLookbackBuffer
 from rllib.policy.sample_batch import SampleBatch
 from rllib.utils import tree
 from rllib.utils.serialization import gym_space_from_dict, gym_space_to_dict
-from rllib.utils.typing import AgentID, ModuleID
+
+if TYPE_CHECKING:
+    from gymnasium.core import ActType, ObsType
+
+    from rllib.utils.typing import AgentID, ModuleID
 
 _REWARDS_BOX_SPACE = gym.spaces.Box(float("-inf"), float("inf"), (), np.float32)
 
@@ -517,7 +522,7 @@ class SingleAgentEpisode:
         """
         return self.is_terminated or self.is_truncated
 
-    def to_numpy(self) -> "SingleAgentEpisode":
+    def to_numpy(self) -> SingleAgentEpisode:
         """Converts this Episode's list attributes to numpy arrays.
 
         This means in particular that this episodes' lists of (possibly complex)
@@ -585,7 +590,7 @@ class SingleAgentEpisode:
 
         return self
 
-    def concat_episode(self, other: "SingleAgentEpisode") -> None:
+    def concat_episode(self, other: SingleAgentEpisode) -> None:
         """Adds the given `other` SingleAgentEpisode to the right side of `self`.
 
         In order for this to work, both chunks (`self` and `other`) must fit
@@ -654,7 +659,7 @@ class SingleAgentEpisode:
         # Validate.
         self.validate()
 
-    def cut(self, len_lookback_buffer: int = 0) -> "SingleAgentEpisode":
+    def cut(self, len_lookback_buffer: int = 0) -> SingleAgentEpisode:
         """Returns a successor episode chunk (of len=0) continuing from this Episode.
 
         The successor will have the same ID as `self`.
@@ -1426,7 +1431,7 @@ class SingleAgentEpisode:
         slice_: slice,
         *,
         len_lookback_buffer: int | None = None,
-    ) -> "SingleAgentEpisode":
+    ) -> SingleAgentEpisode:
         """Returns a slice of this episode with the given slice object.
 
         For example, if `self` contains o0 (the reset observation), o1, o2, o3, and o4
@@ -1498,84 +1503,80 @@ class SingleAgentEpisode:
         # Provide correct timestep- and pre-buffer information.
         t_started = self.t_started + start
 
-        _lb = (
+        lb = (
             len_lookback_buffer
             if len_lookback_buffer is not None
             else self.observations.lookback
         )
-        if (
-            start >= 0
-            and start - _lb < 0
-            and self.observations.lookback < (_lb - start)
-        ):
-            _lb = self.observations.lookback + start
+        if start >= 0 and start - lb < 0 and self.observations.lookback < (lb - start):
+            lb = self.observations.lookback + start
         observations = InfiniteLookbackBuffer(
             data=self.get_observations(
-                slice(start - _lb, stop + 1, step),
+                slice(start - lb, stop + 1, step),
                 neg_index_as_lookback=True,
             ),
-            lookback=_lb,
+            lookback=lb,
             space=self.observation_space,
         )
 
-        _lb = (
+        lb = (
             len_lookback_buffer
             if len_lookback_buffer is not None
             else self.infos.lookback
         )
-        if start >= 0 and start - _lb < 0 and self.infos.lookback < (_lb - start):
-            _lb = self.infos.lookback + start
+        if start >= 0 and start - lb < 0 and self.infos.lookback < (lb - start):
+            lb = self.infos.lookback + start
         infos = InfiniteLookbackBuffer(
             data=self.get_infos(
-                slice(start - _lb, stop + 1, step),
+                slice(start - lb, stop + 1, step),
                 neg_index_as_lookback=True,
             ),
-            lookback=_lb,
+            lookback=lb,
         )
 
-        _lb = (
+        lb = (
             len_lookback_buffer
             if len_lookback_buffer is not None
             else self.actions.lookback
         )
-        if start >= 0 and start - _lb < 0 and self.actions.lookback < (_lb - start):
-            _lb = self.actions.lookback + start
+        if start >= 0 and start - lb < 0 and self.actions.lookback < (lb - start):
+            lb = self.actions.lookback + start
         actions = InfiniteLookbackBuffer(
             data=self.get_actions(
-                slice(start - _lb, stop, step),
+                slice(start - lb, stop, step),
                 neg_index_as_lookback=True,
             ),
-            lookback=_lb,
+            lookback=lb,
             space=self.action_space,
         )
 
-        _lb = (
+        lb = (
             len_lookback_buffer
             if len_lookback_buffer is not None
             else self.rewards.lookback
         )
-        if start >= 0 and start - _lb < 0 and self.rewards.lookback < (_lb - start):
-            _lb = self.rewards.lookback + start
+        if start >= 0 and start - lb < 0 and self.rewards.lookback < (lb - start):
+            lb = self.rewards.lookback + start
         rewards = InfiniteLookbackBuffer(
             data=self.get_rewards(
-                slice(start - _lb, stop, step),
+                slice(start - lb, stop, step),
                 neg_index_as_lookback=True,
             ),
-            lookback=_lb,
+            lookback=lb,
         )
 
         extra_model_outputs = {}
         for k, v in self.extra_model_outputs.items():
-            _lb = len_lookback_buffer if len_lookback_buffer is not None else v.lookback
-            if start >= 0 and start - _lb < 0 and v.lookback < (_lb - start):
-                _lb = v.lookback + start
+            lb = len_lookback_buffer if len_lookback_buffer is not None else v.lookback
+            if start >= 0 and start - lb < 0 and v.lookback < (lb - start):
+                lb = v.lookback + start
             extra_model_outputs[k] = InfiniteLookbackBuffer(
                 data=self.get_extra_model_outputs(
                     key=k,
-                    indices=slice(start - _lb, stop, step),
+                    indices=slice(start - lb, stop, step),
                     neg_index_as_lookback=True,
                 ),
-                lookback=_lb,
+                lookback=lb,
             )
 
         return SingleAgentEpisode(
@@ -1734,7 +1735,7 @@ class SingleAgentEpisode:
         }
 
     @staticmethod
-    def from_state(state: dict[str, Any]) -> "SingleAgentEpisode":
+    def from_state(state: dict[str, Any]) -> SingleAgentEpisode:
         """Creates a new `SingleAgentEpisode` instance from a state dict.
 
         Args:
@@ -1841,7 +1842,7 @@ class SingleAgentEpisode:
             f"R={self.get_return()} id_={self.id_})"
         )
 
-    def __getitem__(self, item: slice) -> "SingleAgentEpisode":
+    def __getitem__(self, item: slice) -> SingleAgentEpisode:
         """Enable squared bracket indexing- and slicing syntax, e.g. episode[-4:]."""
         if isinstance(item, slice):
             return self.slice(slice_=item)

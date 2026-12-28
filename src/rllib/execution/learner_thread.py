@@ -1,16 +1,21 @@
+from __future__ import annotations
+
 import copy
 import queue
 import threading
+from typing import TYPE_CHECKING
 
 from ray.util.iter import _NextValueNotReady
 from ray.util.timer import _Timer
 
-from rllib.evaluation.rollout_worker import RolloutWorker
 from rllib.execution.minibatch_buffer import MinibatchBuffer
 from rllib.utils.annotations import OldAPIStack
 from rllib.utils.framework import try_import_tf
 from rllib.utils.metrics.learner_info import LEARNER_INFO, LearnerInfoBuilder
 from rllib.utils.metrics.window_stat import WindowStat
+
+if TYPE_CHECKING:
+    from rllib.evaluation.rollout_worker import RolloutWorker
 
 tf1, tf, tfv = try_import_tf()
 

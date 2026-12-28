@@ -1,5 +1,7 @@
+from __future__ import annotations
+
 import logging
-from typing import Any, Self
+from typing import TYPE_CHECKING, Any, Self
 
 from ray._common.deprecation import DEPRECATED_VALUE, deprecation_warning
 
@@ -12,14 +14,16 @@ from rllib.connectors.common.add_observations_from_episodes_to_batch import (
 from rllib.connectors.learner.add_next_observations_from_episodes_to_train_batch import (
     AddNextObservationsFromEpisodesToTrainBatch,
 )
-from rllib.core.learner import Learner
 from rllib.core.rl_module.rl_module import RLModuleSpec
-from rllib.policy.policy import Policy
 from rllib.utils import deep_update
 from rllib.utils.annotations import override
 from rllib.utils.framework import try_import_tf, try_import_tfp
 from rllib.utils.replay_buffers.episode_replay_buffer import EpisodeReplayBuffer
-from rllib.utils.typing import LearningRateOrSchedule, RLModuleSpecType
+
+if TYPE_CHECKING:
+    from rllib.core.learner import Learner
+    from rllib.policy.policy import Policy
+    from rllib.utils.typing import LearningRateOrSchedule, RLModuleSpecType
 
 tf1, tf, tfv = try_import_tf()
 tfp = try_import_tfp()
@@ -524,7 +528,7 @@ class SACConfig(AlgorithmConfig):
             )
 
     @override(AlgorithmConfig)
-    def get_default_learner_class(self) -> type["Learner"] | str:
+    def get_default_learner_class(self) -> type[Learner] | str:
         if self.framework_str == "torch":
             from rllib.algorithms.sac.torch.sac_torch_learner import SACTorchLearner
 

@@ -1,9 +1,12 @@
+from __future__ import annotations
+
 import abc
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ray.util.annotations import PublicAPI
 
-from rllib.utils.typing import TensorType
+if TYPE_CHECKING:
+    from rllib.utils.typing import TensorType
 
 
 @PublicAPI(stability="alpha")

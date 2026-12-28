@@ -3,6 +3,8 @@ D. Hafner, J. Pasukonis, J. Ba, T. Lillicrap
 https://arxiv.org/pdf/2301.04104v1.pdf.
 """
 
+from __future__ import annotations
+
 import gymnasium as gym
 
 from rllib.algorithms.dreamerv3.torch.models.components.mlp import MLP
@@ -47,7 +49,7 @@ class VectorDecoder(nn.Module):
             output_layer_size=observation_space.shape[0],
         )
 
-    def forward(self, h: "torch.Tensor", z: "torch.Tensor") -> "torch.Tensor":
+    def forward(self, h: torch.Tensor, z: torch.Tensor) -> torch.Tensor:
         """Performs a forward pass through the vector encoder.
 
         Args:

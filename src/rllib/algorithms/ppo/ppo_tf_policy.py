@@ -1,14 +1,14 @@
 """TensorFlow policy class used for PPO."""
 
+from __future__ import annotations
+
 import logging
-from typing import Union
+from typing import TYPE_CHECKING
 
 from rllib.evaluation.postprocessing import (
     Postprocessing,
     compute_gae_for_sample_batch,
 )
-from rllib.models.modelv2 import ModelV2
-from rllib.models.tf.tf_action_dist import TFActionDistribution
 from rllib.policy.dynamic_tf_policy_v2 import DynamicTFPolicyV2
 from rllib.policy.eager_tf_policy_v2 import EagerTFPolicyV2
 from rllib.policy.sample_batch import SampleBatch
@@ -21,7 +21,11 @@ from rllib.policy.tf_mixins import (
 from rllib.utils.annotations import override
 from rllib.utils.framework import try_import_tf
 from rllib.utils.tf_utils import explained_variance, warn_if_infinite_kl_divergence
-from rllib.utils.typing import AlgorithmConfigDict, TensorType, TFPolicyV2Type
+
+if TYPE_CHECKING:
+    from rllib.models.modelv2 import ModelV2
+    from rllib.models.tf.tf_action_dist import TFActionDistribution
+    from rllib.utils.typing import AlgorithmConfigDict, TensorType, TFPolicyV2Type
 
 tf1, tf, tfv = try_import_tf()
 
@@ -102,7 +106,7 @@ def get_ppo_tf_policy(name: str, base: TFPolicyV2Type) -> TFPolicyV2Type:
         @override(base)
         def loss(
             self,
-            model: Union[ModelV2, "tf.keras.Model"],
+            model: ModelV2 | tf.keras.Model,
             dist_class: type[TFActionDistribution],
             train_batch: SampleBatch,
         ) -> TensorType | list[TensorType]:

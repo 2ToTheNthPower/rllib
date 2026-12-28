@@ -1,10 +1,14 @@
-from rllib.models.action_dist import ActionDistribution
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from rllib.utils.annotations import OldAPIStack, override
 from rllib.utils.exploration.exploration import Exploration
-from rllib.utils.framework import (
-    TensorType,
-    try_import_tf,
-)
+from rllib.utils.framework import try_import_tf
+
+if TYPE_CHECKING:
+    from rllib.models.action_dist import ActionDistribution
+    from rllib.utils.typing import TensorType
 
 tf1, tf, tfv = try_import_tf()
 

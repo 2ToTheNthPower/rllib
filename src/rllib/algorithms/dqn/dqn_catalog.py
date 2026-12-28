@@ -1,7 +1,8 @@
-import gymnasium as gym
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 from rllib.core.distribution.torch.torch_distribution import TorchCategorical
-from rllib.core.models.base import Model
 from rllib.core.models.catalog import Catalog
 from rllib.core.models.configs import MLPHeadConfig
 from rllib.utils.annotations import (
@@ -9,6 +10,11 @@ from rllib.utils.annotations import (
     OverrideToImplementCustomLogic,
     override,
 )
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+
+    from rllib.core.models.base import Model
 
 
 @ExperimentalAPI
@@ -120,7 +126,7 @@ class DQNCatalog(Catalog):
         return self.vf_head_config.build(framework=framework)
 
     @override(Catalog)
-    def get_action_dist_cls(self, framework: str) -> "TorchCategorical":
+    def get_action_dist_cls(self, framework: str) -> TorchCategorical:
         # We only implement DQN Rainbow for Torch.
         if framework != "torch":
             raise ValueError("DQN Rainbow is only supported for framework `torch`.")

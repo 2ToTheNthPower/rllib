@@ -1,14 +1,19 @@
+from __future__ import annotations
+
 from collections import deque
-from collections.abc import Iterator
-from typing import Any, SupportsFloat
+from typing import TYPE_CHECKING, Any, SupportsFloat
 
 import gymnasium as gym
 import numpy as np
 from gymnasium import spaces
-from gymnasium.core import ActType, ObsType
 
 from rllib.utils.annotations import PublicAPI
 from rllib.utils.images import resize, rgb2gray
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+
+    from gymnasium.core import ActType, ObsType
 
 
 @PublicAPI

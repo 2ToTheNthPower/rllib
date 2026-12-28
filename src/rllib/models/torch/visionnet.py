@@ -1,4 +1,7 @@
-import gymnasium as gym
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import numpy as np
 
 from rllib.models.torch.misc import (
@@ -11,7 +14,11 @@ from rllib.models.torch.torch_modelv2 import TorchModelV2
 from rllib.models.utils import get_activation_fn, get_filter_config
 from rllib.utils.annotations import OldAPIStack, override
 from rllib.utils.framework import try_import_torch
-from rllib.utils.typing import ModelConfigDict, TensorType
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+
+    from rllib.utils.typing import ModelConfigDict, TensorType
 
 torch, nn = try_import_torch()
 

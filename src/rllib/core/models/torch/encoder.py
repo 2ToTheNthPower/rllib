@@ -1,3 +1,7 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from rllib.core.columns import Columns
 from rllib.core.models.base import (
     ENCODER_OUT,
@@ -7,18 +11,20 @@ from rllib.core.models.base import (
     StatefulActorCriticEncoder,
     tokenize,
 )
-from rllib.core.models.configs import (
-    ActorCriticEncoderConfig,
-    CNNEncoderConfig,
-    MLPEncoderConfig,
-    MultiStreamEncoderConfig,
-    RecurrentEncoderConfig,
-)
 from rllib.core.models.torch.base import TorchModel
 from rllib.core.models.torch.primitives import TorchCNN, TorchMLP
 from rllib.models.utils import get_activation_fn, get_initializer_fn
 from rllib.utils.annotations import override
 from rllib.utils.framework import try_import_torch
+
+if TYPE_CHECKING:
+    from rllib.core.models.configs import (
+        ActorCriticEncoderConfig,
+        CNNEncoderConfig,
+        MLPEncoderConfig,
+        MultiStreamEncoderConfig,
+        RecurrentEncoderConfig,
+    )
 
 torch, nn = try_import_torch()
 

@@ -1,4 +1,6 @@
-from collections.abc import Callable
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 from rllib.core.models.torch.utils import Stride2D
 from rllib.models.torch.misc import (
@@ -8,6 +10,9 @@ from rllib.models.torch.misc import (
 )
 from rllib.models.utils import get_activation_fn, get_initializer_fn
 from rllib.utils.framework import try_import_torch
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 torch, nn = try_import_torch()
 

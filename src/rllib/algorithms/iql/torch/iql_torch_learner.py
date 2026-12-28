@@ -1,4 +1,7 @@
-from rllib.algorithms.algorithm_config import AlgorithmConfig
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from rllib.algorithms.dqn.dqn_learner import QF_LOSS_KEY, QF_PREDS
 from rllib.algorithms.iql.iql_learner import (
     QF_TARGET_PREDS,
@@ -15,7 +18,10 @@ from rllib.core.learner.learner import (
 from rllib.core.learner.torch.torch_learner import TorchLearner
 from rllib.utils.annotations import override
 from rllib.utils.framework import try_import_torch
-from rllib.utils.typing import ModuleID, ParamDict, TensorType
+
+if TYPE_CHECKING:
+    from rllib.algorithms.algorithm_config import AlgorithmConfig
+    from rllib.utils.typing import ModuleID, ParamDict, TensorType
 
 torch, nn = try_import_torch()
 
@@ -185,9 +191,9 @@ class IQLTorchLearner(TorchLearner, IQLLearner):
         )
 
         # Log the losses also in the temporary containers for gradient computation.
-        self._temp_losses[(module_id, POLICY_LOSS_KEY)] = actor_loss
-        self._temp_losses[(module_id, QF_LOSS_KEY)] = critic_loss
-        self._temp_losses[(module_id, VF_LOSS)] = value_loss
+        self._temp_losses[module_id, POLICY_LOSS_KEY] = actor_loss
+        self._temp_losses[module_id, QF_LOSS_KEY] = critic_loss
+        self._temp_losses[module_id, VF_LOSS] = value_loss
 
         # If a twin-Q architecture is used add metrics and loss.
         if config.twin_q:
@@ -196,7 +202,7 @@ class IQLTorchLearner(TorchLearner, IQLLearner):
                 value=critic_twin_loss,
                 window=1,  # <- single items (should not be mean/ema-reduced over time).
             )
-            self._temp_losses[(module_id, QF_TWIN_LOSS_KEY)] = critic_twin_loss
+            self._temp_losses[module_id, QF_TWIN_LOSS_KEY] = critic_twin_loss
 
         return total_loss
 

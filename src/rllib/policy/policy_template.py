@@ -1,23 +1,29 @@
-from collections.abc import Callable
+from __future__ import annotations
+
 from typing import (
+    TYPE_CHECKING,
     Any,
 )
 
-import gymnasium as gym
-
 from rllib.models.catalog import ModelCatalog
-from rllib.models.modelv2 import ModelV2
-from rllib.models.torch.torch_action_dist import TorchDistributionWrapper
 from rllib.models.torch.torch_modelv2 import TorchModelV2
 from rllib.policy.policy import Policy
-from rllib.policy.sample_batch import SampleBatch
 from rllib.policy.torch_policy import TorchPolicy
 from rllib.utils import NullContextManager, add_mixins
 from rllib.utils.annotations import OldAPIStack, override
 from rllib.utils.framework import try_import_jax, try_import_torch
 from rllib.utils.metrics.learner_info import LEARNER_STATS_KEY
 from rllib.utils.numpy import convert_to_numpy
-from rllib.utils.typing import AlgorithmConfigDict, ModelGradients, TensorType
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    import gymnasium as gym
+
+    from rllib.models.modelv2 import ModelV2
+    from rllib.models.torch.torch_action_dist import TorchDistributionWrapper
+    from rllib.policy.sample_batch import SampleBatch
+    from rllib.utils.typing import AlgorithmConfigDict, ModelGradients, TensorType
 
 jax, _ = try_import_jax()
 torch, _ = try_import_torch()
@@ -51,12 +57,12 @@ def build_policy_class(
     ]
     | None = None,
     extra_grad_process_fn: Callable[
-        [Policy, "torch.optim.Optimizer", TensorType], dict[str, TensorType]
+        [Policy, torch.optim.Optimizer, TensorType], dict[str, TensorType]
     ]
     | None = None,
     # TODO: (sven) Replace "fetches" with "process".
     extra_learn_fetches_fn: Callable[[Policy], dict[str, TensorType]] | None = None,
-    optimizer_fn: Callable[[Policy, AlgorithmConfigDict], "torch.optim.Optimizer"]
+    optimizer_fn: Callable[[Policy, AlgorithmConfigDict], torch.optim.Optimizer]
     | None = None,
     validate_spaces: Callable[[Policy, gym.Space, gym.Space, AlgorithmConfigDict], None]
     | None = None,
@@ -92,7 +98,7 @@ def build_policy_class(
     | None = None,
     compute_gradients_fn: Callable[[Policy, SampleBatch], tuple[ModelGradients, dict]]
     | None = None,
-    apply_gradients_fn: Callable[[Policy, "torch.optim.Optimizer"], None] | None = None,
+    apply_gradients_fn: Callable[[Policy, torch.optim.Optimizer], None] | None = None,
     mixins: list[type] | None = None,
     get_batch_divisibility_req: Callable[[Policy], int] | None = None,
 ) -> type[TorchPolicy]:
@@ -244,9 +250,9 @@ def build_policy_class(
             # Merge Model's view requirements into Policy's.
             self.view_requirements.update(self.model.view_requirements)
 
-            _before_loss_init = before_loss_init or after_init
-            if _before_loss_init:
-                _before_loss_init(
+            before_loss_init_ = before_loss_init or after_init
+            if before_loss_init_:
+                before_loss_init_(
                     self, self.observation_space, self.action_space, config
                 )
 

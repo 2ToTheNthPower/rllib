@@ -24,14 +24,18 @@ Known difference from ``dm_tree``:
   types, and any other ``Mapping`` or ``Sequence``, is a leaf.
 """
 
+from __future__ import annotations
+
 import collections
 import functools
-from collections.abc import Callable
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import optree
 
 from rllib.utils.annotations import DeveloperAPI
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 __all__ = [
     "MAP_TO_NONE",

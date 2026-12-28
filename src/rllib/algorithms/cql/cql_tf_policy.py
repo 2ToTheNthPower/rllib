@@ -1,9 +1,11 @@
 """TensorFlow policy class used for CQL."""
 
+from __future__ import annotations
+
 import logging
 from functools import partial
+from typing import TYPE_CHECKING
 
-import gymnasium as gym
 import numpy as np
 
 from rllib.algorithms.sac.sac_tf_policy import (
@@ -25,21 +27,25 @@ from rllib.algorithms.sac.sac_tf_policy import (
 from rllib.algorithms.sac.sac_tf_policy import (
     compute_and_clip_gradients as sac_compute_and_clip_gradients,
 )
-from rllib.models.modelv2 import ModelV2
-from rllib.models.tf.tf_action_dist import TFActionDistribution
-from rllib.policy.policy import Policy
 from rllib.policy.sample_batch import SampleBatch
 from rllib.policy.tf_mixins import TargetNetworkMixin
 from rllib.policy.tf_policy_template import build_tf_policy
 from rllib.utils import tree
 from rllib.utils.exploration.random import Random
 from rllib.utils.framework import get_variable, try_import_tf, try_import_tfp
-from rllib.utils.typing import (
-    AlgorithmConfigDict,
-    LocalOptimizer,
-    ModelGradients,
-    TensorType,
-)
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+
+    from rllib.models.modelv2 import ModelV2
+    from rllib.models.tf.tf_action_dist import TFActionDistribution
+    from rllib.policy.policy import Policy
+    from rllib.utils.typing import (
+        AlgorithmConfigDict,
+        LocalOptimizer,
+        ModelGradients,
+        TensorType,
+    )
 
 tf1, tf, tfv = try_import_tf()
 tfp = try_import_tfp()

@@ -1,5 +1,7 @@
+from __future__ import annotations
+
 import abc
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from rllib.algorithms.ppo.ppo import (
     LEARNER_RESULTS_CURR_ENTROPY_COEFF_KEY,
@@ -22,7 +24,9 @@ from rllib.utils.metrics import (
 )
 from rllib.utils.numpy import convert_to_numpy
 from rllib.utils.schedules.scheduler import Scheduler
-from rllib.utils.typing import ModuleID, TensorType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import ModuleID, TensorType
 
 
 class PPOLearner(Learner):

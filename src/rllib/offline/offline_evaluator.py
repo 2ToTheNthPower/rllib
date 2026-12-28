@@ -1,13 +1,17 @@
+from __future__ import annotations
+
 import abc
 import logging
 import os
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from ray.data import Dataset
-
-from rllib.policy import Policy
 from rllib.utils.annotations import DeveloperAPI, ExperimentalAPI
-from rllib.utils.typing import SampleBatchType
+
+if TYPE_CHECKING:
+    from ray.data import Dataset
+
+    from rllib.policy import Policy
+    from rllib.utils.typing import SampleBatchType
 
 logger = logging.getLogger(__name__)
 

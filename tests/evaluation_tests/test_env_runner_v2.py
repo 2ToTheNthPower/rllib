@@ -3,7 +3,6 @@ import unittest
 import numpy as np
 import ray
 from ray.tune import register_env
-from rllib.env.tests.test_multi_agent_env import BasicMultiAgent
 
 from rllib.algorithms.ppo import PPO, PPOConfig
 from rllib.callbacks.callbacks import RLlibCallback
@@ -20,6 +19,7 @@ from rllib.examples.rl_modules.classes.random_rlm import RandomRLModule
 from rllib.policy.policy import PolicySpec
 from rllib.policy.sample_batch import convert_ma_batch_to_sample_batch
 from rllib.utils.test_utils import check
+from tests.env_tests.test_multi_agent_env import BasicMultiAgent
 
 register_env("basic_multiagent", lambda _: BasicMultiAgent(2))
 

@@ -1,11 +1,12 @@
 """TensorFlow policy class used for SAC."""
 
+from __future__ import annotations
+
 import copy
 import logging
 from functools import partial
-from typing import TYPE_CHECKING, Optional, Union
+from typing import TYPE_CHECKING
 
-import gymnasium as gym
 from gymnasium.spaces import Box, Discrete
 
 from rllib.algorithms.dqn.dqn_tf_policy import (
@@ -15,7 +16,6 @@ from rllib.algorithms.dqn.dqn_tf_policy import (
 from rllib.algorithms.sac.sac_tf_model import SACTFModel
 from rllib.algorithms.sac.sac_torch_model import SACTorchModel
 from rllib.models import ModelCatalog
-from rllib.models.modelv2 import ModelV2
 from rllib.models.tf.tf_action_dist import (
     Beta,
     Categorical,
@@ -24,7 +24,6 @@ from rllib.models.tf.tf_action_dist import (
     SquashedGaussian,
     TFActionDistribution,
 )
-from rllib.policy.policy import Policy
 from rllib.policy.sample_batch import SampleBatch
 from rllib.policy.tf_mixins import TargetNetworkMixin
 from rllib.policy.tf_policy_template import build_tf_policy
@@ -32,16 +31,20 @@ from rllib.utils.error import UnsupportedSpaceException
 from rllib.utils.framework import get_variable, try_import_tf
 from rllib.utils.spaces.simplex import Simplex
 from rllib.utils.tf_utils import huber_loss, make_tf_callable
-from rllib.utils.typing import (
-    AgentID,
-    AlgorithmConfigDict,
-    LocalOptimizer,
-    ModelGradients,
-    TensorType,
-)
 
 if TYPE_CHECKING:
+    import gymnasium as gym
+
     from rllib.evaluation.episode_v2 import EpisodeV2
+    from rllib.models.modelv2 import ModelV2
+    from rllib.policy.policy import Policy
+    from rllib.utils.typing import (
+        AgentID,
+        AlgorithmConfigDict,
+        LocalOptimizer,
+        ModelGradients,
+        TensorType,
+    )
 
 tf1, tf, tfv = try_import_tf()
 
@@ -122,7 +125,7 @@ def postprocess_trajectory(
     policy: Policy,
     sample_batch: SampleBatch,
     other_agent_batches: dict[AgentID, SampleBatch] | None = None,
-    episode: Optional["EpisodeV2"] = None,
+    episode: EpisodeV2 | None = None,
 ) -> SampleBatch:
     """Postprocesses a trajectory and returns the processed trajectory.
 
@@ -251,17 +254,17 @@ def sac_actor_critic_loss(
     # Should be True only for debugging purposes (e.g. test cases)!
     deterministic = policy.config["_deterministic_loss"]
 
-    _is_training = policy._get_is_training_placeholder()
+    is_training = policy._get_is_training_placeholder()
     # Get the base model output from the train batch.
     model_out_t, _ = model(
-        SampleBatch(obs=train_batch[SampleBatch.CUR_OBS], _is_training=_is_training),
+        SampleBatch(obs=train_batch[SampleBatch.CUR_OBS], _is_training=is_training),
         [],
         None,
     )
 
     # Get the base model output from the next observations in the train batch.
     model_out_tp1, _ = model(
-        SampleBatch(obs=train_batch[SampleBatch.NEXT_OBS], _is_training=_is_training),
+        SampleBatch(obs=train_batch[SampleBatch.NEXT_OBS], _is_training=is_training),
         [],
         None,
     )
@@ -269,7 +272,7 @@ def sac_actor_critic_loss(
     # Get the target model's base outputs from the next observations in the
     # train batch.
     target_model_out_tp1, _ = policy.target_model(
-        SampleBatch(obs=train_batch[SampleBatch.NEXT_OBS], _is_training=_is_training),
+        SampleBatch(obs=train_batch[SampleBatch.NEXT_OBS], _is_training=is_training),
         [],
         None,
     )
@@ -536,7 +539,7 @@ def compute_and_clip_gradients(
 
 def apply_gradients(
     policy: Policy, optimizer: LocalOptimizer, grads_and_vars: ModelGradients
-) -> Union["tf.Operation", None]:
+) -> tf.Operation | None:
     """Gradients applying function (from list of "grad_and_var" tuples).
 
     Note: For SAC, optimizer and grads_and_vars are ignored b/c we have 3

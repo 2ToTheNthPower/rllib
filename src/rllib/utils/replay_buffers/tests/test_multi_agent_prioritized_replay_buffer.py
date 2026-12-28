@@ -110,8 +110,8 @@ class TestMultiAgentPrioritizedReplayBuffer(unittest.TestCase):
             buffer, num_policies=num_policies, num_batches=num_batches
         )
 
-        _id, _buffer = next(buffer.replay_buffers.items().__iter__())
-        assert _id == _ALL_POLICIES
+        id_, _buffer = next(buffer.replay_buffers.items().__iter__())
+        assert id_ == _ALL_POLICIES
         assert len(buffer) == num_batches
 
         # Add batches until the buffer is full
@@ -119,7 +119,7 @@ class TestMultiAgentPrioritizedReplayBuffer(unittest.TestCase):
             buffer, num_policies=num_policies, num_batches=num_batches
         )
 
-        assert _id == _ALL_POLICIES
+        assert id_ == _ALL_POLICIES
         assert len(buffer) == buffer_size
 
     def test_independent_mode(self):
@@ -143,11 +143,11 @@ class TestMultiAgentPrioritizedReplayBuffer(unittest.TestCase):
 
         # Sample 4 SampleBatches from only one policy and put it into a
         # MultiAgentBatch
-        for _id in range(num_policies):
-            for __id in buffer.sample(4, policy_id=_id).policy_batches[_id][
+        for id_ in range(num_policies):
+            for __id in buffer.sample(4, policy_id=id_).policy_batches[id_][
                 "policy_id"
             ]:
-                assert __id == _id
+                assert __id == id_
 
         # Sample without specifying the policy should yield approx. the same
         # number of batches from each policy
@@ -155,8 +155,8 @@ class TestMultiAgentPrioritizedReplayBuffer(unittest.TestCase):
         num_samples = 200
         for _i in range(num_samples):
             num_items = np.random.randint(1, 5)
-            for _id, batch in buffer.sample(num_items=num_items).policy_batches.items():
-                num_sampled_dict[_id] += 1
+            for id_, batch in buffer.sample(num_items=num_items).policy_batches.items():
+                num_sampled_dict[id_] += 1
                 assert len(batch) == num_items
         assert np.allclose(
             np.array(list(num_sampled_dict.values())),

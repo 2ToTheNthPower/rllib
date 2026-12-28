@@ -1,6 +1,8 @@
-import logging
+from __future__ import annotations
 
-from rllib.env.env_runner_group import EnvRunnerGroup
+import logging
+from typing import TYPE_CHECKING
+
 from rllib.policy.sample_batch import (
     DEFAULT_POLICY_ID,
     SampleBatch,
@@ -10,7 +12,10 @@ from rllib.utils import tree
 from rllib.utils.annotations import ExperimentalAPI, OldAPIStack
 from rllib.utils.metrics import NUM_AGENT_STEPS_SAMPLED, NUM_ENV_STEPS_SAMPLED
 from rllib.utils.sgd import standardized
-from rllib.utils.typing import EpisodeType, SampleBatchType
+
+if TYPE_CHECKING:
+    from rllib.env.env_runner_group import EnvRunnerGroup
+    from rllib.utils.typing import EpisodeType, SampleBatchType
 
 logger = logging.getLogger(__name__)
 

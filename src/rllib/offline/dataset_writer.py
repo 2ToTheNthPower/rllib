@@ -1,6 +1,9 @@
+from __future__ import annotations
+
 import logging
 import os
 import time
+from typing import TYPE_CHECKING
 
 from ray import data
 
@@ -8,7 +11,9 @@ from rllib.offline.io_context import IOContext
 from rllib.offline.json_writer import _to_json_dict
 from rllib.offline.output_writer import OutputWriter
 from rllib.utils.annotations import PublicAPI, override
-from rllib.utils.typing import SampleBatchType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import SampleBatchType
 
 logger = logging.getLogger(__name__)
 

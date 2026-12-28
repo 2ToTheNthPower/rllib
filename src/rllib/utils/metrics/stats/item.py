@@ -1,4 +1,6 @@
-from typing import Any, Union
+from __future__ import annotations
+
+from typing import Any
 
 from ray.util.annotations import DeveloperAPI
 
@@ -39,7 +41,7 @@ class ItemStats(StatsBase):
     def __len__(self) -> int:
         return 1
 
-    def reduce(self, compile: bool = True) -> Union[Any, "ItemStats"]:
+    def reduce(self, compile: bool = True) -> Any | ItemStats:
         item = self._item
         self._item = None
 
@@ -65,7 +67,7 @@ class ItemStats(StatsBase):
         # Put directly onto CPU memory. peek(), reduce() and merge() don't handle GPU tensors.
         self._item = single_value_to_cpu(item)
 
-    def merge(self, incoming_stats: list["ItemStats"]) -> None:
+    def merge(self, incoming_stats: list[ItemStats]) -> None:
         """Merges ItemStats objects.
 
         Args:

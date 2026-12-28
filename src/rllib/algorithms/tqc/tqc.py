@@ -8,15 +8,20 @@ TQC extends SAC by using distributional RL with quantile regression to
 control overestimation bias in the Q-function.
 """
 
+from __future__ import annotations
+
 import logging
+from typing import TYPE_CHECKING
 
 from rllib.algorithms.algorithm import Algorithm
 from rllib.algorithms.algorithm_config import AlgorithmConfig, NotProvided
 from rllib.algorithms.sac.sac import SAC, SACConfig
-from rllib.core.learner import Learner
 from rllib.core.rl_module.rl_module import RLModuleSpec
 from rllib.utils.annotations import override
-from rllib.utils.typing import RLModuleSpecType
+
+if TYPE_CHECKING:
+    from rllib.core.learner import Learner
+    from rllib.utils.typing import RLModuleSpecType
 
 logger = logging.getLogger(__name__)
 
@@ -126,7 +131,7 @@ class TQCConfig(SACConfig):
             )
 
     @override(AlgorithmConfig)
-    def get_default_learner_class(self) -> type["Learner"] | str:
+    def get_default_learner_class(self) -> type[Learner] | str:
         if self.framework_str == "torch":
             from rllib.algorithms.tqc.torch.tqc_torch_learner import (
                 TQCTorchLearner,

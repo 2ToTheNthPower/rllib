@@ -3,6 +3,8 @@ D. Hafner, J. Pasukonis, J. Ba, T. Lillicrap
 https://arxiv.org/pdf/2301.04104v1.pdf.
 """
 
+from __future__ import annotations
+
 import gymnasium as gym
 import numpy as np
 
@@ -204,9 +206,9 @@ class WorldModel(nn.Module):
 
     def forward_inference(
         self,
-        observations: "torch.Tensor",
+        observations: torch.Tensor,
         previous_states: dict,
-        is_first: "torch.Tensor",
+        is_first: torch.Tensor,
     ) -> dict:
         """Performs a forward step for inference (e.g. environment stepping).
 
@@ -250,9 +252,9 @@ class WorldModel(nn.Module):
 
     def forward_train(
         self,
-        observations: "torch.Tensor",
-        actions: "torch.Tensor",
-        is_first: "torch.Tensor",
+        observations: torch.Tensor,
+        actions: torch.Tensor,
+        is_first: torch.Tensor,
     ) -> dict:
         """Performs a forward step for training.
 
@@ -412,8 +414,8 @@ class WorldModel(nn.Module):
         }
 
     def compute_posterior_z(
-        self, observations: "torch.Tensor", initial_h: "torch.Tensor"
-    ) -> "torch.Tensor":
+        self, observations: torch.Tensor, initial_h: torch.Tensor
+    ) -> torch.Tensor:
         # Fold time dimension for possible CNN pass.
         shape = observations.shape
         observations = observations.view((-1, *shape[2:]))
@@ -432,5 +434,5 @@ class WorldModel(nn.Module):
         return z_t
 
     @staticmethod
-    def _mask(value: "torch.Tensor", mask: "torch.Tensor") -> "torch.Tensor":
+    def _mask(value: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
         return torch.einsum("b...,b->b...", value, mask)

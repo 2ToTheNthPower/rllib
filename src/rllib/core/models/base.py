@@ -1,13 +1,18 @@
+from __future__ import annotations
+
 import abc
+from typing import TYPE_CHECKING
 
 from ray.util.annotations import DeveloperAPI
 
 from rllib.core.columns import Columns
-from rllib.core.models.configs import ModelConfig
-from rllib.core.models.specs.specs_base import Spec
 from rllib.policy.rnn_sequencing import get_fold_unfold_fns
 from rllib.utils.annotations import ExperimentalAPI, override
-from rllib.utils.typing import TensorType
+
+if TYPE_CHECKING:
+    from rllib.core.models.configs import ModelConfig
+    from rllib.core.models.specs.specs_base import Spec
+    from rllib.utils.typing import TensorType
 
 # Top level keys that unify model i/o.
 ENCODER_OUT: str = "encoder_out"

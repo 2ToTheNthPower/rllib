@@ -1,14 +1,14 @@
+from __future__ import annotations
+
 import logging
 import re
 from collections import OrderedDict
-from typing import Any, Union
+from typing import TYPE_CHECKING, Any
 
 import gymnasium as gym
 from ray.util.debug import log_once
 
 from rllib.models.catalog import ModelCatalog
-from rllib.models.modelv2 import ModelV2
-from rllib.models.tf.tf_action_dist import TFActionDistribution
 from rllib.policy.dynamic_tf_policy import TFMultiGPUTowerStack
 from rllib.policy.policy import Policy
 from rllib.policy.sample_batch import SampleBatch
@@ -31,12 +31,16 @@ from rllib.utils.metrics import (
 from rllib.utils.metrics.learner_info import LEARNER_STATS_KEY
 from rllib.utils.spaces.space_utils import get_dummy_batch_for_space
 from rllib.utils.tf_utils import get_placeholder
-from rllib.utils.typing import (
-    AlgorithmConfigDict,
-    LocalOptimizer,
-    ModelGradients,
-    TensorType,
-)
+
+if TYPE_CHECKING:
+    from rllib.models.modelv2 import ModelV2
+    from rllib.models.tf.tf_action_dist import TFActionDistribution
+    from rllib.utils.typing import (
+        AlgorithmConfigDict,
+        LocalOptimizer,
+        ModelGradients,
+        TensorType,
+    )
 
 tf1, tf, tfv = try_import_tf()
 
@@ -56,7 +60,7 @@ class DynamicTFPolicyV2(TFPolicy):
         action_space: gym.spaces.Space,
         config: AlgorithmConfigDict,
         *,
-        existing_inputs: dict[str, "tf1.placeholder"] | None = None,
+        existing_inputs: dict[str, tf1.placeholder] | None = None,
         existing_model: ModelV2 | None = None,
     ):
         self.observation_space = obs_space
@@ -152,7 +156,7 @@ class DynamicTFPolicyV2(TFPolicy):
     @override(Policy)
     def loss(
         self,
-        model: Union[ModelV2, "tf.keras.Model"],
+        model: ModelV2 | tf.keras.Model,
         dist_class: type[TFActionDistribution],
         train_batch: SampleBatch,
     ) -> TensorType | list[TensorType]:
@@ -236,9 +240,9 @@ class DynamicTFPolicyV2(TFPolicy):
     @OverrideToImplementCustomLogic
     def apply_gradients_fn(
         self,
-        optimizer: "tf.keras.optimizers.Optimizer",
+        optimizer: tf.keras.optimizers.Optimizer,
         grads: ModelGradients,
-    ) -> "tf.Operation":
+    ) -> tf.Operation:
         """Gradients computing function (from loss tensor, using local optimizer).
 
         Args:
@@ -365,7 +369,7 @@ class DynamicTFPolicyV2(TFPolicy):
     @OverrideToImplementCustomLogic
     def optimizer(
         self,
-    ) -> Union["tf.keras.optimizers.Optimizer", list["tf.keras.optimizers.Optimizer"]]:
+    ) -> tf.keras.optimizers.Optimizer | list[tf.keras.optimizers.Optimizer]:
         """TF optimizer to use for policy optimization.
 
         Returns:
@@ -406,7 +410,7 @@ class DynamicTFPolicyV2(TFPolicy):
         if SampleBatch.INFOS in self.view_requirements:
             self.view_requirements[SampleBatch.INFOS].used_for_training = False
 
-    def _init_state_inputs(self, existing_inputs: dict[str, "tf1.placeholder"]):
+    def _init_state_inputs(self, existing_inputs: dict[str, tf1.placeholder]):
         """Initialize input placeholders.
 
         Args:
@@ -437,7 +441,7 @@ class DynamicTFPolicyV2(TFPolicy):
                 )
 
     def _init_input_dict_and_dummy_batch(
-        self, existing_inputs: dict[str, "tf1.placeholder"]
+        self, existing_inputs: dict[str, tf1.placeholder]
     ) -> tuple[int | TensorType, bool | TensorType]:
         """Initialized input_dict and dummy_batch data.
 
@@ -480,7 +484,7 @@ class DynamicTFPolicyV2(TFPolicy):
     def _create_input_dict_and_dummy_batch(
         self,
         view_requirements: dict[str, ViewRequirement],
-        existing_inputs: dict[str, "tf1.placeholder"],
+        existing_inputs: dict[str, tf1.placeholder],
     ) -> tuple[SampleBatch, SampleBatch]:
         """Creates input_dict and dummy_batch for loss initialization.
 
@@ -867,7 +871,7 @@ class DynamicTFPolicyV2(TFPolicy):
         return losses
 
     @override(TFPolicy)
-    def copy(self, existing_inputs: list[tuple[str, "tf1.placeholder"]]) -> TFPolicy:
+    def copy(self, existing_inputs: list[tuple[str, tf1.placeholder]]) -> TFPolicy:
         """Creates a copy of self using existing input placeholders."""
         flat_loss_inputs = tree.flatten(self._loss_input_dict)
         flat_loss_inputs_no_rnn = tree.flatten(self._loss_input_dict_no_rnn)

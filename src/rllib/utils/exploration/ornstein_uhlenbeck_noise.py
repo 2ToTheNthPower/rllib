@@ -1,20 +1,21 @@
-from typing import Optional
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 import numpy as np
-from gymnasium.spaces import Space
 
-from rllib.models.action_dist import ActionDistribution
 from rllib.utils.annotations import OldAPIStack, override
 from rllib.utils.exploration.gaussian_noise import GaussianNoise
-from rllib.utils.framework import (
-    TensorType,
-    get_variable,
-    try_import_tf,
-    try_import_torch,
-)
+from rllib.utils.framework import get_variable, try_import_tf, try_import_torch
 from rllib.utils.numpy import convert_to_numpy
-from rllib.utils.schedules import Schedule
 from rllib.utils.tf_utils import zero_logps_from_actions
+
+if TYPE_CHECKING:
+    from gymnasium.spaces import Space
+
+    from rllib.models.action_dist import ActionDistribution
+    from rllib.utils.schedules import Schedule
+    from rllib.utils.typing import TensorType
 
 tf1, tf, tfv = try_import_tf()
 torch, _ = try_import_torch()
@@ -237,7 +238,7 @@ class OrnsteinUhlenbeckNoise(GaussianNoise):
         return action, logp
 
     @override(GaussianNoise)
-    def get_state(self, sess: Optional["tf.Session"] = None):
+    def get_state(self, sess: tf.Session | None = None):
         """Returns the current scale value.
 
         Args:
@@ -261,7 +262,7 @@ class OrnsteinUhlenbeckNoise(GaussianNoise):
         )
 
     @override(GaussianNoise)
-    def set_state(self, state: dict, sess: Optional["tf.Session"] = None) -> None:
+    def set_state(self, state: dict, sess: tf.Session | None = None) -> None:
         if self.framework == "tf":
             self.ou_state.load(state["ou_state"], session=sess)
         elif isinstance(self.ou_state, np.ndarray):

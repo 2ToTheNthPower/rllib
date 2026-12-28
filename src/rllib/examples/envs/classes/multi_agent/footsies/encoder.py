@@ -1,13 +1,17 @@
+from __future__ import annotations
+
 import collections
 import copy
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
 from rllib.examples.envs.classes.multi_agent.footsies.game import constants
-from rllib.examples.envs.classes.multi_agent.footsies.game.proto import (
-    footsies_service_pb2 as footsies_pb2,
-)
+
+if TYPE_CHECKING:
+    from rllib.examples.envs.classes.multi_agent.footsies.game.proto import (
+        footsies_service_pb2 as footsies_pb2,
+    )
 
 
 class FootsiesEncoder:

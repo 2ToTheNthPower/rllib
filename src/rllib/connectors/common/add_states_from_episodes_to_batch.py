@@ -1,7 +1,8 @@
-import math
-from typing import Any
+from __future__ import annotations
 
-import gymnasium as gym
+import math
+from typing import TYPE_CHECKING, Any
+
 import numpy as np
 from ray.util.annotations import PublicAPI
 
@@ -9,11 +10,15 @@ from rllib.connectors.connector_v2 import ConnectorV2
 from rllib.core import DEFAULT_MODULE_ID
 from rllib.core.columns import Columns
 from rllib.core.rl_module.multi_rl_module import MultiRLModule
-from rllib.core.rl_module.rl_module import RLModule
 from rllib.utils import tree
 from rllib.utils.annotations import override
 from rllib.utils.numpy import convert_to_numpy
-from rllib.utils.typing import EpisodeType
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+
+    from rllib.core.rl_module.rl_module import RLModule
+    from rllib.utils.typing import EpisodeType
 
 
 @PublicAPI(stability="alpha")

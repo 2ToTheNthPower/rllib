@@ -1,8 +1,10 @@
+from __future__ import annotations
+
 import threading
 import time
 from abc import ABCMeta, abstractmethod
 from collections import deque
-from typing import Any, Self, Union
+from typing import Any, Self
 
 from ray.util.annotations import DeveloperAPI
 
@@ -150,7 +152,7 @@ class StatsBase(metaclass=ABCMeta):
         del self._start_times[thread_id]
 
     @classmethod
-    def from_state(cls, state: dict[str, Any]) -> "StatsBase":
+    def from_state(cls, state: dict[str, Any]) -> StatsBase:
         """Creates a stats object from a state dictionary.
 
         Any implementation of this should call this base classe's
@@ -171,7 +173,7 @@ class StatsBase(metaclass=ABCMeta):
     def clone(
         self,
         init_overrides: dict[str, Any] | None = None,
-    ) -> "StatsBase":
+    ) -> StatsBase:
         """Returns a new stats object with the same settings as `self`.
 
         Args:
@@ -238,7 +240,7 @@ class StatsBase(metaclass=ABCMeta):
     def __repr__(self) -> str: ...
 
     @abstractmethod
-    def merge(self, incoming_stats: list["StatsBase"]) -> None:
+    def merge(self, incoming_stats: list[StatsBase]) -> None:
         """Merges StatsBase objects.
 
         Args:
@@ -278,7 +280,7 @@ class StatsBase(metaclass=ABCMeta):
         """
 
     @abstractmethod
-    def reduce(self, compile: bool = True) -> Union[Any, "StatsBase"]:
+    def reduce(self, compile: bool = True) -> Any | StatsBase:
         """Reduces the internal values.
 
         This method should NOT be called directly by users.

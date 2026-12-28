@@ -1,13 +1,14 @@
+from __future__ import annotations
+
 import copy
 import logging
 import math
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from gymnasium.spaces import Space
 
 from rllib.policy.sample_batch import SampleBatch
-from rllib.policy.view_requirement import ViewRequirement
 from rllib.utils import tree
 from rllib.utils.annotations import OldAPIStack
 from rllib.utils.framework import try_import_torch
@@ -15,12 +16,15 @@ from rllib.utils.spaces.space_utils import (
     flatten_to_single_ndarray,
     get_dummy_batch_for_space,
 )
-from rllib.utils.typing import (
-    EnvID,
-    EpisodeID,
-    TensorType,
-    ViewRequirementsDict,
-)
+
+if TYPE_CHECKING:
+    from rllib.policy.view_requirement import ViewRequirement
+    from rllib.utils.typing import (
+        EnvID,
+        EpisodeID,
+        TensorType,
+        ViewRequirementsDict,
+    )
 
 logger = logging.getLogger(__name__)
 

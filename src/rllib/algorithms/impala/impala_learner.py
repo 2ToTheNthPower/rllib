@@ -1,10 +1,12 @@
+from __future__ import annotations
+
 import atexit
 import logging
 import queue
 import threading
 import weakref
 from queue import Queue
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import ray
 from ray.util.metrics import Gauge, Histogram
@@ -24,13 +26,15 @@ from rllib.utils.metrics import (
     ALL_MODULES,
     NUM_ENV_STEPS_SAMPLED_LIFETIME,
 )
-from rllib.utils.metrics.metrics_logger import MetricsLogger
 from rllib.utils.metrics.ray_metrics import (
     DEFAULT_HISTOGRAM_BOUNDARIES_SHORT_EVENTS,
     TimerAndPrometheusLogger,
 )
 from rllib.utils.schedules.scheduler import Scheduler
-from rllib.utils.typing import ModuleID, ResultDict
+
+if TYPE_CHECKING:
+    from rllib.utils.metrics.metrics_logger import MetricsLogger
+    from rllib.utils.typing import ModuleID, ResultDict
 
 logger = logging.getLogger(__name__)
 
@@ -349,9 +353,9 @@ class _GPULoaderThread(threading.Thread):
     def __init__(
         self,
         *,
-        in_queue: "Queue[tuple[TrainingData, dict[str, Any]]]",
-        out_queue: "Queue[tuple[Any, dict[str, Any]]]",
-        device: "torch.device",
+        in_queue: Queue[tuple[TrainingData, dict[str, Any]]],
+        out_queue: Queue[tuple[Any, dict[str, Any]]],
+        device: torch.device,
         metrics_logger: MetricsLogger,
     ):
         super().__init__(name="_GPULoaderThread")
@@ -463,8 +467,8 @@ class _LearnerThread(threading.Thread):
         self,
         *,
         update_method,
-        in_queue: "Queue[tuple[Any, dict[str, Any]]]",
-        out_queue: "Queue[dict[str, Any]]",
+        in_queue: Queue[tuple[Any, dict[str, Any]]],
+        out_queue: Queue[dict[str, Any]],
         learner: IMPALALearner,
     ):
         super().__init__(name="_LearnerThread")
@@ -641,7 +645,7 @@ class _LearnerThread(threading.Thread):
 
     @staticmethod
     def enqueue(
-        learner_queue: "queue.Queue[tuple[Any, dict[str, Any]]]",
+        learner_queue: queue.Queue[tuple[Any, dict[str, Any]]],
         batch_with_ts,
         metrics: MetricsLogger,
     ):

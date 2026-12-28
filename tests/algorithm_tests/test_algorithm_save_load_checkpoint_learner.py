@@ -1,12 +1,17 @@
+from __future__ import annotations
+
 import tempfile
 import unittest
+from typing import TYPE_CHECKING
 
 import ray
 
-from rllib.algorithms.algorithm_config import AlgorithmConfig
 from rllib.algorithms.ppo import PPOConfig
 from rllib.core import DEFAULT_MODULE_ID
 from rllib.utils.metrics import LEARNER_RESULTS
+
+if TYPE_CHECKING:
+    from rllib.algorithms.algorithm_config import AlgorithmConfig
 
 algorithms_and_configs = {
     "PPO": (PPOConfig().training(train_batch_size=2, minibatch_size=2))
@@ -106,13 +111,13 @@ class TestAlgorithmWithLearnerSaveAndRestore(unittest.TestCase):
                 ray.get(save_and_train.remote(config, "CartPole-v1", tmpdir))
                 # load that checkpoint into a new algorithm and train for 2
                 # iterations
-                results_algo_2 = ray.get(  # noqa
+                results_algo_2 = ray.get(
                     load_and_train.remote(config, "CartPole-v1", tmpdir)
                 )
 
                 # load that checkpoint into another new algorithm and train for 2
                 # iterations
-                results_algo_3 = ray.get(  # noqa
+                results_algo_3 = ray.get(
                     load_and_train.remote(config, "CartPole-v1", tmpdir)
                 )
 

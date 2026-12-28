@@ -1,5 +1,8 @@
+from __future__ import annotations
+
 import logging
 import threading
+from typing import TYPE_CHECKING
 
 import numpy as np
 from ray._common.deprecation import Deprecated, deprecation_warning
@@ -10,7 +13,9 @@ from rllib.utils.numpy import (
     SMALL_NUMBER,
 )  # Assuming SMALL_NUMBER is a small float like 1e-8
 from rllib.utils.serialization import _deserialize_ndarray, _serialize_ndarray
-from rllib.utils.typing import TensorStructType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import TensorStructType
 
 logger = logging.getLogger(__name__)
 
@@ -19,11 +24,11 @@ logger = logging.getLogger(__name__)
 class Filter:
     """Processes input, possibly statefully."""
 
-    def apply_changes(self, other: "Filter", *args, **kwargs) -> None:
+    def apply_changes(self, other: Filter, *args, **kwargs) -> None:
         """Updates self with "new state" from other filter."""
         raise NotImplementedError
 
-    def copy(self) -> "Filter":
+    def copy(self) -> Filter:
         """Creates a new object with same state as self.
 
         Returns:
@@ -31,7 +36,7 @@ class Filter:
         """
         raise NotImplementedError
 
-    def sync(self, other: "Filter") -> None:
+    def sync(self, other: Filter) -> None:
         """Copies all state from other filter to self."""
         raise NotImplementedError
 
@@ -39,7 +44,7 @@ class Filter:
         """Creates copy of current state and resets accumulated state."""
         raise NotImplementedError
 
-    def as_serializable(self) -> "Filter":
+    def as_serializable(self) -> Filter:
         raise NotImplementedError
 
     @Deprecated(new="Filter.reset_buffer()", error=True)
@@ -61,19 +66,19 @@ class NoFilter(Filter):
         except Exception:
             raise ValueError(f"Failed to convert to array: {x!r}")
 
-    def apply_changes(self, other: "NoFilter", *args, **kwargs) -> None:
+    def apply_changes(self, other: NoFilter, *args, **kwargs) -> None:
         pass
 
-    def copy(self) -> "NoFilter":
+    def copy(self) -> NoFilter:
         return self
 
-    def sync(self, other: "NoFilter") -> None:
+    def sync(self, other: NoFilter) -> None:
         pass
 
     def reset_buffer(self) -> None:
         pass
 
-    def as_serializable(self) -> "NoFilter":
+    def as_serializable(self) -> NoFilter:
         return self
 
 
@@ -148,7 +153,7 @@ class RunningStat:
             # Update the mean sum of squares.
             self.sum_sq_diff_delta_array[...] += delta * (x - self.mean_array)
 
-    def update(self, other: "RunningStat") -> None:
+    def update(self, other: RunningStat) -> None:
         """Update this `RunningStat` instance by another one.
 
         Args:
@@ -297,7 +302,7 @@ class MeanStdFilter(Filter):
         self.buffer = tree.map_structure(lambda s: RunningStat(s), self.shape)
 
     def apply_changes(
-        self, other: "MeanStdFilter", with_buffer: bool = False, *args, **kwargs
+        self, other: MeanStdFilter, with_buffer: bool = False, *args, **kwargs
     ) -> None:
         """Applies updates from the buffer of another filter.
 
@@ -331,16 +336,16 @@ class MeanStdFilter(Filter):
         if with_buffer:
             self.buffer = tree.map_structure(lambda b: b.copy(), other.buffer)
 
-    def copy(self) -> "MeanStdFilter":
+    def copy(self) -> MeanStdFilter:
         """Returns a copy of `self`."""
         other = MeanStdFilter(self.shape)
         other.sync(self)
         return other
 
-    def as_serializable(self) -> "MeanStdFilter":
+    def as_serializable(self) -> MeanStdFilter:
         return self.copy()
 
-    def sync(self, other: "MeanStdFilter") -> None:
+    def sync(self, other: MeanStdFilter) -> None:
         """Syncs all fields together from other filter.
 
         Args:
@@ -436,13 +441,13 @@ class ConcurrentMeanStdFilter(MeanStdFilter):
 
         self.__getattribute__ = lock_wrap(self.__getattribute__)
 
-    def as_serializable(self) -> "MeanStdFilter":
+    def as_serializable(self) -> MeanStdFilter:
         """Returns non-concurrent version of current class."""
         other = MeanStdFilter(self.shape)
         other.sync(self)
         return other
 
-    def copy(self) -> "ConcurrentMeanStdFilter":
+    def copy(self) -> ConcurrentMeanStdFilter:
         """Returns a copy of Filter."""
         other = ConcurrentMeanStdFilter(self.shape)
         other.sync(self)

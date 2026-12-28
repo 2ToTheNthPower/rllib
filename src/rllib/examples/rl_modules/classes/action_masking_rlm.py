@@ -1,14 +1,20 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import gymnasium as gym
 
 from rllib.algorithms.ppo.torch.ppo_torch_rl_module import PPOTorchRLModule
 from rllib.core.columns import Columns
 from rllib.core.rl_module.apis.value_function_api import ValueFunctionAPI
-from rllib.core.rl_module.default_model_config import DefaultModelConfig
 from rllib.core.rl_module.rl_module import RLModule
 from rllib.utils.annotations import override
 from rllib.utils.framework import try_import_torch
 from rllib.utils.torch_utils import FLOAT_MIN
-from rllib.utils.typing import TensorType
+
+if TYPE_CHECKING:
+    from rllib.core.rl_module.default_model_config import DefaultModelConfig
+    from rllib.utils.typing import TensorType
 
 torch, nn = try_import_torch()
 

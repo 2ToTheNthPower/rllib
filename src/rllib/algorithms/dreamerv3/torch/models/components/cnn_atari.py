@@ -3,6 +3,8 @@ D. Hafner, J. Pasukonis, J. Ba, T. Lillicrap
 https://arxiv.org/pdf/2301.04104v1.pdf.
 """
 
+from __future__ import annotations
+
 from rllib.algorithms.dreamerv3.torch.models.components import (
     dreamerv3_normal_initializer,
 )
@@ -59,7 +61,7 @@ class CNNAtari(nn.Module):
         self.cnn_stack = config.build(framework="torch")
         self.output_size = config.output_dims
 
-    def forward(self, inputs: "torch.Tensor") -> "torch.Tensor":
+    def forward(self, inputs: torch.Tensor) -> torch.Tensor:
         """Performs a forward pass through the CNN Atari encoder.
 
         Args:

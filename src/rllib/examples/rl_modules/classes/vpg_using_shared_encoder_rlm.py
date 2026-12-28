@@ -1,4 +1,7 @@
+from __future__ import annotations
+
 from typing import (
+    TYPE_CHECKING,
     Any,
 )
 
@@ -9,7 +12,9 @@ from rllib.core.models.base import ENCODER_OUT
 from rllib.core.rl_module.multi_rl_module import MultiRLModule
 from rllib.core.rl_module.torch.torch_rl_module import TorchRLModule
 from rllib.utils.annotations import override
-from rllib.utils.typing import ModuleID
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import ModuleID
 
 SHARED_ENCODER_ID = "shared_encoder"
 

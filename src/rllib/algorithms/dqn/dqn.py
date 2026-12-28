@@ -8,10 +8,11 @@ Detailed documentation:
 https://docs.ray.io/en/latest/rllib/algorithms.html#deep-q-networks-dqn-rainbow-parametric-dqn
 """
 
+from __future__ import annotations
+
 import logging
 from collections import defaultdict
-from collections.abc import Callable
-from typing import Any, Self
+from typing import TYPE_CHECKING, Any, Self
 
 import numpy as np
 from ray._common.deprecation import DEPRECATED_VALUE
@@ -20,7 +21,6 @@ from rllib.algorithms.algorithm import Algorithm
 from rllib.algorithms.algorithm_config import AlgorithmConfig, NotProvided
 from rllib.algorithms.dqn.dqn_tf_policy import DQNTFPolicy
 from rllib.algorithms.dqn.dqn_torch_policy import DQNTorchPolicy
-from rllib.core.learner import Learner
 from rllib.core.rl_module.rl_module import RLModuleSpec
 from rllib.execution.rollout_ops import (
     synchronous_parallel_sample,
@@ -29,8 +29,6 @@ from rllib.execution.train_ops import (
     multi_gpu_train_one_step,
     train_one_step,
 )
-from rllib.policy.policy import Policy
-from rllib.policy.sample_batch import MultiAgentBatch
 from rllib.utils import deep_update
 from rllib.utils.annotations import override
 from rllib.utils.metrics import (
@@ -61,12 +59,19 @@ from rllib.utils.replay_buffers.utils import (
     update_priorities_in_replay_buffer,
     validate_buffer_config,
 )
-from rllib.utils.typing import (
-    LearningRateOrSchedule,
-    ResultDict,
-    RLModuleSpecType,
-    SampleBatchType,
-)
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from rllib.core.learner import Learner
+    from rllib.policy.policy import Policy
+    from rllib.policy.sample_batch import MultiAgentBatch
+    from rllib.utils.typing import (
+        LearningRateOrSchedule,
+        ResultDict,
+        RLModuleSpecType,
+        SampleBatchType,
+    )
 
 logger = logging.getLogger(__name__)
 
@@ -555,7 +560,7 @@ class DQNConfig(AlgorithmConfig):
         }
 
     @override(AlgorithmConfig)
-    def get_default_learner_class(self) -> type["Learner"] | str:
+    def get_default_learner_class(self) -> type[Learner] | str:
         if self.framework_str == "torch":
             from rllib.algorithms.dqn.torch.dqn_torch_learner import (
                 DQNTorchLearner,

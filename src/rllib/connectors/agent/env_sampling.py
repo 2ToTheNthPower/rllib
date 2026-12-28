@@ -1,4 +1,6 @@
-from typing import Any
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 from rllib.connectors.connector import (
     AgentConnector,
@@ -6,7 +8,9 @@ from rllib.connectors.connector import (
 )
 from rllib.connectors.registry import register_connector
 from rllib.utils.annotations import OldAPIStack
-from rllib.utils.typing import AgentConnectorDataType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import AgentConnectorDataType
 
 
 @OldAPIStack

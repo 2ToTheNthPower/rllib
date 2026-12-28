@@ -1,11 +1,16 @@
+from __future__ import annotations
+
 from collections import defaultdict
+from typing import TYPE_CHECKING
 
 import numpy as np
 
 from rllib.policy.sample_batch import DEFAULT_POLICY_ID
 from rllib.utils import tree
 from rllib.utils.annotations import OldAPIStack
-from rllib.utils.typing import PolicyID
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import PolicyID
 
 # Instant metrics (keys for metrics.info).
 LEARNER_INFO = "learner"

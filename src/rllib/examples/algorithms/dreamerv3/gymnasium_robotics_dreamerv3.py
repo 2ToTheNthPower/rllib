@@ -14,7 +14,7 @@ https://arxiv.org/pdf/2010.02193.pdf
 # python [this script name].py --help
 
 try:
-    import gymnasium_robotics  # noqa
+    import gymnasium_robotics
 except (ImportError, ModuleNotFoundError):
     print("You have to `pip install gymnasium_robotics` in order to run this example!")
 

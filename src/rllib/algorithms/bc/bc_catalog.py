@@ -1,11 +1,17 @@
 # __sphinx_doc_begin__
-import gymnasium as gym
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 from rllib.algorithms.ppo.ppo_catalog import _check_if_diag_gaussian
-from rllib.core.models.base import Model
 from rllib.core.models.catalog import Catalog
 from rllib.core.models.configs import FreeLogStdMLPHeadConfig, MLPHeadConfig
 from rllib.utils.annotations import OverrideToImplementCustomLogic
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+
+    from rllib.core.models.base import Model
 
 
 class BCCatalog(Catalog):

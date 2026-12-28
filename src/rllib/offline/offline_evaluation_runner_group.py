@@ -1,11 +1,10 @@
-from collections.abc import Callable
-from typing import TYPE_CHECKING, Any, Optional
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 import ray
-from ray.data.iterator import DataIterator
 
 from rllib.core import DEFAULT_MODULE_ID
-from rllib.core.rl_module.multi_rl_module import MultiRLModuleSpec
 from rllib.env import INPUT_ENV_SPACES
 from rllib.offline.offline_data import OfflineData
 from rllib.offline.offline_evaluation_runner import OfflineEvaluationRunner
@@ -18,13 +17,18 @@ from rllib.utils.annotations import override
 from rllib.utils.runners.runner_group import RunnerGroup
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from ray.data.iterator import DataIterator
+
     from rllib.algorithms.algorithm_config import AlgorithmConfig
+    from rllib.core.rl_module.multi_rl_module import MultiRLModuleSpec
 
 
 class OfflineEvaluationRunnerGroup(RunnerGroup):
     def __init__(
         self,
-        config: "AlgorithmConfig",
+        config: AlgorithmConfig,
         local_runner: bool | None = False,
         logdir: str | None = None,
         tune_trial_id: str | None = None,
@@ -55,7 +59,7 @@ class OfflineEvaluationRunnerGroup(RunnerGroup):
     def _setup(
         self,
         *,
-        config: Optional["AlgorithmConfig"] = None,
+        config: AlgorithmConfig | None = None,
         num_runners: int = 0,
         local_runner: bool | None = False,
         module_state: dict[str, Any] | None = None,

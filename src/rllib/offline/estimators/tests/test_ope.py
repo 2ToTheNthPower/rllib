@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import copy
 import os
 import unittest
@@ -45,7 +47,7 @@ ESTIMATOR_OUTPUTS = {
 
 
 def compute_expected_is_or_wis_estimator(
-    df: pd.DataFrame, policy: "Policy", num_actions: int, is_wis: bool = False
+    df: pd.DataFrame, policy: Policy, num_actions: int, is_wis: bool = False
 ) -> tuple[float, float]:
     """Computes the expected IS or WIS estimator for the given policy and data.
 

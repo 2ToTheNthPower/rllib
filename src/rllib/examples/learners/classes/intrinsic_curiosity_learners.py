@@ -1,6 +1,7 @@
-from typing import Any
+from __future__ import annotations
 
-import gymnasium as gym
+from typing import TYPE_CHECKING, Any
+
 import torch
 
 from rllib.algorithms.dqn.torch.dqn_torch_learner import DQNTorchLearner
@@ -14,9 +15,13 @@ from rllib.connectors.learner.add_next_observations_from_episodes_to_train_batch
     AddNextObservationsFromEpisodesToTrainBatch,
 )
 from rllib.core import DEFAULT_MODULE_ID, Columns
-from rllib.core.learner.torch.torch_learner import TorchLearner
-from rllib.core.rl_module.rl_module import RLModule
-from rllib.utils.typing import EpisodeType
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+
+    from rllib.core.learner.torch.torch_learner import TorchLearner
+    from rllib.core.rl_module.rl_module import RLModule
+    from rllib.utils.typing import EpisodeType
 
 ICM_MODULE_ID = "_intrinsic_curiosity_model"
 

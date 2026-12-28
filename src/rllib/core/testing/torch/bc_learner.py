@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from typing import TYPE_CHECKING, Any
 
 import torch
@@ -5,10 +7,10 @@ import torch
 from rllib.core.columns import Columns
 from rllib.core.learner.torch.torch_learner import TorchLearner
 from rllib.core.testing.testing_learner import BaseTestingLearner
-from rllib.utils.typing import ModuleID, TensorType
 
 if TYPE_CHECKING:
     from rllib.algorithms.algorithm_config import AlgorithmConfig
+    from rllib.utils.typing import ModuleID, TensorType
 
 
 class BCTorchLearner(TorchLearner, BaseTestingLearner):
@@ -16,7 +18,7 @@ class BCTorchLearner(TorchLearner, BaseTestingLearner):
         self,
         *,
         module_id: ModuleID,
-        config: "AlgorithmConfig",
+        config: AlgorithmConfig,
         batch: dict[str, Any],
         fwd_out: dict[str, TensorType],
     ) -> TensorType:

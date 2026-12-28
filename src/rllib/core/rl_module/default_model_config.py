@@ -1,9 +1,14 @@
-from collections.abc import Callable
+from __future__ import annotations
+
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
 from ray.util.annotations import DeveloperAPI
 
-from rllib.utils.typing import ConvFilterSpec
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from rllib.utils.typing import ConvFilterSpec
 
 
 @DeveloperAPI

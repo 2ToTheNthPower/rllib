@@ -1,11 +1,11 @@
+from __future__ import annotations
+
 import copy
 import itertools
-from collections.abc import Callable, Collection
 from functools import partial
 from typing import (
     TYPE_CHECKING,
     Any,
-    Optional,
 )
 
 import ray
@@ -18,13 +18,9 @@ from rllib.core import (
     COMPONENT_LEARNER,
     COMPONENT_RL_MODULE,
 )
-from rllib.core.learner.learner import Learner
 from rllib.core.learner.training_data import TrainingData
 from rllib.core.rl_module import validate_module_id
-from rllib.core.rl_module.multi_rl_module import MultiRLModuleSpec
-from rllib.core.rl_module.rl_module import RLModuleSpec
 from rllib.policy.policy import PolicySpec
-from rllib.policy.sample_batch import MultiAgentBatch
 from rllib.utils.actor_manager import (
     FaultTolerantActorManager,
     RemoteCallResults,
@@ -36,19 +32,25 @@ from rllib.utils.metrics.ray_metrics import (
     DEFAULT_HISTOGRAM_BOUNDARIES_SHORT_EVENTS,
     TimerAndPrometheusLogger,
 )
-from rllib.utils.typing import (
-    EpisodeType,
-    ModuleID,
-    RLModuleSpecType,
-    ShouldModuleBeUpdatedFn,
-    StateDict,
-    T,
-)
 
 if TYPE_CHECKING:
+    from collections.abc import Callable, Collection
+
     from ray.util.placement_group import PlacementGroup
 
     from rllib.algorithms.algorithm_config import AlgorithmConfig
+    from rllib.core.learner.learner import Learner
+    from rllib.core.rl_module.multi_rl_module import MultiRLModuleSpec
+    from rllib.core.rl_module.rl_module import RLModuleSpec
+    from rllib.policy.sample_batch import MultiAgentBatch
+    from rllib.utils.typing import (
+        EpisodeType,
+        ModuleID,
+        RLModuleSpecType,
+        ShouldModuleBeUpdatedFn,
+        StateDict,
+        T,
+    )
 
 
 def _get_backend_config(learner_class: type[Learner]) -> str:
@@ -103,10 +105,10 @@ class LearnerGroup(Checkpointable):
     def __init__(
         self,
         *,
-        config: "AlgorithmConfig",
+        config: AlgorithmConfig,
         # TODO (sven): Rename into `rl_module_spec`.
         module_spec: RLModuleSpecType | None = None,
-        placement_group: Optional["PlacementGroup"] = None,
+        placement_group: PlacementGroup | None = None,
     ):
         """Initializes a LearnerGroup instance.
 
@@ -567,10 +569,10 @@ class LearnerGroup(Checkpointable):
             else:
                 worker = self._worker_manager.healthy_actor_ids()[0]
                 assert len(self) == self._worker_manager.num_healthy_actors()
-                _comps = self._get_subcomponents(COMPONENT_LEARNER, components)
-                _not_comps = self._get_subcomponents(COMPONENT_LEARNER, not_components)
+                comps = self._get_subcomponents(COMPONENT_LEARNER, components)
+                not_comps = self._get_subcomponents(COMPONENT_LEARNER, not_components)
                 results = self._worker_manager.foreach_actor(
-                    lambda w: w.get_state(_comps, not_components=_not_comps, **kwargs),
+                    lambda w: w.get_state(comps, not_components=not_comps, **kwargs),
                     remote_actor_ids=[worker],
                 )
                 state[COMPONENT_LEARNER] = self._get_results(results)[0]

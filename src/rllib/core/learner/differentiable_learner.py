@@ -1,6 +1,7 @@
+from __future__ import annotations
+
 import abc
 import logging
-from collections.abc import Collection, Iterable
 from typing import (
     TYPE_CHECKING,
     Any,
@@ -9,13 +10,7 @@ from typing import (
 import numpy
 from ray.util.debug import log_once
 
-from rllib.connectors.learner.learner_connector_pipeline import (
-    LearnerConnectorPipeline,
-)
 from rllib.core import ALL_MODULES, COMPONENT_METRICS_LOGGER
-from rllib.core.learner.training_data import TrainingData
-from rllib.core.rl_module.multi_rl_module import MultiRLModule
-from rllib.core.rl_module.rl_module import RLModule
 from rllib.policy.sample_batch import MultiAgentBatch, SampleBatch
 from rllib.utils import unflatten_dict
 from rllib.utils.annotations import (
@@ -41,19 +36,27 @@ from rllib.utils.minibatch_utils import (
     MiniBatchDummyIterator,
     MiniBatchRayDataIterator,
 )
-from rllib.utils.typing import (
-    DeviceType,
-    ModuleID,
-    NamedParamDict,
-    ResultDict,
-    StateDict,
-    TensorType,
-)
 
 if TYPE_CHECKING:
+    from collections.abc import Collection, Iterable
+
     from rllib.algorithms.algorithm_config import AlgorithmConfig
+    from rllib.connectors.learner.learner_connector_pipeline import (
+        LearnerConnectorPipeline,
+    )
     from rllib.core.learner.differentiable_learner_config import (
         DifferentiableLearnerConfig,
+    )
+    from rllib.core.learner.training_data import TrainingData
+    from rllib.core.rl_module.multi_rl_module import MultiRLModule
+    from rllib.core.rl_module.rl_module import RLModule
+    from rllib.utils.typing import (
+        DeviceType,
+        ModuleID,
+        NamedParamDict,
+        ResultDict,
+        StateDict,
+        TensorType,
     )
 
 logger = logging.getLogger(__name__)
@@ -83,8 +86,8 @@ class DifferentiableLearner(Checkpointable):
     def __init__(
         self,
         *,
-        config: "AlgorithmConfig",
-        learner_config: "DifferentiableLearnerConfig",
+        config: AlgorithmConfig,
+        learner_config: DifferentiableLearnerConfig,
         module: RLModule | None = None,
         **kwargs,
     ) -> None:
@@ -264,7 +267,7 @@ class DifferentiableLearner(Checkpointable):
         self,
         *,
         module_id: ModuleID,
-        config: "AlgorithmConfig",
+        config: AlgorithmConfig,
         batch: dict[str, Any],
         fwd_out: dict[str, TensorType],
     ) -> TensorType:

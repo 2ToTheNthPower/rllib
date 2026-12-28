@@ -414,9 +414,9 @@ class TestPrioritizedReplayBuffer(unittest.TestCase):
         num_samples = 200
         for _i in range(num_samples):
             sample = buffer.sample(1, beta=self.beta)
-            _id = sample["batch_id"][0]
+            id_ = sample["batch_id"][0]
             assert len(sample[SampleBatch.SEQ_LENS]) == 1
-            num_sampled_dict[_id] += 1
+            num_sampled_dict[id_] += 1
 
         # Out of five sequences, we want to sequences from the last batch to
         # be sampled almost always
@@ -454,9 +454,9 @@ class TestPrioritizedReplayBuffer(unittest.TestCase):
         num_samples = 200
         for _i in range(num_samples):
             sample = buffer.sample(1, beta=self.beta)
-            _id = sample["batch_id"][0]
+            id_ = sample["batch_id"][0]
             assert len(sample[SampleBatch.SEQ_LENS]) == 1
-            num_sampled_dict[_id] += 1
+            num_sampled_dict[id_] += 1
 
         # Out of all six sequences, we want sequences from batches 4 and 5
         # to be sampled with equal probability
@@ -511,9 +511,9 @@ class TestPrioritizedReplayBuffer(unittest.TestCase):
         num_samples = 200
         for _i in range(num_samples):
             sample = buffer.sample(1, beta=self.beta)
-            _id = sample[SampleBatch.EPS_ID][0]
+            id_ = sample[SampleBatch.EPS_ID][0]
             assert len(sample[SampleBatch.SEQ_LENS]) == 1
-            num_sampled_dict[_id] += 1
+            num_sampled_dict[id_] += 1
 
         # All episodes, even though in different batches should be sampled
         # equally often
@@ -544,9 +544,9 @@ class TestPrioritizedReplayBuffer(unittest.TestCase):
         num_samples = 200
         for _i in range(num_samples):
             sample = buffer.sample(1, beta=self.beta)
-            _id = sample[SampleBatch.EPS_ID][0]
+            id_ = sample[SampleBatch.EPS_ID][0]
             assert len(sample[SampleBatch.SEQ_LENS]) == 1
-            num_sampled_dict[_id] += 1
+            num_sampled_dict[id_] += 1
 
         # Episode 7 should be dropped for not ending inside the batch
         assert np.allclose(
@@ -583,9 +583,9 @@ class TestPrioritizedReplayBuffer(unittest.TestCase):
         num_samples = 200
         for _i in range(num_samples):
             sample = buffer.sample(1, beta=self.beta)
-            _id = sample[SampleBatch.EPS_ID][0]
+            id_ = sample[SampleBatch.EPS_ID][0]
             assert len(sample[SampleBatch.SEQ_LENS]) == 1
-            num_sampled_dict[_id] += 1
+            num_sampled_dict[id_] += 1
 
         assert np.allclose(
             np.array(list(num_sampled_dict.values())) / num_samples,

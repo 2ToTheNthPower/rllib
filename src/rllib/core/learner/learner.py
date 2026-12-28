@@ -1,14 +1,14 @@
+from __future__ import annotations
+
 import abc
 import copy
 import logging
 import platform
 from collections import defaultdict
-from collections.abc import Callable, Collection, Hashable, Iterable, Sequence
 from typing import (
     TYPE_CHECKING,
     Any,
     NamedTuple,
-    Optional,
 )
 
 import numpy
@@ -18,9 +18,6 @@ from ray.util.annotations import PublicAPI
 from ray.util.debug import log_once
 from ray.util.metrics import Counter, Histogram
 
-from rllib.connectors.learner.learner_connector_pipeline import (
-    LearnerConnectorPipeline,
-)
 from rllib.core import (
     COMPONENT_METRICS_LOGGER,
     COMPONENT_OPTIMIZER,
@@ -34,7 +31,6 @@ from rllib.core.rl_module.multi_rl_module import (
     MultiRLModule,
     MultiRLModuleSpec,
 )
-from rllib.core.rl_module.rl_module import RLModule, RLModuleSpec
 from rllib.policy.policy import PolicySpec
 from rllib.policy.sample_batch import MultiAgentBatch, SampleBatch
 from rllib.utils import tree
@@ -74,22 +70,28 @@ from rllib.utils.minibatch_utils import (
     MiniBatchRayDataIterator,
 )
 from rllib.utils.schedules.scheduler import Scheduler
-from rllib.utils.typing import (
-    EpisodeType,
-    LearningRateOrSchedule,
-    ModuleID,
-    Optimizer,
-    Param,
-    ParamDict,
-    ParamRef,
-    ResultDict,
-    ShouldModuleBeUpdatedFn,
-    StateDict,
-    TensorType,
-)
 
 if TYPE_CHECKING:
+    from collections.abc import Callable, Collection, Hashable, Iterable, Sequence
+
     from rllib.algorithms.algorithm_config import AlgorithmConfig
+    from rllib.connectors.learner.learner_connector_pipeline import (
+        LearnerConnectorPipeline,
+    )
+    from rllib.core.rl_module.rl_module import RLModule, RLModuleSpec
+    from rllib.utils.typing import (
+        EpisodeType,
+        LearningRateOrSchedule,
+        ModuleID,
+        Optimizer,
+        Param,
+        ParamDict,
+        ParamRef,
+        ResultDict,
+        ShouldModuleBeUpdatedFn,
+        StateDict,
+        TensorType,
+    )
 
 
 torch, _ = try_import_torch()
@@ -256,7 +258,7 @@ class Learner(Checkpointable):
     def __init__(
         self,
         *,
-        config: "AlgorithmConfig",
+        config: AlgorithmConfig,
         module_spec: RLModuleSpec | MultiRLModuleSpec | None = None,
         module: RLModule | None = None,
     ):
@@ -529,7 +531,7 @@ class Learner(Checkpointable):
     @OverrideToImplementCustomLogic
     @abc.abstractmethod
     def configure_optimizers_for_module(
-        self, module_id: ModuleID, config: "AlgorithmConfig" = None
+        self, module_id: ModuleID, config: AlgorithmConfig = None
     ) -> None:
         """Configures an optimizer for the given module_id.
 
@@ -623,7 +625,7 @@ class Learner(Checkpointable):
         self,
         *,
         module_id: ModuleID,
-        config: Optional["AlgorithmConfig"] = None,
+        config: AlgorithmConfig | None = None,
         module_gradients_dict: ParamDict,
     ) -> ParamDict:
         """Applies postprocessing operations on the gradients of the given module.
@@ -1049,7 +1051,7 @@ class Learner(Checkpointable):
         self,
         *,
         module_id: ModuleID,
-        config: "AlgorithmConfig",
+        config: AlgorithmConfig,
         batch: dict[str, Any],
         fwd_out: dict[str, TensorType],
     ) -> TensorType:
@@ -2117,9 +2119,9 @@ class Learner(Checkpointable):
         pass
 
     def _log_metrics(self, batch: MultiAgentBatch) -> None:
-        _env_steps = int(batch.env_steps())
-        if _env_steps > 0:
-            self._metrics_all_modules_num_env_steps_trained.inc(value=_env_steps)
+        env_steps = int(batch.env_steps())
+        if env_steps > 0:
+            self._metrics_all_modules_num_env_steps_trained.inc(value=env_steps)
             total_module_steps = sum(
                 len(module_batch) for module_batch in batch.policy_batches.values()
             )
@@ -2131,5 +2133,5 @@ class Learner(Checkpointable):
                 f"RLlib {self.__class__.__name__}: Skipping Prometheus logging for metrics: "
                 f"{self._metrics_all_modules_num_env_steps_trained.info['name']} and "
                 f"{self._metrics_all_modules_num_module_steps_trained.info['name']}. "
-                f"Received MultiAgentBatch.env_steps()={_env_steps}, but the number of steps must be greater than 0."
+                f"Received MultiAgentBatch.env_steps()={env_steps}, but the number of steps must be greater than 0."
             )

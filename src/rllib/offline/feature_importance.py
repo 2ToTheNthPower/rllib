@@ -1,17 +1,23 @@
+from __future__ import annotations
+
 import copy
-from collections.abc import Callable
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
-import pandas as pd
 import ray
-from ray.data import Dataset
 
 from rllib.offline.offline_evaluator import OfflineEvaluator
 from rllib.policy import Policy
 from rllib.policy.sample_batch import SampleBatch, convert_ma_batch_to_sample_batch
 from rllib.utils.annotations import DeveloperAPI, ExperimentalAPI, override
-from rllib.utils.typing import SampleBatchType
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    import pandas as pd
+    from ray.data import Dataset
+
+    from rllib.utils.typing import SampleBatchType
 
 
 @DeveloperAPI

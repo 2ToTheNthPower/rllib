@@ -1,10 +1,11 @@
+from __future__ import annotations
+
 import base64
 import importlib
 import io
 import zlib
 from collections import OrderedDict
-from collections.abc import Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import gymnasium as gym
 import numpy as np
@@ -15,6 +16,9 @@ from rllib.utils.error import NotSerializable
 from rllib.utils.spaces.flexdict import FlexDict
 from rllib.utils.spaces.repeated import Repeated
 from rllib.utils.spaces.simplex import Simplex
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 NOT_SERIALIZABLE = "__not_serializable__"
 
@@ -173,7 +177,7 @@ def gym_space_to_dict(space: gym.spaces.Space) -> dict:
             d[k] = gym_space_to_dict(s)
         return d
 
-    def _text(sp: "gym.spaces.Text") -> dict:
+    def _text(sp: gym.spaces.Text) -> dict:
         # Note (Kourosh): This only works in gym >= 0.25.0
         charset = getattr(sp, "character_set", None)
         if charset is None:
@@ -297,7 +301,7 @@ def gym_space_from_dict(d: dict) -> gym.spaces.Space:
         spaces = {k: gym_space_from_dict(s) for k, s in d.items() if k != "space"}
         return FlexDict(spaces=spaces)
 
-    def _text(d: dict) -> "gym.spaces.Text":
+    def _text(d: dict) -> gym.spaces.Text:
         return gym.spaces.Text(**__common(d))
 
     space_map = {

@@ -1,6 +1,8 @@
+from __future__ import annotations
+
 import logging
 import warnings
-from typing import Any, Union
+from typing import Any
 
 import numpy as np
 from ray.util import log_once
@@ -75,7 +77,7 @@ class EmaStats(StatsBase):
         """Returns the length of the internal values list."""
         return 1
 
-    def merge(self, incoming_stats: list["EmaStats"]) -> None:
+    def merge(self, incoming_stats: list[EmaStats]) -> None:
         """Merges EmaStats objects.
 
         Args:
@@ -194,7 +196,7 @@ class EmaStats(StatsBase):
 
         return value if compile else [value]
 
-    def reduce(self, compile: bool = True) -> Union[Any, "EmaStats"]:
+    def reduce(self, compile: bool = True) -> Any | EmaStats:
         """Reduces the internal value.
 
         If value is a GPU tensor, it's converted to CPU.

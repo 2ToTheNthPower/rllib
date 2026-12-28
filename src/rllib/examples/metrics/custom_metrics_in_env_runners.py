@@ -75,7 +75,9 @@ However, you should see training proceeding over time like this:
 +------------------------+------------------------+------------------------+
 """
 
-from collections.abc import Sequence
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 import gymnasium as gym
 import matplotlib.pyplot as plt
@@ -93,6 +95,9 @@ from rllib.examples.utils import (
 from rllib.utils.images import resize
 from rllib.utils.metrics.metrics_logger import DEFAULT_STATS_CLS_LOOKUP
 from rllib.utils.metrics.stats.max import MaxStats
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 
 class MinOfMaxStats(MaxStats):

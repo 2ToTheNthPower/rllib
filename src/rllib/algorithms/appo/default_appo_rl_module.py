@@ -1,5 +1,7 @@
+from __future__ import annotations
+
 import abc
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ray.util.annotations import DeveloperAPI
 
@@ -14,7 +16,9 @@ from rllib.utils.annotations import (
     OverrideToImplementCustomLogic_CallToSuperRecommended,
     override,
 )
-from rllib.utils.typing import NetworkType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import NetworkType
 
 
 @DeveloperAPI

@@ -1,13 +1,18 @@
+from __future__ import annotations
+
 from types import FunctionType
+from typing import TYPE_CHECKING
 
 import numpy as np
 from ray.tune.registry import registry_contains_input, registry_get_input
 
 from rllib.offline.input_reader import InputReader
-from rllib.offline.io_context import IOContext
 from rllib.offline.json_reader import JsonReader
 from rllib.utils.annotations import DeveloperAPI, override
-from rllib.utils.typing import SampleBatchType
+
+if TYPE_CHECKING:
+    from rllib.offline.io_context import IOContext
+    from rllib.utils.typing import SampleBatchType
 
 
 @DeveloperAPI

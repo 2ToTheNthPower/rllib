@@ -68,8 +68,8 @@ def stats_from_legacy_state(state: dict[str, Any], is_root: bool = False) -> Sta
             else:
                 new_state["track_throughputs"] = False
 
-            _cls = DEFAULT_STATS_CLS_LOOKUP["lifetime_sum"]
-            stats = _cls.from_state(state=new_state)
+            cls = DEFAULT_STATS_CLS_LOOKUP["lifetime_sum"]
+            stats = cls.from_state(state=new_state)
             return stats
         else:
             deprecation_warning(
@@ -106,9 +106,9 @@ def stats_from_legacy_state(state: dict[str, Any], is_root: bool = False) -> Sta
         new_state["window"] = state["window"]
         new_state["percentiles"] = state["percentiles"]
 
-    _cls = DEFAULT_STATS_CLS_LOOKUP[cls_identifier]
+    cls = DEFAULT_STATS_CLS_LOOKUP[cls_identifier]
     new_state["stats_cls_identifier"] = cls_identifier
-    stats = _cls.from_state(state=new_state)
+    stats = cls.from_state(state=new_state)
     return stats
 
 
@@ -756,8 +756,8 @@ class MetricsLogger:
                     assert cls_identifier in self.stats_cls_lookup, (
                         f"Stats class identifier {cls_identifier} not found in stats_cls_lookup. This can happen if you are loading a stats from a checkpoint that was created with a different stats class lookup."
                     )
-                    _cls = self.stats_cls_lookup[cls_identifier]
-                    stats = _cls.from_state(state=stats_state)
+                    cls = self.stats_cls_lookup[cls_identifier]
+                    stats = cls.from_state(state=stats_state)
                 else:
                     # We want to preserve compatibility with old checkpoints
                     # as much as possible.
@@ -769,55 +769,55 @@ class MetricsLogger:
 
     def _key_in_stats(self, flat_key, *, stats=None):
         flat_key = force_tuple(tree.flatten(flat_key))
-        _dict = stats if stats is not None else self.stats
+        dict_ = stats if stats is not None else self.stats
         for key in flat_key:
-            if key not in _dict:
+            if key not in dict_:
                 return False
-            _dict = _dict[key]
+            dict_ = dict_[key]
         return True
 
     def _get_key(self, flat_key, *, stats=None, key_error=True):
         flat_key = force_tuple(tree.flatten(flat_key))
-        _dict = stats if stats is not None else self.stats
+        dict_ = stats if stats is not None else self.stats
         for key in flat_key:
             try:
-                _dict = _dict[key]
+                dict_ = dict_[key]
             except KeyError:
                 if key_error:
                     raise
                 else:
                     return {}
-        return _dict
+        return dict_
 
     def _set_key(self, flat_key, stats):
         flat_key = force_tuple(tree.flatten(flat_key))
 
         with self._threading_lock:
-            _dict = self.stats
+            dict_ = self.stats
             for i, key in enumerate(flat_key):
                 # If we are at the end of the key sequence, set
                 # the key, no matter, whether it already exists or not.
                 if i == len(flat_key) - 1:
-                    _dict[key] = stats
+                    dict_[key] = stats
                     return
                 # If an intermediary key in the sequence is missing,
                 # add a sub-dict under this key.
-                if key not in _dict:
-                    _dict[key] = {}
-                _dict = _dict[key]
+                if key not in dict_:
+                    dict_[key] = {}
+                dict_ = dict_[key]
 
     def _del_key(self, flat_key, key_error=False):
         flat_key = force_tuple(tree.flatten(flat_key))
 
         with self._threading_lock:
             # Erase the key from the (nested) `self.stats` dict.
-            _dict = self.stats
+            dict_ = self.stats
             try:
                 for i, key in enumerate(flat_key):
                     if i == len(flat_key) - 1:
-                        del _dict[key]
+                        del dict_[key]
                         return
-                    _dict = _dict[key]
+                    dict_ = dict_[key]
             except KeyError:
                 if key_error:
                     raise
@@ -864,12 +864,12 @@ class MetricsLogger:
             for path, value in tree.flatten_with_path(stats):
                 new_path, new_value = _transform(path, value)
                 if isinstance(new_value, float):  # Only include throughput values
-                    _dict = result
+                    dict_ = result
                     for k in new_path[:-1]:
-                        if k not in _dict:
-                            _dict[k] = {}
-                        _dict = _dict[k]
-                    _dict[new_path[-1]] = new_value
+                        if k not in dict_:
+                            dict_[k] = {}
+                        dict_ = dict_[k]
+                    dict_[new_path[-1]] = new_value
             return result
 
         with self._threading_lock:
@@ -899,12 +899,12 @@ class MetricsLogger:
                     # Add "_throughput" to the last key in the path
                     key = (*key[:-1], key[-1] + "_throughput")
                     # Set the throughput value in the nested structure
-                    _dict = throughputs
+                    dict_ = throughputs
                     for k in key[:-1]:
-                        if k not in _dict:
-                            _dict[k] = {}
-                        _dict = _dict[k]
-                    _dict[key[-1]] = stats.throughputs
+                        if k not in dict_:
+                            dict_[k] = {}
+                        dict_ = dict_[k]
+                    dict_[key[-1]] = stats.throughputs
 
             tree.map_structure_with_path(_map, self.stats)
 

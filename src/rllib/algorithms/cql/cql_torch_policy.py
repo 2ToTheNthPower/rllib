@@ -1,8 +1,10 @@
 """PyTorch policy class used for CQL."""
 
-import logging
+from __future__ import annotations
 
-import gymnasium as gym
+import logging
+from typing import TYPE_CHECKING
+
 import numpy as np
 
 from rllib.algorithms.sac.sac_tf_policy import (
@@ -18,9 +20,6 @@ from rllib.algorithms.sac.sac_torch_policy import (
     setup_late_mixins,
     stats,
 )
-from rllib.models.modelv2 import ModelV2
-from rllib.models.torch.torch_action_dist import TorchDistributionWrapper
-from rllib.policy.policy import Policy
 from rllib.policy.policy_template import build_policy_class
 from rllib.policy.sample_batch import SampleBatch
 from rllib.policy.torch_mixins import TargetNetworkMixin
@@ -32,7 +31,14 @@ from rllib.utils.torch_utils import (
     concat_multi_gpu_td_errors,
     convert_to_torch_tensor,
 )
-from rllib.utils.typing import AlgorithmConfigDict, LocalOptimizer, TensorType
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+
+    from rllib.models.modelv2 import ModelV2
+    from rllib.models.torch.torch_action_dist import TorchDistributionWrapper
+    from rllib.policy.policy import Policy
+    from rllib.utils.typing import AlgorithmConfigDict, LocalOptimizer, TensorType
 
 torch, nn = try_import_torch()
 F = nn.functional

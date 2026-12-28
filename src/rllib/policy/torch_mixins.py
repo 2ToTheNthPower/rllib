@@ -1,12 +1,17 @@
-from rllib.models.modelv2 import ModelV2
-from rllib.models.torch.torch_action_dist import TorchDistributionWrapper
-from rllib.policy.policy import PolicyState
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from rllib.policy.sample_batch import SampleBatch
 from rllib.policy.torch_policy import TorchPolicy
 from rllib.utils.annotations import OldAPIStack
 from rllib.utils.framework import try_import_torch
 from rllib.utils.schedules import PiecewiseSchedule
-from rllib.utils.typing import TensorType
+
+if TYPE_CHECKING:
+    from rllib.models.modelv2 import ModelV2
+    from rllib.models.torch.torch_action_dist import TorchDistributionWrapper
+    from rllib.utils.typing import PolicyState, TensorType
 
 torch, nn = try_import_torch()
 

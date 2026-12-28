@@ -1,4 +1,6 @@
-from collections.abc import Callable
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 import gymnasium as gym
 
@@ -6,12 +8,10 @@ import gymnasium as gym
 # algorithms will use it.
 from rllib.algorithms.ppo.ppo_catalog import _check_if_diag_gaussian
 from rllib.core.columns import Columns
-from rllib.core.distribution.distribution import Distribution
 from rllib.core.distribution.torch.torch_distribution import (
     TorchCategorical,
     TorchSquashedGaussian,
 )
-from rllib.core.models.base import Encoder, Model
 from rllib.core.models.catalog import Catalog
 from rllib.core.models.configs import (
     FreeLogStdMLPHeadConfig,
@@ -20,6 +20,12 @@ from rllib.core.models.configs import (
     MultiStreamEncoderConfig,
 )
 from rllib.utils.annotations import OverrideToImplementCustomLogic, override
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from rllib.core.distribution.distribution import Distribution
+    from rllib.core.models.base import Encoder, Model
 
 
 # TODO (simon): Check, if we can directly derive from DQNCatalog.

@@ -1,22 +1,27 @@
+from __future__ import annotations
+
 import logging
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import ray
 from ray.util.annotations import PublicAPI
 from ray.util.debug import log_once
 
-from rllib.algorithms.algorithm_config import AlgorithmConfig
 from rllib.core.columns import Columns
 from rllib.env.env_runner import EnvRunner
 from rllib.env.single_agent_env_runner import SingleAgentEnvRunner
-from rllib.env.single_agent_episode import SingleAgentEpisode
 from rllib.utils.annotations import (
     OverrideToImplementCustomLogic,
     OverrideToImplementCustomLogic_CallToSuperRecommended,
     override,
 )
 from rllib.utils.compression import pack_if_needed
-from rllib.utils.typing import EpisodeType
+
+if TYPE_CHECKING:
+    from rllib.algorithms.algorithm_config import AlgorithmConfig
+    from rllib.env.single_agent_episode import SingleAgentEpisode
+    from rllib.utils.typing import EpisodeType
 
 logger = logging.getLogger(__name__)
 

@@ -1,6 +1,9 @@
 # @OldAPIStack
 
-import gymnasium as gym
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import numpy as np
 
 from rllib.models.torch.torch_action_dist import TorchCategorical
@@ -8,7 +11,11 @@ from rllib.policy.policy import Policy, ViewRequirement
 from rllib.policy.sample_batch import SampleBatch
 from rllib.utils.annotations import override
 from rllib.utils.debug import update_global_seed_if_necessary
-from rllib.utils.typing import AlgorithmConfigDict, TensorStructType, TensorType
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+
+    from rllib.utils.typing import AlgorithmConfigDict, TensorStructType, TensorType
 
 
 class CliffWalkingWallPolicy(Policy):

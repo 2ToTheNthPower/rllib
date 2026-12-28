@@ -1,4 +1,6 @@
-from typing import Any
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 from rllib.core.columns import Columns
 from rllib.core.distribution.torch.torch_distribution import TorchCategorical
@@ -6,7 +8,9 @@ from rllib.core.rl_module.apis import ValueFunctionAPI
 from rllib.core.rl_module.torch import TorchRLModule
 from rllib.utils.annotations import override
 from rllib.utils.framework import try_import_torch
-from rllib.utils.typing import TensorType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import TensorType
 
 torch, nn = try_import_torch()
 

@@ -1,3 +1,7 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import numpy as np
 
 from rllib.algorithms import AlgorithmConfig
@@ -7,17 +11,19 @@ from rllib.examples._old_api_stack.policy.cliff_walking_wall_policy import (
 )
 from rllib.examples.envs.classes.cliff_walking_wall_env import CliffWalkingWallEnv
 from rllib.execution.rollout_ops import synchronous_parallel_sample
-from rllib.offline.estimators import (
-    DirectMethod,
-    DoublyRobust,
-)
-from rllib.policy import Policy
 from rllib.policy.sample_batch import (
     SampleBatch,
     concat_samples,
     convert_ma_batch_to_sample_batch,
 )
 from rllib.utils.debug import update_global_seed_if_necessary
+
+if TYPE_CHECKING:
+    from rllib.offline.estimators import (
+        DirectMethod,
+        DoublyRobust,
+    )
+    from rllib.policy import Policy
 
 
 def get_cliff_walking_wall_policy_and_data(

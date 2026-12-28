@@ -50,7 +50,10 @@ this script:
 Found logged `ratio_time_sampling_over_learning` in result dict.
 """
 
-from rllib.algorithms import AlgorithmConfig
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from rllib.examples.algorithms.classes.vpg import VPG, VPGConfig
 from rllib.examples.utils import (
     add_rllib_example_script_args,
@@ -62,6 +65,9 @@ from rllib.utils.metrics import (
     LEARNER_UPDATE_TIMER,
     TIMERS,
 )
+
+if TYPE_CHECKING:
+    from rllib.algorithms import AlgorithmConfig
 
 
 class MyVPGWithExtraMetrics(VPG):

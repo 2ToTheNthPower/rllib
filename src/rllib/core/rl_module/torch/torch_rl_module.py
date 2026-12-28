@@ -1,5 +1,6 @@
-from collections.abc import Collection
-from typing import Any
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 import gymnasium as gym
 from packaging import version
@@ -11,7 +12,6 @@ from rllib.core.distribution.torch.torch_distribution import (
 )
 from rllib.core.rl_module.apis import InferenceOnlyAPI
 from rllib.core.rl_module.rl_module import RLModule
-from rllib.core.rl_module.torch.torch_compile_config import TorchCompileConfig
 from rllib.utils.annotations import OverrideToImplementCustomLogic, override
 from rllib.utils.framework import try_import_torch
 from rllib.utils.numpy import convert_to_numpy
@@ -19,7 +19,12 @@ from rllib.utils.torch_utils import (
     TORCH_COMPILE_REQUIRED_VERSION,
     convert_to_torch_tensor,
 )
-from rllib.utils.typing import StateDict
+
+if TYPE_CHECKING:
+    from collections.abc import Collection
+
+    from rllib.core.rl_module.torch.torch_compile_config import TorchCompileConfig
+    from rllib.utils.typing import StateDict
 
 torch, nn = try_import_torch()
 
@@ -303,11 +308,11 @@ class TorchDDPRLModule(RLModule, nn.parallel.DistributedDataParallel):
         self.unwrapped().get_metadata(*args, **kwargs)
 
     @override(RLModule)
-    def unwrapped(self) -> "RLModule":
+    def unwrapped(self) -> RLModule:
         return self.module
 
 
-def compile_wrapper(rl_module: "TorchRLModule", compile_config: TorchCompileConfig):
+def compile_wrapper(rl_module: TorchRLModule, compile_config: TorchCompileConfig):
     """A wrapper that compiles the forward methods of a TorchRLModule."""
     # TODO(Artur): Remove this once our requirements enforce torch >= 2.0.0
     # Check if torch framework supports torch.compile.

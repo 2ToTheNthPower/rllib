@@ -29,8 +29,11 @@ multi_from_logits method accepts lists of tensors instead of just
 tensors.
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from rllib.algorithms.impala.vtrace_tf import VTraceFromLogitsReturns, VTraceReturns
-from rllib.models.modelv2 import ModelV2
 from rllib.models.torch.torch_action_dist import (
     TorchCategorical,
     TorchDistributionWrapper,
@@ -38,7 +41,10 @@ from rllib.models.torch.torch_action_dist import (
 from rllib.utils import force_list
 from rllib.utils.framework import try_import_torch
 from rllib.utils.torch_utils import convert_to_torch_tensor
-from rllib.utils.typing import TensorType
+
+if TYPE_CHECKING:
+    from rllib.models.modelv2 import ModelV2
+    from rllib.utils.typing import TensorType
 
 torch, nn = try_import_torch()
 

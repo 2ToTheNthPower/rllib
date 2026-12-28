@@ -1,13 +1,18 @@
+from __future__ import annotations
+
 import logging
 import threading
 from abc import ABCMeta, abstractmethod
+from typing import TYPE_CHECKING
 
 import numpy as np
 
 from rllib.policy.sample_batch import MultiAgentBatch
 from rllib.utils.annotations import PublicAPI
 from rllib.utils.framework import try_import_tf
-from rllib.utils.typing import SampleBatchType, TensorType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import SampleBatchType, TensorType
 
 tf1, tf, tfv = try_import_tf()
 
@@ -102,9 +107,9 @@ class _QueueRunner(threading.Thread):
     def __init__(
         self,
         input_reader: InputReader,
-        queue: "tf1.FIFOQueue",
+        queue: tf1.FIFOQueue,
         keys: list[str],
-        dtypes: "tf.dtypes.DType",
+        dtypes: tf.dtypes.DType,
     ):
         threading.Thread.__init__(self)
         self.sess = tf1.get_default_session()

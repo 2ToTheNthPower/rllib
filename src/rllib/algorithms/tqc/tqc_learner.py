@@ -3,10 +3,16 @@
 Extends SAC Learner with quantile-specific loss computation.
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from rllib.algorithms.sac.sac_learner import SACLearner
 from rllib.core.learner.learner import Learner
 from rllib.utils.annotations import override
-from rllib.utils.typing import ModuleID
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import ModuleID
 
 # Loss keys for TQC
 QF_LOSS_KEY = "qf_loss"

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import abc
 import inspect
 import json
@@ -6,9 +8,8 @@ import os
 import pathlib
 import re
 import tempfile
-from collections.abc import Collection
 from types import MappingProxyType
-from typing import Any, Optional, Self
+from typing import TYPE_CHECKING, Any, Self
 
 import pyarrow.fs
 import ray
@@ -32,7 +33,11 @@ from rllib.utils.annotations import (
     OverrideToImplementCustomLogic_CallToSuperRecommended,
 )
 from rllib.utils.serialization import NOT_SERIALIZABLE, serialize_type
-from rllib.utils.typing import StateDict
+
+if TYPE_CHECKING:
+    from collections.abc import Collection
+
+    from rllib.utils.typing import StateDict
 
 logger = logging.getLogger(__name__)
 
@@ -97,7 +102,7 @@ class Checkpointable(abc.ABC):
         path: str | pathlib.Path | None = None,
         *,
         state: StateDict | None = None,
-        filesystem: Optional["pyarrow.fs.FileSystem"] = None,
+        filesystem: pyarrow.fs.FileSystem | None = None,
         use_msgpack: bool = False,
     ) -> str:
         """Saves the state of the implementing class (or `state`) to `path`.
@@ -194,7 +199,7 @@ class Checkpointable(abc.ABC):
             )
 
         # Get the entire state of this Checkpointable, or use provided `state`.
-        _state_provided = state is not None
+        state_provided = state is not None
         # Get only the non-checkpointable components of the state. Checkpointable
         # components are saved to path by their own `save_to_path` in the loop below.
         state = state or self.get_state(
@@ -205,7 +210,7 @@ class Checkpointable(abc.ABC):
         for comp_name, comp in self.get_checkpointable_components():
             # If subcomponent's name is not in `state`, ignore it and don't write this
             # subcomponent's state to disk.
-            if _state_provided and comp_name not in state:
+            if state_provided and comp_name not in state:
                 continue
             comp_path = path / comp_name
 
@@ -220,7 +225,7 @@ class Checkpointable(abc.ABC):
 
                     return ray.util.get_node_ip_address()
 
-                _result = next(
+                result = next(
                     iter(
                         comp.foreach_actor(
                             _get_ip,
@@ -228,15 +233,15 @@ class Checkpointable(abc.ABC):
                         )
                     )
                 )
-                if not _result.ok:
-                    raise _result.get()
-                worker_ip_addr = _result.get()
+                if not result.ok:
+                    raise result.get()
+                worker_ip_addr = result.get()
                 self_ip_addr = _get_ip()
 
                 # Save the state to a temporary location on the `actor_to_use`'s
                 # node.
                 comp_state_ref = None
-                if _state_provided:
+                if state_provided:
                     comp_state_ref = ray.put(state.pop(comp_name))
 
                 # If worker_addr == self_addr, save directly to the path
@@ -274,12 +279,12 @@ class Checkpointable(abc.ABC):
                         )
                         return tmpdir
 
-                    _result = next(
+                    result = next(
                         iter(comp.foreach_actor(_save, remote_actor_ids=[actor_to_use]))
                     )
-                    if not _result.ok:
-                        raise _result.get()
-                    worker_temp_dir = _result.get()
+                    if not result.ok:
+                        raise result.get()
+                    worker_temp_dir = result.get()
 
                     # Sync the temporary directory from the worker to this node.
                     sync_dir_between_nodes(
@@ -299,7 +304,7 @@ class Checkpointable(abc.ABC):
 
             # Local component (instance stored in a property of `self`).
             else:
-                if _state_provided:
+                if state_provided:
                     comp_state = state.pop(comp_name)
                 else:
                     comp_state = self.get_state(components=comp_name)[comp_name]
@@ -331,7 +336,7 @@ class Checkpointable(abc.ABC):
         path: str | pathlib.Path,
         *,
         component: str | None = None,
-        filesystem: Optional["pyarrow.fs.FileSystem"] = None,
+        filesystem: pyarrow.fs.FileSystem | None = None,
         **kwargs,
     ) -> None:
         """Restores the state of the implementing class from the given path.
@@ -425,7 +430,7 @@ class Checkpointable(abc.ABC):
     def from_checkpoint(
         cls,
         path: str | pathlib.Path,
-        filesystem: Optional["pyarrow.fs.FileSystem"] = None,
+        filesystem: pyarrow.fs.FileSystem | None = None,
         **kwargs,
     ) -> Self:
         """Creates a new Checkpointable instance from the given location and returns it.
@@ -586,7 +591,7 @@ class Checkpointable(abc.ABC):
             "ray_commit": ray.__commit__,
         }
 
-    def get_checkpointable_components(self) -> list[tuple[str, "Checkpointable"]]:
+    def get_checkpointable_components(self) -> list[tuple[str, Checkpointable]]:
         """Returns the implementing class's own Checkpointable subcomponents.
 
         Returns:
@@ -726,7 +731,7 @@ def _is_dir(file_info: pyarrow.fs.FileInfo) -> bool:
 @OldAPIStack
 def get_checkpoint_info(
     checkpoint: str | Checkpoint_train | Checkpoint_tune,
-    filesystem: Optional["pyarrow.fs.FileSystem"] = None,
+    filesystem: pyarrow.fs.FileSystem | None = None,
 ) -> dict[str, Any]:
     """Returns a dict with information about an Algorithm/Policy checkpoint.
 

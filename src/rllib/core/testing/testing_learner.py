@@ -1,3 +1,7 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import numpy as np
 
 from rllib.algorithms.algorithm_config import AlgorithmConfig
@@ -10,7 +14,9 @@ from rllib.core.rl_module.multi_rl_module import (
 from rllib.core.rl_module.rl_module import RLModuleSpec
 from rllib.utils.annotations import override
 from rllib.utils.numpy import convert_to_numpy
-from rllib.utils.typing import RLModuleSpecType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import RLModuleSpecType
 
 
 class BaseTestingAlgorithmConfig(AlgorithmConfig):
@@ -18,7 +24,7 @@ class BaseTestingAlgorithmConfig(AlgorithmConfig):
     report_mean_weights: bool = True
 
     @override(AlgorithmConfig)
-    def get_default_learner_class(self) -> type["Learner"]:
+    def get_default_learner_class(self) -> type[Learner]:
         if self.framework_str == "torch":
             from rllib.core.testing.torch.bc_learner import BCTorchLearner
 
@@ -27,7 +33,7 @@ class BaseTestingAlgorithmConfig(AlgorithmConfig):
             raise ValueError(f"Unsupported framework: {self.framework_str}")
 
     @override(AlgorithmConfig)
-    def get_default_rl_module_spec(self) -> "RLModuleSpecType":
+    def get_default_rl_module_spec(self) -> RLModuleSpecType:
         if self.framework_str == "torch":
             from rllib.core.testing.torch.bc_module import DiscreteBCTorchModule
 

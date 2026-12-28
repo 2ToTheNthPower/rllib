@@ -1,5 +1,7 @@
+from __future__ import annotations
+
 import os
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 from rllib.utils.annotations import PublicAPI
 
@@ -21,9 +23,9 @@ class IOContext:
     def __init__(
         self,
         log_dir: str | None = None,
-        config: Optional["AlgorithmConfig"] = None,
+        config: AlgorithmConfig | None = None,
         worker_index: int = 0,
-        worker: Optional["RolloutWorker"] = None,
+        worker: RolloutWorker | None = None,
     ):
         """Initializes a IOContext object.
 
@@ -49,7 +51,7 @@ class IOContext:
         self.worker = worker
 
     @PublicAPI
-    def default_sampler_input(self) -> Optional["SamplerInput"]:
+    def default_sampler_input(self) -> SamplerInput | None:
         """Returns the RolloutWorker's SamplerInput object, if any.
 
         Returns None if the RolloutWorker has no SamplerInput. Note that local

@@ -1,8 +1,9 @@
+from __future__ import annotations
+
 import abc
 import logging
 from typing import TYPE_CHECKING, Any
 
-import gymnasium as gym
 import ray
 from ray.util.annotations import DeveloperAPI, PublicAPI
 from ray.util.metrics import Counter
@@ -16,10 +17,12 @@ from rllib.utils.framework import try_import_tf
 from rllib.utils.metrics import ENV_RESET_TIMER, ENV_STEP_TIMER
 from rllib.utils.metrics.metrics_logger import MetricsLogger
 from rllib.utils.torch_utils import convert_to_torch_tensor
-from rllib.utils.typing import StateDict, TensorType
 
 if TYPE_CHECKING:
+    import gymnasium as gym
+
     from rllib.algorithms.algorithm_config import AlgorithmConfig
+    from rllib.utils.typing import StateDict, TensorType
 
 logger = logging.getLogger("rllib")
 
@@ -50,7 +53,7 @@ class EnvRunner(FaultAwareApply, metaclass=abc.ABCMeta):
     individual Actors are running.
     """
 
-    def __init__(self, *, config: "AlgorithmConfig", **kwargs):
+    def __init__(self, *, config: AlgorithmConfig, **kwargs):
         """Initializes an EnvRunner instance.
 
         Args:
@@ -186,13 +189,13 @@ class EnvRunner(FaultAwareApply, metaclass=abc.ABCMeta):
         also require (in the same remote call) the metrics and the EnvRunner states,
         except for the module weights.
         """
-        _episodes = self.sample()
+        episodes = self.sample()
         # Get the EnvRunner's connector states.
-        _connector_states = self.get_state(not_components=COMPONENT_RL_MODULE)
-        _metrics = self.get_metrics()
+        connector_states = self.get_state(not_components=COMPONENT_RL_MODULE)
+        metrics = self.get_metrics()
         # Return episode lists by reference so we don't have to send them to the
         # main algo process, but to the Aggregator- or Learner actors directly.
-        return ray.put(_episodes), _connector_states, _metrics
+        return ray.put(episodes), connector_states, metrics
 
     @abc.abstractmethod
     def get_spaces(self) -> dict[str, tuple[gym.Space, gym.Space]]:

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from typing import TYPE_CHECKING, Any
 
 from rllib.core.learner.torch.torch_differentiable_learner import (
@@ -5,10 +7,10 @@ from rllib.core.learner.torch.torch_differentiable_learner import (
 )
 from rllib.utils.annotations import override
 from rllib.utils.framework import try_import_torch
-from rllib.utils.typing import ModuleID, TensorType
 
 if TYPE_CHECKING:
     from rllib.algorithms.algorithm_config import AlgorithmConfig
+    from rllib.utils.typing import ModuleID, TensorType
 
 torch, nn = try_import_torch()
 
@@ -26,7 +28,7 @@ class MAMLTorchDifferentiableLearner(TorchDifferentiableLearner):
         self,
         *,
         module_id: ModuleID,
-        config: "AlgorithmConfig",
+        config: AlgorithmConfig,
         batch: dict[str, Any],
         fwd_out: dict[str, TensorType],
     ) -> TensorType:

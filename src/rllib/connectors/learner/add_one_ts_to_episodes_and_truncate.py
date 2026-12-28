@@ -1,14 +1,18 @@
-from typing import Any
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 from ray.util.annotations import PublicAPI
 
 from rllib.connectors.connector_v2 import ConnectorV2
 from rllib.core.columns import Columns
-from rllib.core.rl_module.rl_module import RLModule
 from rllib.env.multi_agent_episode import MultiAgentEpisode
 from rllib.utils.annotations import override
 from rllib.utils.postprocessing.episodes import add_one_ts_to_episodes_and_truncate
-from rllib.utils.typing import EpisodeType
+
+if TYPE_CHECKING:
+    from rllib.core.rl_module.rl_module import RLModule
+    from rllib.utils.typing import EpisodeType
 
 
 @PublicAPI(stability="alpha")

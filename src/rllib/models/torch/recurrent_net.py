@@ -1,4 +1,7 @@
-import gymnasium as gym
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import numpy as np
 from gymnasium.spaces import Discrete, MultiDiscrete
 from ray._common.deprecation import deprecation_warning
@@ -15,7 +18,11 @@ from rllib.utils.annotations import OldAPIStack, override
 from rllib.utils.framework import try_import_torch
 from rllib.utils.spaces.space_utils import get_base_struct_from_space
 from rllib.utils.torch_utils import flatten_inputs_to_1d_tensor, one_hot
-from rllib.utils.typing import ModelConfigDict, TensorType
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+
+    from rllib.utils.typing import ModelConfigDict, TensorType
 
 torch, nn = try_import_torch()
 

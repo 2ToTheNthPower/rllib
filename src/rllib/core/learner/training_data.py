@@ -1,15 +1,20 @@
+from __future__ import annotations
+
 import dataclasses
+from typing import TYPE_CHECKING
 
 import ray
 
-from rllib.policy.sample_batch import MultiAgentBatch
 from rllib.utils import tree
 from rllib.utils.minibatch_utils import (
     ShardBatchIterator,
     ShardEpisodesIterator,
     ShardObjectRefIterator,
 )
-from rllib.utils.typing import EpisodeType
+
+if TYPE_CHECKING:
+    from rllib.policy.sample_batch import MultiAgentBatch
+    from rllib.utils.typing import EpisodeType
 
 
 # TODO (sven): Switch to dataclass(slots=True) once on py >= 3.10.
@@ -46,7 +51,7 @@ class TrainingData:
         self,
         num_shards: int,
         len_lookback_buffer: int | None = None,
-    ) -> list["TrainingData"]:
+    ) -> list[TrainingData]:
         """Splits this training data into `num_shards` shards, one per Learner."""
         # Single batch -> Split into n smaller batches.
         if self.batch is not None:

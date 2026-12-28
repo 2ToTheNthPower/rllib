@@ -5,7 +5,6 @@ import gymnasium as gym
 import numpy as np
 import ray
 from ray.tune.registry import register_env
-from rllib.evaluation.tests.test_rollout_worker import MockPolicy
 
 from rllib.algorithms.algorithm_config import AlgorithmConfig
 from rllib.algorithms.ppo import PPOConfig
@@ -27,6 +26,7 @@ from rllib.utils.metrics import (
 )
 from rllib.utils.numpy import one_hot
 from rllib.utils.test_utils import check
+from tests.evaluation_tests.test_rollout_worker import MockPolicy
 
 
 class BasicMultiAgent(MultiAgentEnv):

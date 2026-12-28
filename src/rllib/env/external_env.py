@@ -1,24 +1,28 @@
+from __future__ import annotations
+
 import queue
 import threading
 import uuid
-from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-import gymnasium as gym
 from ray._common.deprecation import deprecation_warning
 
 from rllib.env.base_env import BaseEnv
 from rllib.utils.annotations import OldAPIStack, override
-from rllib.utils.typing import (
-    EnvActionType,
-    EnvInfoDict,
-    EnvObsType,
-    EnvType,
-    MultiEnvDict,
-)
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    import gymnasium as gym
+
     from rllib.models.preprocessors import Preprocessor
+    from rllib.utils.typing import (
+        EnvActionType,
+        EnvInfoDict,
+        EnvObsType,
+        EnvType,
+        MultiEnvDict,
+    )
 
 
 @OldAPIStack
@@ -181,7 +185,7 @@ class ExternalEnv(threading.Thread):
         self._finished.add(episode.episode_id)
         episode.done(observation)
 
-    def _get(self, episode_id: str) -> "_ExternalEnvEpisode":
+    def _get(self, episode_id: str) -> _ExternalEnvEpisode:
         """Get a started episode by its ID or raise an error."""
         if episode_id in self._finished:
             raise ValueError(f"Episode {episode_id} has already completed.")
@@ -198,7 +202,7 @@ class ExternalEnv(threading.Thread):
         remote_envs: bool = False,
         remote_env_batch_wait_ms: int = 0,
         restart_failed_sub_environments: bool = False,
-    ) -> "BaseEnv":
+    ) -> BaseEnv:
         """Converts an RLlib MultiAgentEnv into a BaseEnv object.
 
         The resulting BaseEnv is always vectorized (contains n
@@ -349,9 +353,7 @@ class _ExternalEnvEpisode:
 class ExternalEnvWrapper(BaseEnv):
     """Internal adapter of ExternalEnv to BaseEnv."""
 
-    def __init__(
-        self, external_env: "ExternalEnv", preprocessor: "Preprocessor" = None
-    ):
+    def __init__(self, external_env: ExternalEnv, preprocessor: Preprocessor = None):
         from rllib.env.external_multi_agent_env import ExternalMultiAgentEnv
 
         self.external_env = external_env

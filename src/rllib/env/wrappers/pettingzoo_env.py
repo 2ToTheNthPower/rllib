@@ -1,10 +1,14 @@
-from typing import Any
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 import gymnasium as gym
 
 from rllib.env.multi_agent_env import MultiAgentEnv
 from rllib.utils.annotations import PublicAPI
-from rllib.utils.typing import MultiAgentDict
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import MultiAgentDict
 
 
 @PublicAPI

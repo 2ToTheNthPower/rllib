@@ -1,8 +1,9 @@
+from __future__ import annotations
+
 import logging
 import re
 from collections import OrderedDict, namedtuple
-from collections.abc import Callable
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import gymnasium as gym
 from ray._common.deprecation import (
@@ -12,8 +13,6 @@ from ray._common.deprecation import (
 from ray.util.debug import log_once
 
 from rllib.models.catalog import ModelCatalog
-from rllib.models.modelv2 import ModelV2
-from rllib.models.tf.tf_action_dist import TFActionDistribution
 from rllib.policy.policy import Policy
 from rllib.policy.sample_batch import SampleBatch
 from rllib.policy.tf_policy import TFPolicy
@@ -28,12 +27,18 @@ from rllib.utils.metrics import (
 )
 from rllib.utils.spaces.space_utils import get_dummy_batch_for_space
 from rllib.utils.tf_utils import get_placeholder
-from rllib.utils.typing import (
-    AlgorithmConfigDict,
-    LocalOptimizer,
-    ModelGradients,
-    TensorType,
-)
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from rllib.models.modelv2 import ModelV2
+    from rllib.models.tf.tf_action_dist import TFActionDistribution
+    from rllib.utils.typing import (
+        AlgorithmConfigDict,
+        LocalOptimizer,
+        ModelGradients,
+        TensorType,
+    )
 
 tf1, tf, tfv = try_import_tf()
 
@@ -85,7 +90,7 @@ class DynamicTFPolicy(TFPolicy):
             tuple[TensorType, type, list[TensorType]],
         ]
         | None = None,
-        existing_inputs: dict[str, "tf1.placeholder"] | None = None,
+        existing_inputs: dict[str, tf1.placeholder] | None = None,
         existing_model: ModelV2 | None = None,
         get_batch_divisibility_req: Callable[[Policy], int] | None = None,
         obs_include_prev_action_reward: Any = DEPRECATED_VALUE,
@@ -474,7 +479,7 @@ class DynamicTFPolicy(TFPolicy):
             self.get_session().run(tf1.global_variables_initializer())
 
     @override(TFPolicy)
-    def copy(self, existing_inputs: list[tuple[str, "tf1.placeholder"]]) -> TFPolicy:
+    def copy(self, existing_inputs: list[tuple[str, tf1.placeholder]]) -> TFPolicy:
         """Creates a copy of self using existing input placeholders."""
         flat_loss_inputs = tree.flatten(self._loss_input_dict)
         flat_loss_inputs_no_rnn = tree.flatten(self._loss_input_dict_no_rnn)
@@ -640,7 +645,7 @@ class DynamicTFPolicy(TFPolicy):
     def _get_input_dict_and_dummy_batch(
         self,
         view_requirements: dict[str, ViewRequirement],
-        existing_inputs: dict[str, "tf1.placeholder"],
+        existing_inputs: dict[str, tf1.placeholder],
     ) -> tuple[SampleBatch, SampleBatch]:
         """Creates input_dict and dummy_batch for loss initialization.
 
@@ -934,8 +939,8 @@ class TFMultiGPUTowerStack:
         # Deprecated.
         optimizer: list[LocalOptimizer] | None = None,
         devices: list[str] | None = None,
-        input_placeholders: list["tf1.placeholder"] | None = None,
-        rnn_inputs: list["tf1.placeholder"] | None = None,
+        input_placeholders: list[tf1.placeholder] | None = None,
+        rnn_inputs: list[tf1.placeholder] | None = None,
         max_per_device_batch_size: int | None = None,
         build_graph: Callable[[], TFPolicy] | None = None,
         grad_norm_clipping: float | None = None,
@@ -1094,7 +1099,7 @@ class TFMultiGPUTowerStack:
 
     def load_data(
         self,
-        sess: "tf1.Session",
+        sess: tf1.Session,
         inputs: list[TensorType],
         state_inputs: list[TensorType],
         num_grad_updates: int | None = None,
@@ -1225,7 +1230,7 @@ class TFMultiGPUTowerStack:
         # Return loaded samples per-device.
         return samples_per_device
 
-    def optimize(self, sess: "tf1.Session", batch_index: int) -> dict[str, Any]:
+    def optimize(self, sess: tf1.Session, batch_index: int) -> dict[str, Any]:
         """Run a single step of SGD.
 
         Runs a SGD step over a slice of the preloaded batch with size given by

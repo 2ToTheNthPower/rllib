@@ -1,4 +1,6 @@
-from typing import Any
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
@@ -9,7 +11,9 @@ from rllib.connectors.connector import (
 from rllib.connectors.registry import register_connector
 from rllib.policy.sample_batch import SampleBatch
 from rllib.utils.annotations import OldAPIStack
-from rllib.utils.typing import AgentConnectorDataType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import AgentConnectorDataType
 
 
 @OldAPIStack

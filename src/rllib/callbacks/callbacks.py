@@ -1,37 +1,40 @@
+from __future__ import annotations
+
 import gc
 import os
 import platform
 import tracemalloc
-from typing import TYPE_CHECKING, Any, Optional
+from typing import TYPE_CHECKING, Any
 
-import gymnasium as gym
 import psutil
 
 # Import psutil after ray so the packaged version is used.
 from ray.tune.callback import _CallbackMeta
 
-from rllib.core.rl_module.rl_module import RLModule
-from rllib.env.base_env import BaseEnv
-from rllib.env.env_context import EnvContext
-from rllib.evaluation.episode_v2 import EpisodeV2
-from rllib.offline.offline_evaluation_runner_group import (
-    OfflineEvaluationRunnerGroup,
-)
-from rllib.policy import Policy
-from rllib.policy.sample_batch import SampleBatch
 from rllib.utils.annotations import (
     OldAPIStack,
     OverrideToImplementCustomLogic,
     PublicAPI,
     override,
 )
-from rllib.utils.metrics.metrics_logger import MetricsLogger
-from rllib.utils.typing import AgentID, EnvType, EpisodeType, PolicyID
 
 if TYPE_CHECKING:
+    import gymnasium as gym
+
     from rllib.algorithms.algorithm import Algorithm
+    from rllib.core.rl_module.rl_module import RLModule
+    from rllib.env.base_env import BaseEnv
+    from rllib.env.env_context import EnvContext
     from rllib.env.env_runner import EnvRunner
     from rllib.env.env_runner_group import EnvRunnerGroup
+    from rllib.evaluation.episode_v2 import EpisodeV2
+    from rllib.offline.offline_evaluation_runner_group import (
+        OfflineEvaluationRunnerGroup,
+    )
+    from rllib.policy import Policy
+    from rllib.policy.sample_batch import SampleBatch
+    from rllib.utils.metrics.metrics_logger import MetricsLogger
+    from rllib.utils.typing import AgentID, EnvType, EpisodeType, PolicyID
 
 
 @PublicAPI
@@ -49,7 +52,7 @@ class RLlibCallback(metaclass=_CallbackMeta):
     def on_algorithm_init(
         self,
         *,
-        algorithm: "Algorithm",
+        algorithm: Algorithm,
         metrics_logger: MetricsLogger | None = None,
         **kwargs,
     ) -> None:
@@ -69,7 +72,7 @@ class RLlibCallback(metaclass=_CallbackMeta):
     def on_train_result(
         self,
         *,
-        algorithm: "Algorithm",
+        algorithm: Algorithm,
         metrics_logger: MetricsLogger | None = None,
         result: dict,
         **kwargs,
@@ -89,7 +92,7 @@ class RLlibCallback(metaclass=_CallbackMeta):
     def on_evaluate_start(
         self,
         *,
-        algorithm: "Algorithm",
+        algorithm: Algorithm,
         metrics_logger: MetricsLogger | None = None,
         **kwargs,
     ) -> None:
@@ -108,7 +111,7 @@ class RLlibCallback(metaclass=_CallbackMeta):
     def on_evaluate_offline_start(
         self,
         *,
-        algorithm: "Algorithm",
+        algorithm: Algorithm,
         metrics_logger: MetricsLogger | None = None,
         **kwargs,
     ) -> None:
@@ -128,7 +131,7 @@ class RLlibCallback(metaclass=_CallbackMeta):
     def on_evaluate_end(
         self,
         *,
-        algorithm: "Algorithm",
+        algorithm: Algorithm,
         metrics_logger: MetricsLogger | None = None,
         evaluation_metrics: dict,
         **kwargs,
@@ -150,7 +153,7 @@ class RLlibCallback(metaclass=_CallbackMeta):
     def on_evaluate_offline_end(
         self,
         *,
-        algorithm: "Algorithm",
+        algorithm: Algorithm,
         metrics_logger: MetricsLogger | None = None,
         evaluation_metrics: dict,
         **kwargs,
@@ -174,8 +177,8 @@ class RLlibCallback(metaclass=_CallbackMeta):
     def on_env_runners_recreated(
         self,
         *,
-        algorithm: "Algorithm",
-        env_runner_group: "EnvRunnerGroup",
+        algorithm: Algorithm,
+        env_runner_group: EnvRunnerGroup,
         env_runner_indices: list[int],
         is_evaluation: bool,
         **kwargs,
@@ -235,8 +238,8 @@ class RLlibCallback(metaclass=_CallbackMeta):
     def on_offline_eval_runners_recreated(
         self,
         *,
-        algorithm: "Algorithm",
-        offline_eval_runner_group: "OfflineEvaluationRunnerGroup",
+        algorithm: Algorithm,
+        offline_eval_runner_group: OfflineEvaluationRunnerGroup,
         offline_eval_runner_indices: list[int],
         **kwargs,
     ) -> None:
@@ -287,7 +290,7 @@ class RLlibCallback(metaclass=_CallbackMeta):
     def on_checkpoint_loaded(
         self,
         *,
-        algorithm: "Algorithm",
+        algorithm: Algorithm,
         **kwargs,
     ) -> None:
         """Callback run when an Algorithm has loaded a new state from a checkpoint.
@@ -303,7 +306,7 @@ class RLlibCallback(metaclass=_CallbackMeta):
     def on_environment_created(
         self,
         *,
-        env_runner: "EnvRunner",
+        env_runner: EnvRunner,
         metrics_logger: MetricsLogger | None = None,
         env: gym.Env,
         env_context: EnvContext,
@@ -335,8 +338,8 @@ class RLlibCallback(metaclass=_CallbackMeta):
         # TODO (sven): Deprecate Episode/EpisodeV2 with new API stack.
         episode: EpisodeType | EpisodeV2,
         # TODO (sven): Deprecate this arg new API stack (in favor of `env_runner`).
-        worker: Optional["EnvRunner"] = None,
-        env_runner: Optional["EnvRunner"] = None,
+        worker: EnvRunner | None = None,
+        env_runner: EnvRunner | None = None,
         metrics_logger: MetricsLogger | None = None,
         # TODO (sven): Deprecate this arg new API stack (in favor of `env`).
         base_env: BaseEnv | None = None,
@@ -385,13 +388,13 @@ class RLlibCallback(metaclass=_CallbackMeta):
         self,
         *,
         episode: EpisodeType | EpisodeV2,
-        env_runner: Optional["EnvRunner"] = None,
+        env_runner: EnvRunner | None = None,
         metrics_logger: MetricsLogger | None = None,
         env: gym.Env | None = None,
         env_index: int,
         rl_module: RLModule | None = None,
         # TODO (sven): Deprecate these args.
-        worker: Optional["EnvRunner"] = None,
+        worker: EnvRunner | None = None,
         base_env: BaseEnv | None = None,
         policies: dict[PolicyID, Policy] | None = None,
         **kwargs,
@@ -432,13 +435,13 @@ class RLlibCallback(metaclass=_CallbackMeta):
         self,
         *,
         episode: EpisodeType | EpisodeV2,
-        env_runner: Optional["EnvRunner"] = None,
+        env_runner: EnvRunner | None = None,
         metrics_logger: MetricsLogger | None = None,
         env: gym.Env | None = None,
         env_index: int,
         rl_module: RLModule | None = None,
         # TODO (sven): Deprecate these args.
-        worker: Optional["EnvRunner"] = None,
+        worker: EnvRunner | None = None,
         base_env: BaseEnv | None = None,
         policies: dict[PolicyID, Policy] | None = None,
         **kwargs,
@@ -481,13 +484,13 @@ class RLlibCallback(metaclass=_CallbackMeta):
         *,
         episode: EpisodeType | EpisodeV2,
         prev_episode_chunks: list[EpisodeType] | None = None,
-        env_runner: Optional["EnvRunner"] = None,
+        env_runner: EnvRunner | None = None,
         metrics_logger: MetricsLogger | None = None,
         env: gym.Env | None = None,
         env_index: int,
         rl_module: RLModule | None = None,
         # TODO (sven): Deprecate these args.
-        worker: Optional["EnvRunner"] = None,
+        worker: EnvRunner | None = None,
         base_env: BaseEnv | None = None,
         policies: dict[PolicyID, Policy] | None = None,
         **kwargs,
@@ -550,11 +553,11 @@ class RLlibCallback(metaclass=_CallbackMeta):
     def on_sample_end(
         self,
         *,
-        env_runner: Optional["EnvRunner"] = None,
+        env_runner: EnvRunner | None = None,
         metrics_logger: MetricsLogger | None = None,
         samples: SampleBatch | list[EpisodeType],
         # TODO (sven): Deprecate these args.
-        worker: Optional["EnvRunner"] = None,
+        worker: EnvRunner | None = None,
         **kwargs,
     ) -> None:
         """Called at the end of `EnvRunner.sample()`.
@@ -575,7 +578,7 @@ class RLlibCallback(metaclass=_CallbackMeta):
     def on_sub_environment_created(
         self,
         *,
-        worker: "EnvRunner",
+        worker: EnvRunner,
         sub_environment: EnvType,
         env_context: EnvContext,
         env_index: int | None = None,
@@ -603,7 +606,7 @@ class RLlibCallback(metaclass=_CallbackMeta):
     def on_postprocess_trajectory(
         self,
         *,
-        worker: "EnvRunner",
+        worker: EnvRunner,
         episode: EpisodeV2,
         agent_id: AgentID,
         policy_id: PolicyID,
@@ -669,8 +672,8 @@ class RLlibCallback(metaclass=_CallbackMeta):
     def on_workers_recreated(
         self,
         *,
-        algorithm: "Algorithm",
-        worker_set: "EnvRunnerGroup",
+        algorithm: Algorithm,
+        worker_set: EnvRunnerGroup,
         worker_ids: list[int],
         is_evaluation: bool,
         **kwargs: Any,
@@ -721,13 +724,13 @@ class MemoryTrackingCallbacks(RLlibCallback):
         self,
         *,
         episode: EpisodeType | EpisodeV2,
-        env_runner: Optional["EnvRunner"] = None,
+        env_runner: EnvRunner | None = None,
         metrics_logger: MetricsLogger | None = None,
         env: gym.Env | None = None,
         env_index: int,
         rl_module: RLModule | None = None,
         # TODO (sven): Deprecate these args.
-        worker: Optional["EnvRunner"] = None,
+        worker: EnvRunner | None = None,
         base_env: BaseEnv | None = None,
         policies: dict[PolicyID, Policy] | None = None,
         **kwargs,

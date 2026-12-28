@@ -1,8 +1,14 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import ray
 
-from rllib.algorithms import AlgorithmConfig
 from rllib.algorithms.appo import APPO
-from rllib.env.env_runner_group import EnvRunnerGroup
+
+if TYPE_CHECKING:
+    from rllib.algorithms import AlgorithmConfig
+    from rllib.env.env_runner_group import EnvRunnerGroup
 
 
 @ray.remote

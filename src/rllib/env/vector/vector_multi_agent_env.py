@@ -1,10 +1,14 @@
-from typing import Any, TypeVar
+from __future__ import annotations
 
-import gymnasium as gym
-import numpy as np
-from gymnasium.core import RenderFrame
-from gymnasium.envs.registration import EnvSpec
+from typing import TYPE_CHECKING, Any, TypeVar
+
 from gymnasium.utils import seeding
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+    import numpy as np
+    from gymnasium.core import RenderFrame
+    from gymnasium.envs.registration import EnvSpec
 
 ArrayType = TypeVar("ArrayType")
 

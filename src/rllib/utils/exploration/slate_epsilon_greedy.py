@@ -1,8 +1,14 @@
-from rllib.models.action_dist import ActionDistribution
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from rllib.utils.annotations import OldAPIStack, override
 from rllib.utils.exploration.epsilon_greedy import EpsilonGreedy
-from rllib.utils.exploration.exploration import TensorType
 from rllib.utils.framework import try_import_tf, try_import_torch
+
+if TYPE_CHECKING:
+    from rllib.models.action_dist import ActionDistribution
+    from rllib.utils.typing import TensorType
 
 tf1, tf, tfv = try_import_tf()
 torch, _ = try_import_torch()
@@ -16,7 +22,7 @@ class SlateEpsilonGreedy(EpsilonGreedy):
         action_distribution: ActionDistribution,
         explore: bool | TensorType,
         timestep: int | TensorType,
-    ) -> "tf.Tensor":
+    ) -> tf.Tensor:
 
         per_slate_q_values = action_distribution.inputs
         all_slates = action_distribution.all_slates
@@ -72,7 +78,7 @@ class SlateEpsilonGreedy(EpsilonGreedy):
         action_distribution: ActionDistribution,
         explore: bool,
         timestep: int | TensorType,
-    ) -> "torch.Tensor":
+    ) -> torch.Tensor:
 
         per_slate_q_values = action_distribution.inputs
         all_slates = self.model.slates

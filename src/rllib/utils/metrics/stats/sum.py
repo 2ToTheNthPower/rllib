@@ -1,5 +1,7 @@
+from __future__ import annotations
+
 import time
-from typing import Any, Union
+from typing import Any
 
 import numpy as np
 from ray.util.annotations import DeveloperAPI
@@ -19,7 +21,7 @@ class SumStats(SeriesStats):
     def _np_reduce_fn(self, values: np.ndarray) -> float:
         return np.nansum(values)
 
-    def _torch_reduce_fn(self, values: "torch.Tensor"):
+    def _torch_reduce_fn(self, values: torch.Tensor):
         """Reduce function for torch tensors (stays on GPU)."""
         # torch.nansum not available, use workaround
         clean_values = values[~torch.isnan(values)]
@@ -63,7 +65,7 @@ class SumStats(SeriesStats):
             time.perf_counter() - self._last_throughput_measure_time
         )
 
-    def reduce(self, compile: bool = True) -> Union[Any, "SumStats"]:
+    def reduce(self, compile: bool = True) -> Any | SumStats:
         reduce_value = super().reduce(compile=True)
 
         # Update the last throughput measure time for correct throughput calculations

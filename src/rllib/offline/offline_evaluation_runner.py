@@ -1,16 +1,15 @@
+from __future__ import annotations
+
 import types
-from collections.abc import Collection, Iterable
 from typing import TYPE_CHECKING, Any
 
 import ray
-from ray.data.iterator import DataIterator
 
 from rllib.core import (
     ALL_MODULES,
     COMPONENT_RL_MODULE,
 )
 from rllib.core.rl_module.apis import SelfSupervisedLossAPI
-from rllib.core.rl_module.multi_rl_module import MultiRLModuleSpec
 from rllib.policy.sample_batch import MultiAgentBatch
 from rllib.utils.annotations import override
 from rllib.utils.checkpoints import Checkpointable
@@ -30,10 +29,15 @@ from rllib.utils.minibatch_utils import MiniBatchRayDataIterator
 from rllib.utils.numpy import convert_to_numpy
 from rllib.utils.runners.runner import Runner
 from rllib.utils.torch_utils import convert_to_torch_tensor
-from rllib.utils.typing import DeviceType, ModuleID, StateDict, TensorType
 
 if TYPE_CHECKING:
+    from collections.abc import Collection, Iterable
+
+    from ray.data.iterator import DataIterator
+
     from rllib.algorithms.algorithm_config import AlgorithmConfig
+    from rllib.core.rl_module.multi_rl_module import MultiRLModuleSpec
+    from rllib.utils.typing import DeviceType, ModuleID, StateDict, TensorType
 
 torch, _ = try_import_torch()
 
@@ -43,7 +47,7 @@ TOTAL_EVAL_LOSS_KEY = "total_eval_loss"
 class OfflineEvaluationRunner(Runner, Checkpointable):
     def __init__(
         self,
-        config: "AlgorithmConfig",
+        config: AlgorithmConfig,
         module_spec: MultiRLModuleSpec | None = None,
         **kwargs,
     ):
@@ -278,7 +282,7 @@ class OfflineEvaluationRunner(Runner, Checkpointable):
         self,
         *,
         module_id: ModuleID,
-        config: "AlgorithmConfig",
+        config: AlgorithmConfig,
         batch: dict[str, Any],
         fwd_out: dict[str, TensorType],
     ) -> TensorType:

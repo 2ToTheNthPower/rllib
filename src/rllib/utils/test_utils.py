@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import logging
 import os
 import pprint
@@ -39,12 +41,12 @@ from rllib.utils.metrics import (
     EVALUATION_RESULTS,
     NUM_ENV_STEPS_TRAINED,
 )
-from rllib.utils.typing import ResultDict, SampleBatchType
 
 if TYPE_CHECKING:
     from rllib.algorithms import Algorithm, AlgorithmConfig
     from rllib.offline.dataset_reader import DatasetReader
     from rllib.policy import Policy
+    from rllib.utils.typing import ResultDict, SampleBatchType
 
 jax, _ = try_import_jax()
 tf1, tf, tfv = try_import_tf()
@@ -235,7 +237,7 @@ def check(
 
 
 def check_compute_single_action(
-    algorithm: "Algorithm",
+    algorithm: Algorithm,
     include_state: bool = False,
     include_prev_action_reward: bool = False,
 ) -> None:
@@ -438,7 +440,7 @@ def check_compute_single_action(
 
 
 def check_inference_w_connectors(
-    policy: "Policy", env_name: str, max_steps: int = 100
+    policy: Policy, env_name: str, max_steps: int = 100
 ) -> None:
     """Checks whether the given policy can infer actions from an env with connectors.
 
@@ -483,7 +485,7 @@ def check_inference_w_connectors(
 
 
 def check_learning_achieved(
-    tune_results: "tune.ResultGrid",
+    tune_results: tune.ResultGrid,
     min_value: float,
     evaluation: bool | None = None,
     metric: str = f"{ENV_RUNNER_RESULTS}/episode_return_mean",
@@ -785,19 +787,19 @@ def check_same_batch(batch1: SampleBatchType, batch2: SampleBatchType) -> None:
         batch2_keys = set(_batch2.keys())
         # unroll_id is compared above already
         batch2_keys.discard("unroll_id")
-        _difference = batch1_keys.symmetric_difference(batch2_keys)
+        difference_ = batch1_keys.symmetric_difference(batch2_keys)
 
         # Cases where one batch has info and the other has not
         if _policy_id:
-            assert not _difference, (
+            assert not difference_, (
                 f"SampleBatches for policy with ID {_policy_id} "
                 "don't share information on the "
-                f"following information: \n{_difference}"
+                f"following information: \n{difference_}"
             )
         else:
-            assert not _difference, (
+            assert not difference_, (
                 "SampleBatches don't share information "
-                f"on the following information: \n{_difference}"
+                f"on the following information: \n{difference_}"
             )
 
     if type(batch1) is SampleBatch:
@@ -822,8 +824,8 @@ def check_same_batch(batch1: SampleBatchType, batch2: SampleBatchType) -> None:
 
 
 def check_reproducibilty(
-    algo_class: type["Algorithm"],
-    algo_config: "AlgorithmConfig",
+    algo_class: type[Algorithm],
+    algo_config: AlgorithmConfig,
     *,
     fw_kwargs: dict[str, Any],
     training_iteration: int = 1,
@@ -912,7 +914,7 @@ def check_reproducibilty(
             )
 
 
-def get_cartpole_dataset_reader(batch_size: int = 1) -> "DatasetReader":
+def get_cartpole_dataset_reader(batch_size: int = 1) -> DatasetReader:
     """Returns a DatasetReader for the cartpole dataset.
 
     Args:
@@ -1035,7 +1037,7 @@ class ModelChecker:
             check(v, self.output_values[main_key], atol=0.0005)
 
 
-def _get_mean_action_from_algorithm(alg: "Algorithm", obs: np.ndarray) -> np.ndarray:
+def _get_mean_action_from_algorithm(alg: Algorithm, obs: np.ndarray) -> np.ndarray:
     """Returns the mean action computed by the given algorithm.
 
     Note: This makes calls to `Algorithm.compute_single_action`
@@ -1056,7 +1058,7 @@ def _get_mean_action_from_algorithm(alg: "Algorithm", obs: np.ndarray) -> np.nda
 
 def check_supported_spaces(
     alg: str,
-    config: "AlgorithmConfig",
+    config: AlgorithmConfig,
     train: bool = True,
     check_bounds: bool = False,
     frameworks: tuple[str, ...] | None = None,
@@ -1213,14 +1215,14 @@ def check_supported_spaces(
     if not frameworks:
         frameworks = ("tf2", "tf", "torch")
 
-    _do_check_remote = ray.remote(_do_check)
-    _do_check_remote = _do_check_remote.options(num_gpus=1 if use_gpu else 0)
+    do_check_remote = ray.remote(_do_check)
+    do_check_remote = do_check_remote.options(num_gpus=1 if use_gpu else 0)
     # Test all action spaces first.
     for a_name in action_spaces_to_test:
         o_name = default_observation_space
-        ray.get(_do_check_remote.remote(alg, config, a_name, o_name))
+        ray.get(do_check_remote.remote(alg, config, a_name, o_name))
 
     # Now test all observation spaces.
     for o_name in observation_spaces_to_test:
         a_name = default_action_space
-        ray.get(_do_check_remote.remote(alg, config, a_name, o_name))
+        ray.get(do_check_remote.remote(alg, config, a_name, o_name))

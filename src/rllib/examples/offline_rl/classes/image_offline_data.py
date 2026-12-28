@@ -1,15 +1,19 @@
+from __future__ import annotations
+
 import io
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from PIL import Image
 from ray import data
 
-from rllib.algorithms.algorithm_config import AlgorithmConfig
 from rllib.offline.offline_data import OfflineData
 from rllib.offline.offline_prelearner import OfflinePreLearner
 from rllib.utils.annotations import override
+
+if TYPE_CHECKING:
+    from rllib.algorithms.algorithm_config import AlgorithmConfig
 
 logger = logging.getLogger(__name__)
 

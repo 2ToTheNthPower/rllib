@@ -1,9 +1,10 @@
+from __future__ import annotations
+
 import pickle
 import socket
 import threading
 import time
 from collections import defaultdict
-from collections.abc import Collection
 from typing import TYPE_CHECKING
 
 import ray
@@ -39,10 +40,12 @@ from rllib.utils.metrics import (
     WEIGHTS_SEQ_NO,
 )
 from rllib.utils.metrics.metrics_logger import MetricsLogger
-from rllib.utils.typing import EpisodeID, StateDict
 
 if TYPE_CHECKING:
+    from collections.abc import Collection
+
     from rllib.algorithms.algorithm_config import AlgorithmConfig
+    from rllib.utils.typing import EpisodeID, StateDict
 
 torch, _ = try_import_torch()
 
@@ -66,7 +69,7 @@ class EnvRunnerServerForExternalInference(EnvRunner, Checkpointable):
     """
 
     @override(EnvRunner)
-    def __init__(self, *, config: "AlgorithmConfig", **kwargs):
+    def __init__(self, *, config: AlgorithmConfig, **kwargs):
         """Initializes an EnvRunnerServerForExternalInference instance.
 
         Args:

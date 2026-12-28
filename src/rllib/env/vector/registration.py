@@ -1,13 +1,17 @@
+from __future__ import annotations
+
 import copy
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import gymnasium as gym
 from gymnasium.envs.registration import VectorizeMode
 
-from rllib.env.multi_agent_env import MultiAgentEnv
 from rllib.env.vector.sync_vector_multi_agent_env import SyncVectorMultiAgentEnv
-from rllib.env.vector.vector_multi_agent_env import VectorMultiAgentEnv
+
+if TYPE_CHECKING:
+    from rllib.env.multi_agent_env import MultiAgentEnv
+    from rllib.env.vector.vector_multi_agent_env import VectorMultiAgentEnv
 
 logger = logging.getLogger(__name__)
 

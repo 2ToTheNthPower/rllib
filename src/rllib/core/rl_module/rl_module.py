@@ -1,11 +1,11 @@
+from __future__ import annotations
+
 import abc
 import dataclasses
 import logging
-from collections.abc import Collection
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, Optional
+from typing import TYPE_CHECKING, Any
 
-import gymnasium as gym
 from ray._common.deprecation import (
     DEPRECATED_VALUE,
     Deprecated,
@@ -14,8 +14,6 @@ from ray._common.deprecation import (
 from ray.util.annotations import PublicAPI
 
 from rllib.core import DEFAULT_MODULE_ID
-from rllib.core.distribution.distribution import Distribution
-from rllib.core.rl_module.default_model_config import DefaultModelConfig
 from rllib.utils.annotations import (
     OverrideToImplementCustomLogic,
     override,
@@ -28,14 +26,20 @@ from rllib.utils.serialization import (
     gym_space_to_dict,
     serialize_type,
 )
-from rllib.utils.typing import StateDict
 
 if TYPE_CHECKING:
+    from collections.abc import Collection
+
+    import gymnasium as gym
+
+    from rllib.core.distribution.distribution import Distribution
     from rllib.core.models.catalog import Catalog
+    from rllib.core.rl_module.default_model_config import DefaultModelConfig
     from rllib.core.rl_module.multi_rl_module import (
         MultiRLModule,
         MultiRLModuleSpec,
     )
+    from rllib.utils.typing import StateDict
 
 logger = logging.getLogger("rllib")
 torch, _ = try_import_torch()
@@ -72,13 +76,13 @@ class RLModuleSpec:
             https://docs.ray.io/en/latest/rllib/rl-modules.html#checkpointing-rlmodules
     """
 
-    module_class: type["RLModule"] | None = None
+    module_class: type[RLModule] | None = None
     observation_space: gym.Space | None = None
     action_space: gym.Space | None = None
     inference_only: bool = False
     learner_only: bool = False
     model_config: dict[str, Any] | DefaultModelConfig | None = None
-    catalog_class: type["Catalog"] | None = None
+    catalog_class: type[Catalog] | None = None
     load_state_path: str | None = None
 
     # Deprecated field.
@@ -92,7 +96,7 @@ class RLModuleSpec:
                 error=True,
             )
 
-    def build(self) -> "RLModule":
+    def build(self) -> RLModule:
         """Builds the RLModule from this spec.
 
         Returns:
@@ -123,7 +127,7 @@ class RLModuleSpec:
         return module
 
     @classmethod
-    def from_module(cls, module: "RLModule") -> "RLModuleSpec":
+    def from_module(cls, module: RLModule) -> RLModuleSpec:
         """Creates an RLModuleSpec from an existing RLModule.
 
         Args:
@@ -184,7 +188,7 @@ class RLModuleSpec:
         }
 
     @classmethod
-    def from_dict(cls, d: dict[str, Any]) -> "RLModuleSpec":
+    def from_dict(cls, d: dict[str, Any]) -> RLModuleSpec:
         """Returns a single agent RLModule spec from a serialized representation.
 
         Args:
@@ -221,7 +225,7 @@ class RLModuleSpec:
             )
         return spec
 
-    def update(self, other: "RLModuleSpec", override: bool = True) -> None:
+    def update(self, other: RLModuleSpec, override: bool = True) -> None:
         """Updates this spec with the given other spec. Works like dict.update().
 
         Args:
@@ -253,7 +257,7 @@ class RLModuleSpec:
             self.catalog_class = self.catalog_class or other.catalog_class
             self.load_state_path = self.load_state_path or other.load_state_path
 
-    def as_multi_rl_module_spec(self) -> "MultiRLModuleSpec":
+    def as_multi_rl_module_spec(self) -> MultiRLModuleSpec:
         """Returns a MultiRLModuleSpec (`self` under DEFAULT_MODULE_ID key).
 
         Returns:
@@ -451,7 +455,7 @@ class RLModule(Checkpointable, abc.ABC):
         inference_only: bool | None = None,
         learner_only: bool = False,
         model_config: dict | DefaultModelConfig | None = None,
-        catalog_class: type["Catalog"] | None = None,
+        catalog_class: type[Catalog] | None = None,
         **kwargs,
     ):
         # TODO (sven): Deprecate Catalog and replace with utility functions to create
@@ -798,7 +802,7 @@ class RLModule(Checkpointable, abc.ABC):
             },  # **kwargs
         )
 
-    def as_multi_rl_module(self) -> "MultiRLModule":
+    def as_multi_rl_module(self) -> MultiRLModule:
         """Returns a multi-agent wrapper around this module.
 
         Returns:
@@ -813,7 +817,7 @@ class RLModule(Checkpointable, abc.ABC):
         )
         return multi_rl_module
 
-    def unwrapped(self) -> "RLModule":
+    def unwrapped(self) -> RLModule:
         """Returns the underlying module if this module is a wrapper.
 
         An example of a wrapped is the TorchDDPRLModule class, which wraps
@@ -866,9 +870,9 @@ class RLModuleConfig:
     inference_only: bool = False
     learner_only: bool = False
     model_config_dict: dict[str, Any] = field(default_factory=dict)
-    catalog_class: type["Catalog"] = None
+    catalog_class: type[Catalog] = None
 
-    def get_catalog(self) -> Optional["Catalog"]:
+    def get_catalog(self) -> Catalog | None:
         if self.catalog_class is not None:
             return self.catalog_class(
                 observation_space=self.observation_space,

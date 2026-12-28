@@ -1,3 +1,7 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import gymnasium as gym
 import numpy as np
 from gymnasium.spaces import Box, Discrete
@@ -8,7 +12,9 @@ from rllib.utils import tree
 from rllib.utils.annotations import override
 from rllib.utils.framework import try_import_torch
 from rllib.utils.spaces.simplex import Simplex
-from rllib.utils.typing import ModelConfigDict, TensorStructType, TensorType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import ModelConfigDict, TensorStructType, TensorType
 
 torch, nn = try_import_torch()
 

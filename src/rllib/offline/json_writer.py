@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import json
 import logging
 import os
@@ -12,7 +14,7 @@ try:
 except ImportError:
     smart_open = None
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ray.air._internal.json import SafeFallbackEncoder
 
@@ -21,7 +23,9 @@ from rllib.offline.output_writer import OutputWriter
 from rllib.policy.sample_batch import MultiAgentBatch
 from rllib.utils.annotations import PublicAPI, override
 from rllib.utils.compression import compression_supported, pack
-from rllib.utils.typing import FileType, SampleBatchType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import FileType, SampleBatchType
 
 logger = logging.getLogger(__name__)
 

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import contextlib
 import importlib
 import json
@@ -5,7 +7,7 @@ import os
 import re
 from copy import deepcopy
 from functools import partial
-from typing import TYPE_CHECKING, Any, Optional
+from typing import TYPE_CHECKING, Any
 
 import yaml
 
@@ -17,7 +19,7 @@ if TYPE_CHECKING:
 
 
 @DeveloperAPI
-def from_config(cls: Any, config: Optional["FromConfigSpec"] = None, **kwargs) -> Any:
+def from_config(cls: Any, config: FromConfigSpec | None = None, **kwargs) -> Any:
     """Uses the given config to create an object.
 
     If `config` is a dict, an optional "type" key can be used as a
@@ -200,7 +202,7 @@ def from_config(cls: Any, config: Optional["FromConfigSpec"] = None, **kwargs) -
         object_ = constructor(*ctor_args, **ctor_kwargs)
     # Catch attempts to construct from an abstract class and return None.
     except TypeError as e:
-        if re.match("Can't instantiate abstract class", e.args[0]):
+        if e.args[0].startswith("Can't instantiate abstract class"):
             return None
         raise  # Re-raise
     # No sanity check for fake (lambda)-"constructors".

@@ -10,15 +10,16 @@ Luo et al. 2020
 https://arxiv.org/pdf/1912.00167
 """
 
+from __future__ import annotations
+
 import logging
-from typing import Self
+from typing import TYPE_CHECKING, Self
 
 from ray._common.deprecation import DEPRECATED_VALUE, deprecation_warning
 
 from rllib.algorithms.algorithm_config import AlgorithmConfig, NotProvided
 from rllib.algorithms.impala.impala import IMPALA, IMPALAConfig
 from rllib.core.rl_module.rl_module import RLModuleSpec
-from rllib.policy.policy import Policy
 from rllib.utils.annotations import override
 from rllib.utils.metrics import (
     LAST_TARGET_UPDATE_TS,
@@ -27,6 +28,9 @@ from rllib.utils.metrics import (
     NUM_ENV_STEPS_SAMPLED,
     NUM_TARGET_UPDATES,
 )
+
+if TYPE_CHECKING:
+    from rllib.policy.policy import Policy
 
 logger = logging.getLogger(__name__)
 

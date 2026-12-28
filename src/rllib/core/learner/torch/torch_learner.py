@@ -1,7 +1,8 @@
+from __future__ import annotations
+
 import contextlib
 import logging
 from collections import defaultdict
-from collections.abc import Callable, Hashable, Sequence
 from typing import (
     TYPE_CHECKING,
     Any,
@@ -16,10 +17,6 @@ from rllib.core.learner.learner import LR_KEY, Learner, UpdatePlan
 from rllib.core.rl_module.multi_rl_module import (
     MultiRLModule,
     MultiRLModuleSpec,
-)
-from rllib.core.rl_module.rl_module import (
-    RLModule,
-    RLModuleSpec,
 )
 from rllib.core.rl_module.torch.torch_rl_module import (
     TorchCompileConfig,
@@ -42,18 +39,23 @@ from rllib.utils.metrics import (
 )
 from rllib.utils.numpy import convert_to_numpy
 from rllib.utils.torch_utils import convert_to_torch_tensor
-from rllib.utils.typing import (
-    ModuleID,
-    Optimizer,
-    Param,
-    ParamDict,
-    ShouldModuleBeUpdatedFn,
-    StateDict,
-    TensorType,
-)
 
 if TYPE_CHECKING:
-    from rllib.algorithms.algorithm_config import AlgorithmConfig
+    from collections.abc import Callable, Hashable, Sequence
+
+    from rllib.core.rl_module.rl_module import (
+        RLModule,
+        RLModuleSpec,
+    )
+    from rllib.utils.typing import (
+        ModuleID,
+        Optimizer,
+        Param,
+        ParamDict,
+        ShouldModuleBeUpdatedFn,
+        StateDict,
+        TensorType,
+    )
 
 torch, nn = try_import_torch()
 logger = logging.getLogger(__name__)
@@ -111,7 +113,7 @@ class TorchLearner(Learner):
     def configure_optimizers_for_module(
         self,
         module_id: ModuleID,
-        config: "AlgorithmConfig" = None,
+        config: AlgorithmConfig = None,
     ) -> None:
         module = self._module[module_id]
 
@@ -628,11 +630,9 @@ class TorchLearner(Learner):
                 for p in rlm.parameters():
                     n = p.numel()
                     if p.requires_grad:
-                        num_trainable_params[(mid, NUM_TRAINABLE_PARAMETERS)] += n
+                        num_trainable_params[mid, NUM_TRAINABLE_PARAMETERS] += n
                     else:
-                        num_non_trainable_params[
-                            (mid, NUM_NON_TRAINABLE_PARAMETERS)
-                        ] += n
+                        num_non_trainable_params[mid, NUM_NON_TRAINABLE_PARAMETERS] += n
 
         self.metrics.log_dict(
             {
@@ -667,9 +667,7 @@ class TorchLearner(Learner):
         self.metrics.log_dict(off_policyness, window=1)
 
     @override(Learner)
-    def _get_tensor_variable(
-        self, value, dtype=None, trainable=False
-    ) -> "torch.Tensor":
+    def _get_tensor_variable(self, value, dtype=None, trainable=False) -> torch.Tensor:
         tensor = torch.tensor(
             value,
             requires_grad=trainable,
@@ -689,13 +687,13 @@ class TorchLearner(Learner):
 
     @staticmethod
     @override(Learner)
-    def _get_optimizer_lr(optimizer: "torch.optim.Optimizer") -> float:
+    def _get_optimizer_lr(optimizer: torch.optim.Optimizer) -> float:
         for g in optimizer.param_groups:
             return g["lr"]
 
     @staticmethod
     @override(Learner)
-    def _set_optimizer_lr(optimizer: "torch.optim.Optimizer", lr: float) -> None:
+    def _set_optimizer_lr(optimizer: torch.optim.Optimizer, lr: float) -> None:
         for g in optimizer.param_groups:
             g["lr"] = lr
 

@@ -1,17 +1,22 @@
-from typing import Any
+from __future__ import annotations
 
-import gymnasium as gym
+from typing import TYPE_CHECKING, Any
+
 from ray.util.annotations import PublicAPI
 
 from rllib.connectors.connector_v2 import ConnectorV2
 from rllib.core import DEFAULT_MODULE_ID
 from rllib.core.columns import Columns
 from rllib.core.rl_module.multi_rl_module import MultiRLModule
-from rllib.core.rl_module.rl_module import RLModule
 from rllib.utils.annotations import override
 from rllib.utils.spaces.space_utils import BatchedNdArray
 from rllib.utils.spaces.space_utils import batch as batch_fn
-from rllib.utils.typing import EpisodeType
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+
+    from rllib.core.rl_module.rl_module import RLModule
+    from rllib.utils.typing import EpisodeType
 
 
 @PublicAPI(stability="alpha")
@@ -174,7 +179,7 @@ class BatchIndividualItems(ConnectorV2):
                 memorized_map_structure = []
                 list_to_be_batched = []
                 for (eps_id,) in column_data:
-                    items = column_data[(eps_id,)]
+                    items = column_data[eps_id,]
                     # Use extend instead of per-item append for better performance.
                     list_to_be_batched.extend(items)
                     # Only record structure for OBS column.

@@ -1,16 +1,13 @@
+from __future__ import annotations
+
 import math
-from collections.abc import Collection, Iterable
 from enum import Enum, StrEnum
 from typing import (
     TYPE_CHECKING,
 )
 
-import gymnasium as gym
-import numpy
 import ray
-from ray.data.iterator import DataIterator
 
-from rllib.connectors.env_to_module import EnvToModulePipeline
 from rllib.core import (
     ALL_MODULES,
     COMPONENT_ENV_TO_MODULE_CONNECTOR,
@@ -19,7 +16,6 @@ from rllib.core import (
     DEFAULT_MODULE_ID,
 )
 from rllib.core.columns import Columns
-from rllib.core.rl_module.multi_rl_module import MultiRLModuleSpec
 from rllib.env.single_agent_episode import SingleAgentEpisode
 from rllib.offline.offline_prelearner import OfflinePreLearner
 from rllib.policy.sample_batch import MultiAgentBatch
@@ -46,15 +42,23 @@ from rllib.utils.metrics import (
 from rllib.utils.minibatch_utils import MiniBatchRayDataIterator
 from rllib.utils.runners.runner import Runner
 from rllib.utils.torch_utils import convert_to_torch_tensor
-from rllib.utils.typing import (
-    DeviceType,
-    EpisodeID,
-    StateDict,
-    TensorType,
-)
 
 if TYPE_CHECKING:
+    from collections.abc import Collection, Iterable
+
+    import gymnasium as gym
+    import numpy
+    from ray.data.iterator import DataIterator
+
     from rllib.algorithms.algorithm_config import AlgorithmConfig
+    from rllib.connectors.env_to_module import EnvToModulePipeline
+    from rllib.core.rl_module.multi_rl_module import MultiRLModuleSpec
+    from rllib.utils.typing import (
+        DeviceType,
+        EpisodeID,
+        StateDict,
+        TensorType,
+    )
 
 torch, _ = try_import_torch()
 
@@ -232,7 +236,7 @@ class OfflinePolicyPreEvaluator(OfflinePreLearner):
 class OfflinePolicyEvaluationRunner(Runner, Checkpointable):
     def __init__(
         self,
-        config: "AlgorithmConfig",
+        config: AlgorithmConfig,
         module_spec: MultiRLModuleSpec | None = None,
         **kwargs,
     ):

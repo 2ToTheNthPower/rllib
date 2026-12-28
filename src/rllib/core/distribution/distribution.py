@@ -1,12 +1,16 @@
 """This is the next version of action distribution base class."""
 
-import abc
-from typing import Any
+from __future__ import annotations
 
-import gymnasium as gym
+import abc
+from typing import TYPE_CHECKING, Any
 
 from rllib.utils.annotations import ExperimentalAPI, override
-from rllib.utils.typing import TensorType, Union
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+
+    from rllib.utils.typing import TensorType
 
 
 @ExperimentalAPI
@@ -46,7 +50,7 @@ class Distribution(abc.ABC):
         sample_shape: tuple[int, ...] | None = None,
         return_logp: bool = False,
         **kwargs,
-    ) -> Union[TensorType, tuple[TensorType, TensorType]]:
+    ) -> TensorType | tuple[TensorType, TensorType]:
         """Draw a sample from the distribution.
 
         Args:
@@ -66,7 +70,7 @@ class Distribution(abc.ABC):
         sample_shape: tuple[int, ...] | None = None,
         return_logp: bool = False,
         **kwargs,
-    ) -> Union[TensorType, tuple[TensorType, TensorType]]:
+    ) -> TensorType | tuple[TensorType, TensorType]:
         """Draw a re-parameterized sample from the action distribution.
 
         If this method is implemented, we can take gradients of samples w.r.t. the
@@ -95,7 +99,7 @@ class Distribution(abc.ABC):
         """
 
     @abc.abstractmethod
-    def kl(self, other: "Distribution", **kwargs) -> TensorType:
+    def kl(self, other: Distribution, **kwargs) -> TensorType:
         """The KL-divergence between two distributions.
 
         Args:
@@ -133,7 +137,7 @@ class Distribution(abc.ABC):
         """
 
     @classmethod
-    def from_logits(cls, logits: TensorType, **kwargs) -> "Distribution":
+    def from_logits(cls, logits: TensorType, **kwargs) -> Distribution:
         """Creates a Distribution from logits.
 
         The caller does not need to have knowledge of the distribution class in order
@@ -188,8 +192,8 @@ class Distribution(abc.ABC):
 
     @classmethod
     def get_partial_dist_cls(
-        parent_cls: "Distribution", **partial_kwargs
-    ) -> "Distribution":
+        parent_cls: Distribution, **partial_kwargs
+    ) -> Distribution:
         """Returns a partial child of TorchMultiActionDistribution.
 
         This is useful if inputs needed to instantiate the Distribution from logits
@@ -226,7 +230,7 @@ class Distribution(abc.ABC):
                 cls,
                 logits: TensorType,
                 **kwargs,
-            ) -> "DistributionPartial":
+            ) -> DistributionPartial:
                 merged_kwargs = cls._merge_kwargs(**kwargs)
                 distribution = parent_cls.from_logits(logits, **merged_kwargs)
                 # Replace the class of the returned distribution with this partial
@@ -240,7 +244,7 @@ class Distribution(abc.ABC):
 
         return DistributionPartial
 
-    def to_deterministic(self) -> "Distribution":
+    def to_deterministic(self) -> Distribution:
         """Returns a deterministic equivalent for this distribution.
 
         Specifically, the deterministic equivalent for a Categorical distribution is a

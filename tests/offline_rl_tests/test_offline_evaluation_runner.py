@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import unittest
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -149,7 +151,7 @@ class TestOfflineEvaluationRunner(unittest.TestCase):
         def _compute_loss_for_module(
             runner: OfflineEvaluationRunner,
             module_id: ModuleID,
-            config: "AlgorithmConfig",
+            config: AlgorithmConfig,
             batch: dict[str, Any],
             fwd_out: dict[str, TensorType],
         ):

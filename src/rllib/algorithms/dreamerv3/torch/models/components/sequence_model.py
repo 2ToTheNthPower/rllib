@@ -3,7 +3,9 @@ D. Hafner, J. Pasukonis, J. Ba, T. Lillicrap
 https://arxiv.org/pdf/2301.04104v1.pdf.
 """
 
-import gymnasium as gym
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 from rllib.algorithms.dreamerv3.torch.models.components import (
     dreamerv3_normal_initializer,
@@ -11,6 +13,9 @@ from rllib.algorithms.dreamerv3.torch.models.components import (
 from rllib.algorithms.dreamerv3.torch.models.components.mlp import MLP
 from rllib.algorithms.dreamerv3.utils import get_dense_hidden_units, get_gru_units
 from rllib.utils.framework import try_import_torch
+
+if TYPE_CHECKING:
+    import gymnasium as gym
 
 torch, nn = try_import_torch()
 
@@ -79,8 +84,8 @@ class SequenceModel(nn.Module):
         self.gru_unit = DreamerV3GRU(input_size=gru_input_size, cell_size=num_gru_units)
 
     def forward(
-        self, a: "torch.Tensor", h: "torch.Tensor", z: "torch.Tensor"
-    ) -> "torch.Tensor":
+        self, a: torch.Tensor, h: torch.Tensor, z: torch.Tensor
+    ) -> torch.Tensor:
         """Performs a forward pass through the sequence model (computing ht+1).
 
         Args:

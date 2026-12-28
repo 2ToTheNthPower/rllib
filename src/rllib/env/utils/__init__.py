@@ -1,14 +1,18 @@
+from __future__ import annotations
+
 import logging
-from typing import Type, Union
+from typing import TYPE_CHECKING
 
 import gymnasium as gym
 from ray.util.annotations import PublicAPI
 
-from rllib.env.env_context import EnvContext
 from rllib.utils.error import (
     ERR_MSG_INVALID_ENV_DESCRIPTOR,
     EnvError,
 )
+
+if TYPE_CHECKING:
+    from rllib.env.env_context import EnvContext
 
 logger = logging.getLogger(__name__)
 

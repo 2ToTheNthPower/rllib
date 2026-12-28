@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import copy
 import importlib.util
 import logging
@@ -6,16 +8,13 @@ import platform
 import socket
 import threading
 from collections import defaultdict
-from collections.abc import Callable, Collection
 from types import FunctionType
 from typing import (
     TYPE_CHECKING,
     Any,
-    Optional,
 )
 
 import ray
-from gymnasium.spaces import Space
 from ray import ObjectRef
 from ray import cloudpickle as pickle
 from ray.tune.registry import registry_contains_input, registry_get_input
@@ -28,17 +27,14 @@ from rllib.connectors.util import (
     maybe_get_filters_for_syncing,
 )
 from rllib.core.rl_module import validate_module_id
-from rllib.core.rl_module.rl_module import RLModuleSpec
 from rllib.env.base_env import BaseEnv, convert_to_base_env
 from rllib.env.env_context import EnvContext
 from rllib.env.env_runner import EnvRunner
 from rllib.env.external_multi_agent_env import ExternalMultiAgentEnv
 from rllib.env.multi_agent_env import MultiAgentEnv
 from rllib.env.wrappers.atari_wrappers import is_atari, wrap_deepmind
-from rllib.evaluation.metrics import RolloutMetrics
 from rllib.evaluation.sampler import SyncSampler
 from rllib.models import ModelCatalog
-from rllib.models.preprocessors import Preprocessor
 from rllib.offline import (
     D4RLReader,
     DatasetReader,
@@ -78,23 +74,30 @@ from rllib.utils.tf_utils import (
 from rllib.utils.tf_utils import (
     get_tf_eager_cls_if_necessary,
 )
-from rllib.utils.typing import (
-    AgentID,
-    EnvCreator,
-    EnvType,
-    ModelGradients,
-    ModelWeights,
-    MultiAgentPolicyConfigDict,
-    PartialAlgorithmConfigDict,
-    PolicyID,
-    PolicyState,
-    SampleBatchType,
-    T,
-)
 
 if TYPE_CHECKING:
+    from collections.abc import Callable, Collection
+
+    from gymnasium.spaces import Space
+
     from rllib.algorithms.algorithm_config import AlgorithmConfig
     from rllib.callbacks.callbacks import RLlibCallback
+    from rllib.core.rl_module.rl_module import RLModuleSpec
+    from rllib.evaluation.metrics import RolloutMetrics
+    from rllib.models.preprocessors import Preprocessor
+    from rllib.utils.typing import (
+        AgentID,
+        EnvCreator,
+        EnvType,
+        ModelGradients,
+        ModelWeights,
+        MultiAgentPolicyConfigDict,
+        PartialAlgorithmConfigDict,
+        PolicyID,
+        PolicyState,
+        SampleBatchType,
+        T,
+    )
 
 tf1, tf, tfv = try_import_tf()
 torch, _ = try_import_torch()
@@ -104,11 +107,11 @@ logger = logging.getLogger(__name__)
 # Handle to the current rollout worker, which will be set to the most recently
 # created RolloutWorker in this process. This can be helpful to access in
 # custom env or policy classes for debugging or advanced use cases.
-_global_worker: Optional["RolloutWorker"] = None
+_global_worker: RolloutWorker | None = None
 
 
 @OldAPIStack
-def get_global_worker() -> "RolloutWorker":
+def get_global_worker() -> RolloutWorker:
     """Returns a handle to the active rollout worker in this process."""
     global _global_worker
     return _global_worker
@@ -228,7 +231,7 @@ class RolloutWorker(ParallelIteratorWorker, EnvRunner):
         *,
         env_creator: EnvCreator,
         validate_env: Callable[[EnvType, EnvContext], None] | None = None,
-        config: Optional["AlgorithmConfig"] = None,
+        config: AlgorithmConfig | None = None,
         worker_index: int = 0,
         num_workers: int | None = None,
         recreated_worker: bool = False,

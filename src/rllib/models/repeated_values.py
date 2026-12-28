@@ -1,5 +1,11 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from rllib.utils.annotations import OldAPIStack
-from rllib.utils.typing import TensorStructType, TensorType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import TensorStructType, TensorType
 
 
 @OldAPIStack

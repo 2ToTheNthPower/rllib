@@ -1,23 +1,30 @@
+from __future__ import annotations
+
 import abc
 import inspect
 from collections import defaultdict
-from collections.abc import Callable, Collection, Iterator
 from typing import (
+    TYPE_CHECKING,
     Any,
 )
 
-import gymnasium as gym
 import numpy as np
 from ray.util.annotations import PublicAPI
 
-from rllib.core.rl_module.rl_module import RLModule
 from rllib.env.single_agent_episode import SingleAgentEpisode
 from rllib.utils import force_list, tree
 from rllib.utils.annotations import OverrideToImplementCustomLogic, override
 from rllib.utils.checkpoints import Checkpointable
-from rllib.utils.metrics.metrics_logger import MetricsLogger
 from rllib.utils.spaces.space_utils import BatchedNdArray
-from rllib.utils.typing import AgentID, EpisodeType, ModuleID, StateDict
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Collection, Iterator
+
+    import gymnasium as gym
+
+    from rllib.core.rl_module.rl_module import RLModule
+    from rllib.utils.metrics.metrics_logger import MetricsLogger
+    from rllib.utils.typing import AgentID, EpisodeType, ModuleID, StateDict
 
 
 @PublicAPI(stability="alpha")

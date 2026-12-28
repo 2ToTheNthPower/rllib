@@ -1,5 +1,8 @@
 # @OldAPIStack
+from __future__ import annotations
+
 import random
+from typing import TYPE_CHECKING
 
 import numpy as np
 from gymnasium.spaces import Box
@@ -8,7 +11,9 @@ from rllib.policy.policy import Policy
 from rllib.policy.sample_batch import SampleBatch
 from rllib.utils import tree
 from rllib.utils.annotations import override
-from rllib.utils.typing import ModelWeights, TensorStructType, TensorType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import ModelWeights, TensorStructType, TensorType
 
 
 class RandomPolicy(Policy):

@@ -1,6 +1,8 @@
+from __future__ import annotations
+
 import logging
 from collections import defaultdict
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ray.util.timer import _Timer
 
@@ -12,7 +14,9 @@ from rllib.connectors.connector import (
 )
 from rllib.connectors.registry import get_connector, register_connector
 from rllib.utils.annotations import OldAPIStack
-from rllib.utils.typing import ActionConnectorDataType, AgentConnectorDataType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import ActionConnectorDataType, AgentConnectorDataType
 
 logger = logging.getLogger(__name__)
 

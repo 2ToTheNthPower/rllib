@@ -3,6 +3,8 @@ D. Hafner, J. Pasukonis, J. Ba, T. Lillicrap
 https://arxiv.org/pdf/2301.04104v1.pdf.
 """
 
+from __future__ import annotations
+
 from rllib.algorithms.dreamerv3.torch.models.components import (
     representation_layer,
 )
@@ -59,7 +61,7 @@ class DynamicsPredictor(nn.Module):
             num_classes_per_categorical=num_classes_per_categorical,
         )
 
-    def forward(self, h: "torch.Tensor", return_z_probs: bool = False):
+    def forward(self, h: torch.Tensor, return_z_probs: bool = False):
         """Performs a forward pass through the dynamics (or "prior") network.
 
         Args:

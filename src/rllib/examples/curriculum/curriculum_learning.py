@@ -55,12 +55,14 @@ Policy NOT using the curriculum (trying to solve the hardest task right away):
 [DOES NOT LEARN AT ALL]
 """
 
+from __future__ import annotations
+
 from functools import partial
+from typing import TYPE_CHECKING
 
 from ray.tune.registry import get_trainable_cls
 from ray.tune.result import TRAINING_ITERATION
 
-from rllib.algorithms.algorithm import Algorithm
 from rllib.callbacks.callbacks import RLlibCallback
 from rllib.connectors.env_to_module import FlattenObservations
 from rllib.core.rl_module.default_model_config import DefaultModelConfig
@@ -73,7 +75,10 @@ from rllib.utils.metrics import (
     EPISODE_RETURN_MEAN,
     NUM_ENV_STEPS_SAMPLED_LIFETIME,
 )
-from rllib.utils.metrics.metrics_logger import MetricsLogger
+
+if TYPE_CHECKING:
+    from rllib.algorithms.algorithm import Algorithm
+    from rllib.utils.metrics.metrics_logger import MetricsLogger
 
 parser = add_rllib_example_script_args(
     default_iters=1_000,

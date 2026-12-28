@@ -264,8 +264,8 @@ class GPT(nn.Module):
         )
 
         if attention_masks is not None:
-            _B, _T = attention_masks.size()
-            assert _B == B and _T == T
+            B_, T_ = attention_masks.size()
+            assert B_ == B and T_ == T
             # We create a 3D attention mask from a 2D tensor mask.
             # Sizes are [batch_size, 1, 1, to_seq_len]
             # So we can broadcast to

@@ -1,9 +1,15 @@
-import gymnasium as gym
-import numpy as np
+from __future__ import annotations
 
-from rllib.models.modelv2 import ModelV2
+from typing import TYPE_CHECKING
+
 from rllib.utils.annotations import OldAPIStack
-from rllib.utils.typing import List, ModelConfigDict, TensorType, Union
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+    import numpy as np
+
+    from rllib.models.modelv2 import ModelV2
+    from rllib.utils.typing import ModelConfigDict, TensorType
 
 
 @OldAPIStack
@@ -15,7 +21,7 @@ class ActionDistribution:
         model (ModelV2): reference to model producing the inputs.
     """
 
-    def __init__(self, inputs: List[TensorType], model: ModelV2):
+    def __init__(self, inputs: list[TensorType], model: ModelV2):
         """Initializes an ActionDist object.
 
         Args:
@@ -47,7 +53,7 @@ class ActionDistribution:
         """The log-likelihood of the action distribution."""
         raise NotImplementedError
 
-    def kl(self, other: "ActionDistribution") -> TensorType:
+    def kl(self, other: ActionDistribution) -> TensorType:
         """The KL-divergence between two action distributions."""
         raise NotImplementedError
 
@@ -55,7 +61,7 @@ class ActionDistribution:
         """The entropy of the action distribution."""
         raise NotImplementedError
 
-    def multi_kl(self, other: "ActionDistribution") -> TensorType:
+    def multi_kl(self, other: ActionDistribution) -> TensorType:
         """The KL-divergence between two action distributions.
 
         This differs from kl() in that it can return an array for
@@ -75,7 +81,7 @@ class ActionDistribution:
     @OldAPIStack
     def required_model_output_shape(
         action_space: gym.Space, model_config: ModelConfigDict
-    ) -> Union[int, np.ndarray]:
+    ) -> int | np.ndarray:
         """Returns the required shape of an input parameter tensor for a
         particular action space and an optional dict of distribution-specific
         options.

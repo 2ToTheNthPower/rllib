@@ -1,15 +1,20 @@
-import abc
-from typing import Any
+from __future__ import annotations
 
-import gymnasium as gym
+import abc
+from typing import TYPE_CHECKING, Any
+
 from ray.util.annotations import PublicAPI
 
 from rllib.connectors.connector_v2 import ConnectorV2
-from rllib.core.rl_module.rl_module import RLModule
-from rllib.env.multi_agent_episode import MultiAgentEpisode
-from rllib.env.single_agent_episode import SingleAgentEpisode
 from rllib.utils.annotations import override
-from rllib.utils.typing import AgentID, EpisodeType
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+
+    from rllib.core.rl_module.rl_module import RLModule
+    from rllib.env.multi_agent_episode import MultiAgentEpisode
+    from rllib.env.single_agent_episode import SingleAgentEpisode
+    from rllib.utils.typing import AgentID, EpisodeType
 
 
 @PublicAPI(stability="alpha")

@@ -1,11 +1,16 @@
+from __future__ import annotations
+
 import logging
 import platform
 from collections import defaultdict, deque
-from collections.abc import Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import ray
-from ray.actor import ActorClass, ActorHandle
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from ray.actor import ActorClass, ActorHandle
 
 logger = logging.getLogger(__name__)
 

@@ -1,19 +1,21 @@
-from typing import TYPE_CHECKING, Any, Optional
+from __future__ import annotations
 
-import gymnasium as gym
+from typing import TYPE_CHECKING, Any
+
 from ray.util.annotations import PublicAPI
 
 from rllib.connectors.connector_v2 import ConnectorV2
 from rllib.core import DEFAULT_MODULE_ID
 from rllib.core.columns import Columns
 from rllib.core.rl_module.multi_rl_module import MultiRLModule
-from rllib.core.rl_module.rl_module import RLModule
 from rllib.utils.annotations import override
 from rllib.utils.torch_utils import convert_to_torch_tensor
-from rllib.utils.typing import EpisodeType
 
 if TYPE_CHECKING:
-    from rllib.utils.typing import DeviceType
+    import gymnasium as gym
+
+    from rllib.core.rl_module.rl_module import RLModule
+    from rllib.utils.typing import DeviceType, EpisodeType
 
 
 @PublicAPI(stability="alpha")
@@ -62,7 +64,7 @@ class NumpyToTensor(ConnectorV2):
         input_action_space: gym.Space | None = None,
         *,
         pin_memory: bool = False,
-        device: Optional["DeviceType"] = None,
+        device: DeviceType | None = None,
         **kwargs,
     ):
         """Initializes a NumpyToTensor instance.

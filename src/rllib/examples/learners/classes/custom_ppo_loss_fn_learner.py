@@ -1,10 +1,14 @@
-from typing import Any
+from __future__ import annotations
 
-from rllib.algorithms.ppo import PPOConfig
+from typing import TYPE_CHECKING, Any
+
 from rllib.algorithms.ppo.torch.ppo_torch_learner import PPOTorchLearner
 from rllib.utils.annotations import override
 from rllib.utils.framework import try_import_torch
-from rllib.utils.typing import ModuleID, TensorType
+
+if TYPE_CHECKING:
+    from rllib.algorithms.ppo import PPOConfig
+    from rllib.utils.typing import ModuleID, TensorType
 
 torch, _ = try_import_torch()
 

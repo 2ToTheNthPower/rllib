@@ -3,6 +3,10 @@
 TQC uses distributional critics with quantile regression.
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from ray.util.annotations import DeveloperAPI
 
 from rllib.core.learner.utils import make_target_network
@@ -11,7 +15,9 @@ from rllib.core.rl_module.rl_module import RLModule
 from rllib.utils.annotations import (
     override,
 )
-from rllib.utils.typing import NetworkType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import NetworkType
 
 
 @DeveloperAPI

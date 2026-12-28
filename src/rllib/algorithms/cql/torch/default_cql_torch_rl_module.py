@@ -1,4 +1,6 @@
-from typing import Any
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 from rllib.algorithms.sac.sac_catalog import SACCatalog
 from rllib.algorithms.sac.sac_learner import (
@@ -13,7 +15,9 @@ from rllib.core.models.base import ENCODER_OUT
 from rllib.utils import tree
 from rllib.utils.annotations import override
 from rllib.utils.framework import try_import_torch
-from rllib.utils.typing import TensorType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import TensorType
 
 torch, nn = try_import_torch()
 

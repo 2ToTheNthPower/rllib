@@ -1,11 +1,17 @@
-import gymnasium as gym
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 from rllib.models.tf.misc import normc_initializer
 from rllib.models.tf.tf_modelv2 import TFModelV2
 from rllib.models.utils import get_activation_fn, get_filter_config
 from rllib.utils.annotations import OldAPIStack
 from rllib.utils.framework import try_import_tf
-from rllib.utils.typing import ModelConfigDict, TensorType
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+
+    from rllib.utils.typing import ModelConfigDict, TensorType
 
 tf1, tf, tfv = try_import_tf()
 

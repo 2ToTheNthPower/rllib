@@ -1,8 +1,13 @@
+from __future__ import annotations
+
 import random
+from typing import TYPE_CHECKING
 
 from rllib.utils.annotations import OldAPIStack
 from rllib.utils.replay_buffers.replay_buffer import warn_replay_capacity
-from rllib.utils.typing import SampleBatchType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import SampleBatchType
 
 
 @OldAPIStack

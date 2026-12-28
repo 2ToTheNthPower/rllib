@@ -53,7 +53,9 @@ import random
 import gymnasium as gym
 import numpy as np
 from gymnasium.spaces import Box, Discrete
-from ray.tune.registry import get_trainable_cls, register_env  # noqa
+from ray.tune.registry import (
+    get_trainable_cls,
+)
 
 # ws-template-imports-end
 from rllib.examples.utils import (

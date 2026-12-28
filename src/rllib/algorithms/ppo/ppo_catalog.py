@@ -1,7 +1,8 @@
 # __sphinx_doc_begin__
-import gymnasium as gym
+from __future__ import annotations
 
-from rllib.core.models.base import ActorCriticEncoder, Encoder, Model
+from typing import TYPE_CHECKING
+
 from rllib.core.models.catalog import Catalog
 from rllib.core.models.configs import (
     ActorCriticEncoderConfig,
@@ -10,6 +11,11 @@ from rllib.core.models.configs import (
 )
 from rllib.utils import override
 from rllib.utils.annotations import OverrideToImplementCustomLogic
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+
+    from rllib.core.models.base import ActorCriticEncoder, Encoder, Model
 
 
 def _check_if_diag_gaussian(action_distribution_cls, framework, no_error=False):

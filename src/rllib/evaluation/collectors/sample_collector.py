@@ -1,15 +1,17 @@
+from __future__ import annotations
+
 import logging
 from abc import ABCMeta, abstractmethod
 from typing import TYPE_CHECKING
 
-from rllib.policy.policy_map import PolicyMap
-from rllib.policy.sample_batch import MultiAgentBatch, SampleBatch
 from rllib.utils.annotations import OldAPIStack
-from rllib.utils.typing import AgentID, EnvID, EpisodeID, PolicyID, TensorType
 
 if TYPE_CHECKING:
     from rllib.callbacks.callbacks import RLlibCallback
     from rllib.evaluation.episode_v2 import EpisodeV2
+    from rllib.policy.policy_map import PolicyMap
+    from rllib.policy.sample_batch import MultiAgentBatch, SampleBatch
+    from rllib.utils.typing import AgentID, EnvID, EpisodeID, PolicyID, TensorType
 
 logger = logging.getLogger(__name__)
 
@@ -33,7 +35,7 @@ class SampleCollector(metaclass=ABCMeta):
     def __init__(self,
                  policy_map: PolicyMap,
                  clip_rewards: bool | float,
-                 callbacks: "RLlibCallback",
+                 callbacks: RLlibCallback,
                  multiple_episodes_in_batch: bool = True,
                  rollout_fragment_length: int = 200,
                  count_steps_by: str = "env_steps"):
@@ -64,7 +66,7 @@ class SampleCollector(metaclass=ABCMeta):
     def add_init_obs(
         self,
         *,
-        episode: "EpisodeV2",
+        episode: EpisodeV2,
         agent_id: AgentID,
         policy_id: PolicyID,
         init_obs: TensorType,
@@ -160,7 +162,7 @@ class SampleCollector(metaclass=ABCMeta):
         raise NotImplementedError
 
     @abstractmethod
-    def episode_step(self, episode: "EpisodeV2") -> None:
+    def episode_step(self, episode: EpisodeV2) -> None:
         """Increases the episode step counter (across all agents) by one.
 
         Args:
@@ -238,7 +240,7 @@ class SampleCollector(metaclass=ABCMeta):
     @abstractmethod
     def postprocess_episode(
         self,
-        episode: "EpisodeV2",
+        episode: EpisodeV2,
         is_done: bool = False,
         check_dones: bool = False,
         build: bool = False,

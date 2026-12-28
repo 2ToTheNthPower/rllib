@@ -1,5 +1,4 @@
-from rllib.core import ALL_MODULES  # noqa
-
+from rllib.core import ALL_MODULES
 
 # Algorithm ResultDict keys.
 AGGREGATOR_ACTOR_RESULTS = "aggregator_actors"

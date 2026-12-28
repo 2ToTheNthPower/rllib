@@ -26,7 +26,7 @@ class TestCheckpointable(unittest.TestCase):
         # Get the directory of the current script
         old_checkpoints_dir = Path(__file__).parent.resolve() / "old_checkpoints"
 
-        from rllib.utils.tests.old_checkpoints.current_config import (
+        from tests.util_tests.old_checkpoints.current_config import (
             config as current_config,
         )
 

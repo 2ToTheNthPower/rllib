@@ -1,4 +1,4 @@
-from typing import Union
+from __future__ import annotations
 
 from rllib.utils.framework import try_import_torch
 
@@ -6,7 +6,7 @@ torch, nn = try_import_torch()
 
 
 def make_time_major(
-    tensor: Union["torch.Tensor", list["torch.Tensor"]],
+    tensor: torch.Tensor | list[torch.Tensor],
     *,
     trajectory_len: int | None = None,
     recurrent_seq_len: int | None = None,
@@ -28,8 +28,8 @@ def make_time_major(
     """
     if isinstance(tensor, (list, tuple)):
         return [
-            make_time_major(_tensor, trajectory_len, recurrent_seq_len)
-            for _tensor in tensor
+            make_time_major(tensor_, trajectory_len, recurrent_seq_len)
+            for tensor_ in tensor
         ]
 
     assert trajectory_len is not None or recurrent_seq_len is not None, (
@@ -72,14 +72,14 @@ def make_time_major(
 
 def vtrace_torch(
     *,
-    target_action_log_probs: "torch.Tensor",
-    behaviour_action_log_probs: "torch.Tensor",
-    discounts: "torch.Tensor",
-    rewards: "torch.Tensor",
-    values: "torch.Tensor",
-    bootstrap_values: "torch.Tensor",
-    clip_rho_threshold: Union[float, "torch.Tensor"] = 1.0,
-    clip_pg_rho_threshold: Union[float, "torch.Tensor"] = 1.0,
+    target_action_log_probs: torch.Tensor,
+    behaviour_action_log_probs: torch.Tensor,
+    discounts: torch.Tensor,
+    rewards: torch.Tensor,
+    values: torch.Tensor,
+    bootstrap_values: torch.Tensor,
+    clip_rho_threshold: float | torch.Tensor = 1.0,
+    clip_pg_rho_threshold: float | torch.Tensor = 1.0,
 ):
     r"""V-trace for softmax policies implemented with torch.
 

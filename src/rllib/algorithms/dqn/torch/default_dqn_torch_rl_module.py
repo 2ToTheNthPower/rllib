@@ -1,3 +1,7 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from ray.util.annotations import DeveloperAPI
 
 from rllib.algorithms.dqn.default_dqn_rl_module import (
@@ -19,7 +23,9 @@ from rllib.core.rl_module.torch.torch_rl_module import TorchRLModule
 from rllib.utils import tree
 from rllib.utils.annotations import override
 from rllib.utils.framework import try_import_torch
-from rllib.utils.typing import TensorStructType, TensorType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import TensorStructType, TensorType
 
 torch, nn = try_import_torch()
 

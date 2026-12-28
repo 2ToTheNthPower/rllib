@@ -1,15 +1,19 @@
-import logging
-from collections.abc import Callable
-from typing import TYPE_CHECKING, Any, Optional
+from __future__ import annotations
 
-import gymnasium as gym
+import logging
+from typing import TYPE_CHECKING, Any
+
 import ray
 
 from rllib.utils.annotations import OldAPIStack
-from rllib.utils.typing import AgentID, EnvID, EnvType, MultiEnvDict
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    import gymnasium as gym
+
     from rllib.evaluation.rollout_worker import RolloutWorker
+    from rllib.utils.typing import AgentID, EnvID, EnvType, MultiEnvDict
 
 ASYNC_RESET_RETURN = "async_reset_return"
 
@@ -93,7 +97,7 @@ class BaseEnv:
         remote_envs: bool = False,
         remote_env_batch_wait_ms: int = 0,
         restart_failed_sub_environments: bool = False,
-    ) -> "BaseEnv":
+    ) -> BaseEnv:
         """Converts an RLlib-supported env into a BaseEnv object.
 
         Supported types for the `env` arg are gym.Env, BaseEnv,
@@ -298,7 +302,7 @@ _DUMMY_AGENT_ID = "agent0"
 
 @OldAPIStack
 def with_dummy_agent_id(
-    env_id_to_values: dict[EnvID, Any], dummy_id: "AgentID" = _DUMMY_AGENT_ID
+    env_id_to_values: dict[EnvID, Any], dummy_id: AgentID = _DUMMY_AGENT_ID
 ) -> MultiEnvDict:
     ret = {}
     for env_id, value in env_id_to_values.items():
@@ -316,9 +320,9 @@ def convert_to_base_env(
     num_envs: int = 1,
     remote_envs: bool = False,
     remote_env_batch_wait_ms: int = 0,
-    worker: Optional["RolloutWorker"] = None,
+    worker: RolloutWorker | None = None,
     restart_failed_sub_environments: bool = False,
-) -> "BaseEnv":
+) -> BaseEnv:
     """Converts an RLlib-supported env into a BaseEnv object.
 
     Supported types for the `env` arg are gym.Env, BaseEnv,

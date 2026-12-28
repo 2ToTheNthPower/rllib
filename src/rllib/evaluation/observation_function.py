@@ -1,14 +1,15 @@
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
-from rllib.env import BaseEnv
-from rllib.evaluation import RolloutWorker
-from rllib.policy import Policy
 from rllib.utils.annotations import OldAPIStack
-from rllib.utils.framework import TensorType
-from rllib.utils.typing import AgentID, PolicyID
 
 if TYPE_CHECKING:
+    from rllib.env import BaseEnv
+    from rllib.evaluation import RolloutWorker
     from rllib.evaluation.episode_v2 import EpisodeV2
+    from rllib.policy import Policy
+    from rllib.utils.typing import AgentID, PolicyID, TensorType
 
 
 @OldAPIStack
@@ -31,7 +32,7 @@ class ObservationFunction:
         worker: RolloutWorker,
         base_env: BaseEnv,
         policies: dict[PolicyID, Policy],
-        episode: "EpisodeV2",
+        episode: EpisodeV2,
         **kw,
     ) -> dict[AgentID, TensorType]:
         """Callback run on each environment step to observe the environment.

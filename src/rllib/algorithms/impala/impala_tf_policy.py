@@ -3,19 +3,19 @@
 Keep in sync with changes to A3CTFPolicy and VtraceSurrogatePolicy.
 """
 
+from __future__ import annotations
+
 import logging
-from typing import Union
+from typing import TYPE_CHECKING
 
 import gymnasium as gym
 import numpy as np
 
 from rllib.algorithms.impala import vtrace_tf as vtrace
 from rllib.evaluation.postprocessing import compute_bootstrap_value
-from rllib.models.modelv2 import ModelV2
 from rllib.models.tf.tf_action_dist import Categorical, TFActionDistribution
 from rllib.policy.dynamic_tf_policy_v2 import DynamicTFPolicyV2
 from rllib.policy.eager_tf_policy_v2 import EagerTFPolicyV2
-from rllib.policy.policy import Policy
 from rllib.policy.sample_batch import SampleBatch
 from rllib.policy.tf_mixins import (
     EntropyCoeffSchedule,
@@ -27,13 +27,17 @@ from rllib.utils import force_list
 from rllib.utils.annotations import override
 from rllib.utils.framework import try_import_tf
 from rllib.utils.tf_utils import explained_variance
-from rllib.utils.typing import (
-    AlgorithmConfigDict,
-    LocalOptimizer,
-    ModelGradients,
-    TensorType,
-    TFPolicyV2Type,
-)
+
+if TYPE_CHECKING:
+    from rllib.models.modelv2 import ModelV2
+    from rllib.policy.policy import Policy
+    from rllib.utils.typing import (
+        AlgorithmConfigDict,
+        LocalOptimizer,
+        ModelGradients,
+        TensorType,
+        TFPolicyV2Type,
+    )
 
 tf1, tf, tfv = try_import_tf()
 
@@ -239,7 +243,7 @@ class VTraceOptimizer:
     #  predictable for common algorithms.
     def optimizer(
         self,
-    ) -> Union["tf.keras.optimizers.Optimizer", list["tf.keras.optimizers.Optimizer"]]:
+    ) -> tf.keras.optimizers.Optimizer | list[tf.keras.optimizers.Optimizer]:
         config = self.config
         if config["opt_type"] == "adam":
             if config["framework"] == "tf2":
@@ -336,7 +340,7 @@ def get_impala_tf_policy(name: str, base: TFPolicyV2Type) -> TFPolicyV2Type:
         @override(base)
         def loss(
             self,
-            model: Union[ModelV2, "tf.keras.Model"],
+            model: ModelV2 | tf.keras.Model,
             dist_class: type[TFActionDistribution],
             train_batch: SampleBatch,
         ) -> TensorType | list[TensorType]:

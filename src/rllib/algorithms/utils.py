@@ -1,10 +1,12 @@
+from __future__ import annotations
+
 import platform
+from typing import TYPE_CHECKING
 
 import ray
 from ray.util.annotations import DeveloperAPI
 from ray.util.metrics import Counter, Histogram
 
-from rllib.algorithms.algorithm_config import AlgorithmConfig
 from rllib.policy.sample_batch import MultiAgentBatch, SampleBatch
 from rllib.utils import tree
 from rllib.utils.actor_manager import FaultAwareApply
@@ -14,7 +16,10 @@ from rllib.utils.metrics.ray_metrics import (
     DEFAULT_HISTOGRAM_BOUNDARIES_SHORT_EVENTS,
     TimerAndPrometheusLogger,
 )
-from rllib.utils.typing import EpisodeType
+
+if TYPE_CHECKING:
+    from rllib.algorithms.algorithm_config import AlgorithmConfig
+    from rllib.utils.typing import EpisodeType
 
 torch, _ = try_import_torch()
 

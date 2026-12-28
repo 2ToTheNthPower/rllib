@@ -1,8 +1,14 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from rllib.algorithms.algorithm_config import AlgorithmConfig
 from rllib.algorithms.marwil.marwil import MARWIL, MARWILConfig
 from rllib.core.rl_module.rl_module import RLModuleSpec
 from rllib.utils.annotations import override
-from rllib.utils.typing import RLModuleSpecType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import RLModuleSpecType
 
 
 class BCConfig(MARWILConfig):

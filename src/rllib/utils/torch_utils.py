@@ -1,9 +1,10 @@
+from __future__ import annotations
+
 import logging
 import os
 import warnings
-from typing import TYPE_CHECKING, Optional, Union
+from typing import TYPE_CHECKING
 
-import gymnasium as gym
 import numpy as np
 from gymnasium.spaces import Discrete, MultiDiscrete
 from packaging import version
@@ -13,18 +14,21 @@ from rllib.utils import tree
 from rllib.utils.annotations import DeveloperAPI, OldAPIStack, PublicAPI
 from rllib.utils.framework import try_import_torch
 from rllib.utils.numpy import SMALL_NUMBER
-from rllib.utils.typing import (
-    LocalOptimizer,
-    NetworkType,
-    SpaceStruct,
-    TensorStructType,
-    TensorType,
-)
 
 if TYPE_CHECKING:
-    from rllib.core.learner.learner import ParamDict, ParamList
+    import gymnasium as gym
+
     from rllib.policy.torch_policy import TorchPolicy
     from rllib.policy.torch_policy_v2 import TorchPolicyV2
+    from rllib.utils.typing import (
+        LocalOptimizer,
+        NetworkType,
+        ParamDict,
+        ParamList,
+        SpaceStruct,
+        TensorStructType,
+        TensorType,
+    )
 
 logger = logging.getLogger(__name__)
 torch, nn = try_import_torch()
@@ -44,7 +48,7 @@ else:
 
 @OldAPIStack
 def apply_grad_clipping(
-    policy: "TorchPolicy", optimizer: LocalOptimizer, loss: TensorType
+    policy: TorchPolicy, optimizer: LocalOptimizer, loss: TensorType
 ) -> dict[str, TensorType]:
     """Applies gradient clipping to already computed grads inside `optimizer`.
 
@@ -95,7 +99,7 @@ def apply_grad_clipping(
 
 @PublicAPI
 def clip_gradients(
-    gradients_dict: "ParamDict",
+    gradients_dict: ParamDict,
     *,
     grad_clip: float | None = None,
     grad_clip_by: str = "value",
@@ -162,7 +166,7 @@ def clip_gradients(
 
 
 @PublicAPI
-def compute_global_norm(gradients_list: "ParamList") -> TensorType:
+def compute_global_norm(gradients_list: ParamList) -> TensorType:
     """Computes the global norm for a gradients dict.
 
     Args:
@@ -199,7 +203,7 @@ def compute_global_norm(gradients_list: "ParamList") -> TensorType:
 
 @OldAPIStack
 def concat_multi_gpu_td_errors(
-    policy: Union["TorchPolicy", "TorchPolicyV2"],
+    policy: TorchPolicy | TorchPolicyV2,
 ) -> dict[str, TensorType]:
     """Concatenates multi-GPU (per-tower) TD error tensors given TorchPolicy.
 
@@ -232,7 +236,7 @@ def convert_to_torch_tensor(
     device: str | None = None,
     pin_memory: bool = False,
     use_stream: bool = False,
-    stream: Union["torch.cuda.Stream", "torch.cuda.classes.Stream"] | None = None,
+    stream: torch.cuda.Stream | torch.cuda.classes.Stream | None = None,
 ):
     """Converts any (possibly nested) structure to torch.Tensors.
 
@@ -611,7 +615,7 @@ def reduce_mean_ignore_inf(x: TensorType, axis: int | None = None) -> TensorType
 def sequence_mask(
     lengths: TensorType,
     maxlen: int | None = None,
-    dtype: Optional["torch.dtype"] = None,
+    dtype: torch.dtype | None = None,
     time_major: bool = False,
 ) -> TensorType:
     """Offers same behavior as tf.sequence_mask for torch.
@@ -680,7 +684,7 @@ def update_target_network(
 
 @DeveloperAPI
 def warn_if_infinite_kl_divergence(
-    policy: "TorchPolicy",
+    policy: TorchPolicy,
     kl_divergence: TensorType,
 ) -> None:
     if policy.loss_initialized() and kl_divergence.isinf():
@@ -742,7 +746,7 @@ def softmax_cross_entropy_with_logits(
 
 
 @PublicAPI
-def symlog(x: "torch.Tensor") -> "torch.Tensor":
+def symlog(x: torch.Tensor) -> torch.Tensor:
     """The symlog function as described in [1]:
 
     [1] Mastering Diverse Domains through World Models - 2023
@@ -759,7 +763,7 @@ def symlog(x: "torch.Tensor") -> "torch.Tensor":
 
 
 @PublicAPI
-def inverse_symlog(y: "torch.Tensor") -> "torch.Tensor":
+def inverse_symlog(y: torch.Tensor) -> torch.Tensor:
     """Inverse of the `symlog` function as desribed in [1]:
 
     [1] Mastering Diverse Domains through World Models - 2023
@@ -789,7 +793,7 @@ def inverse_symlog(y: "torch.Tensor") -> "torch.Tensor":
 
 @PublicAPI
 def two_hot(
-    value: "torch.Tensor",
+    value: torch.Tensor,
     num_buckets: int = 255,
     lower_bound: float = -20.0,
     upper_bound: float = 20.0,
@@ -882,7 +886,7 @@ def _dynamo_is_available():
     # This only works if torch._dynamo is available
     try:
         # TODO(Artur): Remove this once torch._dynamo is available on CI
-        import torch._dynamo as dynamo  # noqa: F401
+        import torch._dynamo as dynamo
 
         return True
     except ImportError:

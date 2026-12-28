@@ -1,11 +1,15 @@
-from typing import Any
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 import gymnasium as gym
 import numpy as np
 
 from rllib.utils import tree
 from rllib.utils.annotations import DeveloperAPI
-from rllib.utils.typing import SpaceStruct, TensorStructType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import SpaceStruct, TensorStructType
 
 
 @DeveloperAPI

@@ -1,10 +1,14 @@
-from typing import Any
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 from ray._common.deprecation import deprecation_warning
 from ray.util import log_once
 
 from rllib.utils.framework import try_import_tf
-from rllib.utils.typing import TensorType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import TensorType
 
 tf1, tf, tfv = try_import_tf()
 

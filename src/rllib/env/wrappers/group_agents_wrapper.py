@@ -1,10 +1,15 @@
-from collections import OrderedDict
+from __future__ import annotations
 
-import gymnasium as gym
+from collections import OrderedDict
+from typing import TYPE_CHECKING
 
 from rllib.env.multi_agent_env import MultiAgentEnv
 from rllib.utils.annotations import DeveloperAPI
-from rllib.utils.typing import AgentID
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+
+    from rllib.utils.typing import AgentID
 
 # info key for the individual rewards of an agent, for example:
 # info: {

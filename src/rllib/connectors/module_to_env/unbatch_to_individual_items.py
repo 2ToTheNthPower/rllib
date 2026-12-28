@@ -1,14 +1,18 @@
+from __future__ import annotations
+
 from collections import defaultdict
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ray.util.annotations import PublicAPI
 
 from rllib.connectors.connector_v2 import ConnectorV2
-from rllib.core.rl_module.rl_module import RLModule
 from rllib.utils import tree
 from rllib.utils.annotations import override
 from rllib.utils.spaces.space_utils import unbatch as unbatch_fn
-from rllib.utils.typing import EpisodeType
+
+if TYPE_CHECKING:
+    from rllib.core.rl_module.rl_module import RLModule
+    from rllib.utils.typing import EpisodeType
 
 
 @PublicAPI(stability="alpha")

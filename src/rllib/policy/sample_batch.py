@@ -1,10 +1,11 @@
+from __future__ import annotations
+
 import collections
 import itertools
 import sys
-from collections.abc import Iterator
 from functools import partial
 from numbers import Number
-from typing import Any, Union
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from ray._common.deprecation import Deprecated, deprecation_warning
@@ -16,13 +17,17 @@ from rllib.utils.annotations import DeveloperAPI, ExperimentalAPI, PublicAPI
 from rllib.utils.compression import is_compressed, pack, unpack
 from rllib.utils.framework import try_import_tf, try_import_torch
 from rllib.utils.torch_utils import convert_to_torch_tensor
-from rllib.utils.typing import (
-    ModuleID,
-    PolicyID,
-    SampleBatchType,
-    TensorType,
-    ViewRequirementsDict,
-)
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+
+    from rllib.utils.typing import (
+        ModuleID,
+        PolicyID,
+        SampleBatchType,
+        TensorType,
+        ViewRequirementsDict,
+    )
 
 tf1, tf, tfv = try_import_tf()
 torch, _ = try_import_torch()
@@ -79,13 +84,13 @@ def attempt_count_timesteps(tensor_dict: dict):
         # TODO: Drop support for lists and Numbers as values.
         # If v_list contains lists or Numbers, convert them to arrays, too.
         v_list = [
-            np.array(_v) if isinstance(_v, (Number, list)) else _v for _v in v_list
+            np.array(v_) if isinstance(v_, (Number, list)) else v_ for v_ in v_list
         ]
         try:
             # Add one of the elements' length, since they are all the same
-            _len = len(v_list[0])
-            if _len:
-                return _len
+            len_ = len(v_list[0])
+            if len_:
+                return len_
         except Exception:
             pass
 
@@ -325,7 +330,7 @@ class SampleBatch(dict):
         pass
 
     @PublicAPI
-    def concat(self, other: "SampleBatch") -> "SampleBatch":
+    def concat(self, other: SampleBatch) -> SampleBatch:
         """Concatenates `other` to this one and returns a new SampleBatch.
 
         Args:
@@ -345,7 +350,7 @@ class SampleBatch(dict):
         return concat_samples([self, other])
 
     @PublicAPI
-    def copy(self, shallow: bool = False) -> "SampleBatch":
+    def copy(self, shallow: bool = False) -> SampleBatch:
         """Creates a deep or shallow copy of this SampleBatch and returns it.
 
         Args:
@@ -427,7 +432,7 @@ class SampleBatch(dict):
         return out
 
     @PublicAPI
-    def shuffle(self) -> "SampleBatch":
+    def shuffle(self) -> SampleBatch:
         """Shuffles the rows of this batch in-place.
 
         Returns:
@@ -478,7 +483,7 @@ class SampleBatch(dict):
         return self
 
     @PublicAPI
-    def split_by_episode(self, key: str | None = None) -> list["SampleBatch"]:
+    def split_by_episode(self, key: str | None = None) -> list[SampleBatch]:
         """Splits by `eps_id` column and returns list of new batches.
         If `eps_id` is not present, splits by `dones` instead.
 
@@ -590,7 +595,7 @@ class SampleBatch(dict):
         end: int,
         state_start: int | None = None,
         state_end: int | None = None,
-    ) -> "SampleBatch":
+    ) -> SampleBatch:
         """Returns a slice of the row data of this batch (w/o copying).
 
         Args:
@@ -684,7 +689,7 @@ class SampleBatch(dict):
                 _num_grad_updates=self.num_grad_updates,
             )
 
-    def _batch_slice(self, slice_: slice) -> "SampleBatch":
+    def _batch_slice(self, slice_: slice) -> SampleBatch:
         """Helper method to handle SampleBatch slicing using a slice object.
 
         The returned SampleBatch uses the same underlying data object as
@@ -736,7 +741,7 @@ class SampleBatch(dict):
         size: int | None = None,
         num_slices: int | None = None,
         k: int | None = None,
-    ) -> list["SampleBatch"]:
+    ) -> list[SampleBatch]:
         """Returns SampleBatches, each one representing a k-slice of this one.
 
         Will start from timestep 0 and produce slices of size=k.
@@ -876,7 +881,7 @@ class SampleBatch(dict):
         framework: str = "torch",
         pin_memory: bool = False,
         use_stream: bool = False,
-        stream: "torch.cuda.Stream" | None = None,
+        stream: torch.cuda.Stream | None = None,
     ):
         """TODO: transfer batch to given device as framework tensor."""
         if framework == "torch":
@@ -924,7 +929,7 @@ class SampleBatch(dict):
             return default
 
     @PublicAPI
-    def as_multi_agent(self, module_id: ModuleID | None = None) -> "MultiAgentBatch":
+    def as_multi_agent(self, module_id: ModuleID | None = None) -> MultiAgentBatch:
         """Returns the respective MultiAgentBatch.
 
         Note, if `module_id` is not provided uses `DEFAULT_POLICY`_ID`.
@@ -1031,7 +1036,7 @@ class SampleBatch(dict):
             return self.intercepted_values["_is_training"]
         return self._is_training
 
-    def set_training(self, training: Union[bool, "tf1.placeholder"] = True):
+    def set_training(self, training: bool | tf1.placeholder = True):
         """Sets the `is_training` flag for this SampleBatch.
 
         Args:
@@ -1049,7 +1054,7 @@ class SampleBatch(dict):
     @DeveloperAPI
     def compress(
         self, bulk: bool = False, columns: set[str] = frozenset(["obs", "new_obs"])
-    ) -> "SampleBatch":
+    ) -> SampleBatch:
         """Compresses the data buffers (by column) in place.
 
         Args:
@@ -1082,7 +1087,7 @@ class SampleBatch(dict):
     @DeveloperAPI
     def decompress_if_needed(
         self, columns: set[str] = frozenset(["obs", "new_obs"])
-    ) -> "SampleBatch":
+    ) -> SampleBatch:
         """Decompresses data buffers (per column if not compressed) in place.
 
         Args:
@@ -1126,7 +1131,7 @@ class SampleBatch(dict):
             keys.remove(SampleBatch.SEQ_LENS)
             return f"SampleBatch({self.count} (seqs={len(self['seq_lens'])}): {keys})"
 
-    def _slice(self, slice_: slice) -> "SampleBatch":
+    def _slice(self, slice_: slice) -> SampleBatch:
         """Helper method to handle SampleBatch slicing using a slice object.
 
         The returned SampleBatch uses the same underlying data object as
@@ -1267,7 +1272,7 @@ class SampleBatch(dict):
         self,
         view_requirements: ViewRequirementsDict,
         index: str | int = "last",
-    ) -> "SampleBatch":
+    ) -> SampleBatch:
         """Creates single ts SampleBatch at given index from `self`.
 
         For usage as input-dict for model (action or value function) calls.
@@ -1398,7 +1403,7 @@ class MultiAgentBatch:
         return ct
 
     @PublicAPI
-    def timeslices(self, k: int) -> list["MultiAgentBatch"]:
+    def timeslices(self, k: int) -> list[MultiAgentBatch]:
         """Returns k-step batches holding data for each agent at those steps.
 
         For examples, suppose we have agent1 observations [a1t1, a1t2, a1t3],
@@ -1473,7 +1478,7 @@ class MultiAgentBatch:
     @PublicAPI
     def wrap_as_needed(
         policy_batches: dict[PolicyID, SampleBatch], env_steps: int
-    ) -> Union[SampleBatch, "MultiAgentBatch"]:
+    ) -> SampleBatch | MultiAgentBatch:
         """Returns SampleBatch or MultiAgentBatch, depending on given policies.
         If policy_batches is empty (i.e. {}) it returns an empty MultiAgentBatch.
 
@@ -1492,11 +1497,11 @@ class MultiAgentBatch:
     @staticmethod
     @PublicAPI
     @Deprecated(new="concat_samples() from rllib.policy.sample_batch", error=True)
-    def concat_samples(samples: list["MultiAgentBatch"]) -> "MultiAgentBatch":
+    def concat_samples(samples: list[MultiAgentBatch]) -> MultiAgentBatch:
         return concat_samples_into_ma_batch(samples)
 
     @PublicAPI
-    def copy(self) -> "MultiAgentBatch":
+    def copy(self) -> MultiAgentBatch:
         """Deep-copies self into a new MultiAgentBatch.
 
         Returns:
@@ -1513,7 +1518,7 @@ class MultiAgentBatch:
         framework="torch",
         pin_memory: bool = False,
         use_stream: bool = False,
-        stream: "torch.cuda.Stream" | None = None,
+        stream: torch.cuda.Stream | None = None,
     ):
         """TODO: transfer batch to given device as framework tensor."""
         if framework == "torch":
@@ -1557,7 +1562,7 @@ class MultiAgentBatch:
     @DeveloperAPI
     def decompress_if_needed(
         self, columns: set[str] = frozenset(["obs", "new_obs"])
-    ) -> "MultiAgentBatch":
+    ) -> MultiAgentBatch:
         """Decompresses each policy batch (per column), if already compressed.
 
         Args:
@@ -1571,7 +1576,7 @@ class MultiAgentBatch:
         return self
 
     @DeveloperAPI
-    def as_multi_agent(self) -> "MultiAgentBatch":
+    def as_multi_agent(self) -> MultiAgentBatch:
         """Simply returns `self` (already a MultiAgentBatch).
 
         Returns:
@@ -1698,9 +1703,9 @@ def concat_samples(samples: list[SampleBatchType]) -> SampleBatchType:
             )
         else:
             values_to_concat = [c[k] for c in concated_samples]
-            _concat_values_w_time = partial(_concat_values, time_major=time_major)
+            concat_values_w_time = partial(_concat_values, time_major=time_major)
             concatd_data[k] = tree.map_structure(
-                _concat_values_w_time, *values_to_concat
+                concat_values_w_time, *values_to_concat
             )
 
     if concatd_seq_lens != [] and torch and torch.is_tensor(concatd_seq_lens[0]):
@@ -1724,7 +1729,7 @@ def concat_samples(samples: list[SampleBatchType]) -> SampleBatchType:
 
 
 @PublicAPI
-def concat_samples_into_ma_batch(samples: list[SampleBatchType]) -> "MultiAgentBatch":
+def concat_samples_into_ma_batch(samples: list[SampleBatchType]) -> MultiAgentBatch:
     """Concatenates a list of SampleBatchTypes to a single MultiAgentBatch type.
 
     This function, as opposed to concat_samples() forces the output to always be

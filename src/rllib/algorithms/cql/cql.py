@@ -1,5 +1,7 @@
+from __future__ import annotations
+
 import logging
-from typing import Self
+from typing import TYPE_CHECKING, Self
 
 from ray._common.deprecation import (
     DEPRECATED_VALUE,
@@ -19,7 +21,6 @@ from rllib.connectors.common.add_observations_from_episodes_to_batch import (
 from rllib.connectors.learner.add_next_observations_from_episodes_to_train_batch import (
     AddNextObservationsFromEpisodesToTrainBatch,
 )
-from rllib.core.learner.learner import Learner
 from rllib.core.rl_module.rl_module import RLModuleSpec
 from rllib.execution.rollout_ops import (
     synchronous_parallel_sample,
@@ -28,7 +29,6 @@ from rllib.execution.train_ops import (
     multi_gpu_train_one_step,
     train_one_step,
 )
-from rllib.policy.policy import Policy
 from rllib.utils.annotations import OldAPIStack, override
 from rllib.utils.framework import try_import_tf, try_import_tfp
 from rllib.utils.metrics import (
@@ -46,7 +46,11 @@ from rllib.utils.metrics import (
     TARGET_NET_UPDATE_TIMER,
     TIMERS,
 )
-from rllib.utils.typing import ResultDict, RLModuleSpecType
+
+if TYPE_CHECKING:
+    from rllib.core.learner.learner import Learner
+    from rllib.policy.policy import Policy
+    from rllib.utils.typing import ResultDict, RLModuleSpecType
 
 tf1, tf, tfv = try_import_tf()
 tfp = try_import_tfp()
@@ -194,7 +198,7 @@ class CQLConfig(SACConfig):
         return self
 
     @override(SACConfig)
-    def get_default_learner_class(self) -> type["Learner"] | str:
+    def get_default_learner_class(self) -> type[Learner] | str:
         if self.framework_str == "torch":
             from rllib.algorithms.cql.torch.cql_torch_learner import CQLTorchLearner
 

@@ -62,7 +62,7 @@ class SelfPlayCallback(RLlibCallback):
                 # (start player) and sometimes agent1 (player to move 2nd).
                 opponent = f"main_v{np.random.choice(list(range(1, self.current_opponent + 1)))}"
                 if hash(episode.id_) % 2 == agent_id:
-                    self._matching_stats[("main", opponent)] += 1
+                    self._matching_stats["main", opponent] += 1
                     return "main"
                 else:
                     return opponent

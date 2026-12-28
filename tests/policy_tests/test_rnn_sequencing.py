@@ -32,7 +32,7 @@ class TestRNNSequencing(unittest.TestCase):
         """
         max_seq_len = 2
         # Input seq lens, corresponding to ep_ids, unroll_ids, etc.
-        seq_lens = [2, 3, 1]  # noqa: F841
+        seq_lens = [2, 3, 1]
         ep_ids = [0, 0, 1, 1, 1, 2]
         unroll_ids = [2, 2, 3, 3, 3, 4]
         feats = [[1, 1, 2, 2, 2, 3]]

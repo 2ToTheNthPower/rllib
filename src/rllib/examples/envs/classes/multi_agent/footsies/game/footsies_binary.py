@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import logging
 import os
 import stat
@@ -6,19 +8,22 @@ import time
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import grpc
 import requests
 from filelock import FileLock
 from ray.util import log_once
 
-from rllib.env import EnvContext
 from rllib.examples.envs.classes.multi_agent.footsies.game.proto import (
     footsies_service_pb2 as footsies_pb2,
 )
 from rllib.examples.envs.classes.multi_agent.footsies.game.proto import (
     footsies_service_pb2_grpc as footsies_pb2_grpc,
 )
+
+if TYPE_CHECKING:
+    from rllib.env import EnvContext
 
 logger = logging.getLogger(__name__)
 

@@ -43,7 +43,9 @@ at some negative values due to the misplacement penalty of our (simplified) TicT
 game.
 """
 
-from ray.tune.registry import get_trainable_cls, register_env  # noqa
+from ray.tune.registry import (
+    get_trainable_cls,
+)
 
 from rllib.examples.envs.classes.multi_agent.tic_tac_toe import TicTacToe
 from rllib.examples.utils import (

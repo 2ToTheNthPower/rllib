@@ -131,9 +131,9 @@ class TestPPO(unittest.TestCase):
                 action_dist = action_dist_cls.from_logits(
                     fwd_out[Columns.ACTION_DIST_INPUTS]
                 )
-                _action = action_dist.sample()
-                action = convert_to_numpy(_action[0])
-                action_logp = convert_to_numpy(action_dist.logp(_action)[0])
+                action_ = action_dist.sample()
+                action = convert_to_numpy(action_[0])
+                action_logp = convert_to_numpy(action_dist.logp(action_)[0])
                 if lstm:
                     # Since this is inference, fwd out should only contain one action
                     assert len(action) == 1

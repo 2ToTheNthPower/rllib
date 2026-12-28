@@ -1,15 +1,17 @@
-from typing import TYPE_CHECKING, Optional
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 import numpy as np
 
-from rllib.policy.policy import Policy
 from rllib.policy.sample_batch import SampleBatch
 from rllib.utils.annotations import DeveloperAPI, OldAPIStack
 from rllib.utils.numpy import convert_to_numpy
-from rllib.utils.typing import AgentID, TensorType
 
 if TYPE_CHECKING:
     from rllib.evaluation.episode_v2 import EpisodeV2
+    from rllib.policy.policy import Policy
+    from rllib.utils.typing import AgentID, TensorType
 
 
 @DeveloperAPI
@@ -157,7 +159,7 @@ def compute_gae_for_sample_batch(
     policy: Policy,
     sample_batch: SampleBatch,
     other_agent_batches: dict[AgentID, SampleBatch] | None = None,
-    episode: Optional["EpisodeV2"] = None,
+    episode: EpisodeV2 | None = None,
 ) -> SampleBatch:
     """Adds GAE (generalized advantage estimations) to a trajectory.
 

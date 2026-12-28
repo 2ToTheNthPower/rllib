@@ -3,6 +3,8 @@ D. Hafner, J. Pasukonis, J. Ba, T. Lillicrap
 https://arxiv.org/pdf/2301.04104v1.pdf.
 """
 
+from __future__ import annotations
+
 from rllib.algorithms.dreamerv3.torch.models.components import (
     dreamerv3_normal_initializer,
 )
@@ -66,7 +68,7 @@ class ConvTransposeAtari(nn.Module):
 
         self._transpose_2d_head = config.build(framework="torch")
 
-    def forward(self, h: "torch.Tensor", z: "torch.Tensor") -> "torch.Tensor":
+    def forward(self, h: torch.Tensor, z: torch.Tensor) -> torch.Tensor:
         """Performs a forward pass through the Conv2D transpose decoder.
 
         Args:

@@ -3,16 +3,21 @@ D. Hafner, J. Pasukonis, J. Ba, T. Lillicrap
 https://arxiv.org/pdf/2301.04104v1.pdf.
 """
 
+from __future__ import annotations
+
 import re
+from typing import TYPE_CHECKING
 
 import gymnasium as gym
 import numpy as np
 
-from rllib.algorithms.dreamerv3.torch.models.actor_network import ActorNetwork
-from rllib.algorithms.dreamerv3.torch.models.critic_network import CriticNetwork
-from rllib.algorithms.dreamerv3.torch.models.world_model import WorldModel
 from rllib.utils.framework import try_import_torch
 from rllib.utils.torch_utils import inverse_symlog
+
+if TYPE_CHECKING:
+    from rllib.algorithms.dreamerv3.torch.models.actor_network import ActorNetwork
+    from rllib.algorithms.dreamerv3.torch.models.critic_network import CriticNetwork
+    from rllib.algorithms.dreamerv3.torch.models.world_model import WorldModel
 
 torch, nn = try_import_torch()
 
@@ -71,9 +76,9 @@ class DreamerModel(nn.Module):
 
     def forward_inference(
         self,
-        observations: "torch.Tensor",
+        observations: torch.Tensor,
         previous_states: dict,
-        is_first: "torch.Tensor",
+        is_first: torch.Tensor,
     ):
         """Performs a (non-exploring) action computation step given obs and states.
 
@@ -112,9 +117,9 @@ class DreamerModel(nn.Module):
 
     def forward_exploration(
         self,
-        observations: "torch.Tensor",
+        observations: torch.Tensor,
         previous_states: dict,
-        is_first: "torch.Tensor",
+        is_first: torch.Tensor,
     ):
         """Performs an exploratory action computation step given obs and states.
 
@@ -148,9 +153,9 @@ class DreamerModel(nn.Module):
 
     def forward_train(
         self,
-        observations: "torch.Tensor",
-        actions: "torch.Tensor",
-        is_first: "torch.Tensor",
+        observations: torch.Tensor,
+        actions: torch.Tensor,
+        is_first: torch.Tensor,
     ) -> dict:
         """Performs a training forward pass given observations and actions.
 
@@ -209,7 +214,7 @@ class DreamerModel(nn.Module):
     def dream_trajectory(
         self,
         start_states: dict,
-        start_is_terminated: "torch.Tensor",
+        start_is_terminated: torch.Tensor,
         timesteps_H: int,
         gamma: float,
     ) -> dict:
@@ -414,8 +419,8 @@ class DreamerModel(nn.Module):
         start_states: dict,
         timesteps_burn_in: int,
         timesteps_H: int,
-        observations: "torch.Tensor",  # [B, >=timesteps_burn_in]
-        actions: "torch.Tensor",  # [B, timesteps_burn_in (+timesteps_H)?]
+        observations: torch.Tensor,  # [B, >=timesteps_burn_in]
+        actions: torch.Tensor,  # [B, timesteps_burn_in (+timesteps_H)?]
         use_sampled_actions_in_dream: bool = False,
         use_random_actions_in_dream: bool = False,
     ) -> dict:
@@ -568,7 +573,7 @@ class DreamerModel(nn.Module):
 
         # Also provide int-actions, if discrete action space.
         if isinstance(self.action_space, gym.spaces.Discrete):
-            ret[re.sub("^actions_", "actions_ints_", key)] = torch.argmax(
+            ret[re.sub(r"^actions_", "actions_ints_", key)] = torch.argmax(
                 a_t0_to_H_B, dim=-1
             )
 

@@ -7,20 +7,23 @@ D. Hafner, T. Lillicrap, M. Norouzi, J. Ba
 https://arxiv.org/pdf/2010.02193.pdf
 """
 
-from typing import Any
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 import gymnasium as gym
 
-from rllib.algorithms.dreamerv3.dreamerv3 import DreamerV3Config
 from rllib.algorithms.dreamerv3.dreamerv3_learner import DreamerV3Learner
 from rllib.core import DEFAULT_MODULE_ID
 from rllib.core.columns import Columns
-from rllib.core.learner.learner import ParamDict
 from rllib.core.learner.torch.torch_learner import TorchLearner
 from rllib.utils.annotations import override
 from rllib.utils.framework import try_import_torch
 from rllib.utils.torch_utils import clip_gradients, symlog, two_hot
-from rllib.utils.typing import ModuleID, TensorType
+
+if TYPE_CHECKING:
+    from rllib.algorithms.dreamerv3.dreamerv3 import DreamerV3Config
+    from rllib.utils.typing import ModuleID, ParamDict, TensorType
 
 torch, nn = try_import_torch()
 

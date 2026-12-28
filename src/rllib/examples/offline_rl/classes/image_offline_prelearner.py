@@ -1,18 +1,22 @@
+from __future__ import annotations
+
 import random
 import uuid
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import gymnasium as gym
-import numpy as np
-from ray.actor import ActorHandle
-
-from rllib.algorithms.algorithm_config import AlgorithmConfig
-from rllib.core.learner.learner import Learner
-from rllib.core.rl_module.multi_rl_module import MultiRLModuleSpec
 from rllib.env.single_agent_episode import SingleAgentEpisode
 from rllib.offline.offline_prelearner import SCHEMA, OfflinePreLearner
 from rllib.utils.annotations import override
-from rllib.utils.typing import EpisodeType, ModuleID
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+    import numpy as np
+    from ray.actor import ActorHandle
+
+    from rllib.algorithms.algorithm_config import AlgorithmConfig
+    from rllib.core.learner.learner import Learner
+    from rllib.core.rl_module.multi_rl_module import MultiRLModuleSpec
+    from rllib.utils.typing import EpisodeType, ModuleID
 
 
 class ImageOfflinePreLearner(OfflinePreLearner):
@@ -33,7 +37,7 @@ class ImageOfflinePreLearner(OfflinePreLearner):
 
     def __init__(
         self,
-        config: "AlgorithmConfig",
+        config: AlgorithmConfig,
         learner: Learner | list[ActorHandle],
         spaces: tuple[gym.Space, gym.Space] | None = None,
         module_spec: MultiRLModuleSpec | None = None,

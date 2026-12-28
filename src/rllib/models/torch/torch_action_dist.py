@@ -1,6 +1,8 @@
+from __future__ import annotations
+
 import functools
 from math import log
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import gymnasium as gym
 import numpy as np
@@ -12,7 +14,9 @@ from rllib.utils.annotations import OldAPIStack, override
 from rllib.utils.framework import try_import_torch
 from rllib.utils.numpy import MAX_LOG_NN_OUTPUT, MIN_LOG_NN_OUTPUT, SMALL_NUMBER
 from rllib.utils.spaces.space_utils import get_base_struct_from_space
-from rllib.utils.typing import List, ModelConfigDict, TensorType, Tuple, Union
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import ModelConfigDict, TensorType
 
 torch, nn = try_import_torch()
 
@@ -22,7 +26,7 @@ class TorchDistributionWrapper(ActionDistribution):
     """Wrapper class for torch.distributions."""
 
     @override(ActionDistribution)
-    def __init__(self, inputs: List[TensorType], model: TorchModelV2):
+    def __init__(self, inputs: list[TensorType], model: TorchModelV2):
         # If inputs are not a torch Tensor, make them one and make sure they
         # are on the correct device.
         if not isinstance(inputs, torch.Tensor):
@@ -63,7 +67,7 @@ class TorchCategorical(TorchDistributionWrapper):
     @override(ActionDistribution)
     def __init__(
         self,
-        inputs: List[TensorType],
+        inputs: list[TensorType],
         model: TorchModelV2 = None,
         temperature: float = 1.0,
     ):
@@ -82,7 +86,7 @@ class TorchCategorical(TorchDistributionWrapper):
     @override(ActionDistribution)
     def required_model_output_shape(
         action_space: gym.Space, model_config: ModelConfigDict
-    ) -> Union[int, np.ndarray]:
+    ) -> int | np.ndarray:
         return action_space.n
 
 
@@ -104,9 +108,9 @@ class TorchMultiCategorical(TorchDistributionWrapper):
     @override(TorchDistributionWrapper)
     def __init__(
         self,
-        inputs: List[TensorType],
+        inputs: list[TensorType],
         model: TorchModelV2,
-        input_lens: Union[List[int], np.ndarray, Tuple[int, ...]],
+        input_lens: list[int] | np.ndarray | tuple[int, ...],
         action_space=None,
     ):
         super().__init__(inputs, model)
@@ -177,7 +181,7 @@ class TorchMultiCategorical(TorchDistributionWrapper):
     @override(ActionDistribution)
     def required_model_output_shape(
         action_space: gym.Space, model_config: ModelConfigDict
-    ) -> Union[int, np.ndarray]:
+    ) -> int | np.ndarray:
         # Int Box.
         if isinstance(action_space, gym.spaces.Box):
             assert action_space.dtype.name.startswith("int")
@@ -204,7 +208,7 @@ class TorchSlateMultiCategorical(TorchCategorical):
 
     def __init__(
         self,
-        inputs: List[TensorType],
+        inputs: list[TensorType],
         model: TorchModelV2 = None,
         temperature: float = 1.0,
         action_space: gym.spaces.MultiDiscrete | None = None,
@@ -242,7 +246,7 @@ class TorchDiagGaussian(TorchDistributionWrapper):
     @override(ActionDistribution)
     def __init__(
         self,
-        inputs: List[TensorType],
+        inputs: list[TensorType],
         model: TorchModelV2,
         *,
         action_space: gym.spaces.Space | None = None,
@@ -282,7 +286,7 @@ class TorchDiagGaussian(TorchDistributionWrapper):
     @override(ActionDistribution)
     def required_model_output_shape(
         action_space: gym.Space, model_config: ModelConfigDict
-    ) -> Union[int, np.ndarray]:
+    ) -> int | np.ndarray:
         return np.prod(action_space.shape, dtype=np.int32) * 2
 
 
@@ -296,7 +300,7 @@ class TorchSquashedGaussian(TorchDistributionWrapper):
 
     def __init__(
         self,
-        inputs: List[TensorType],
+        inputs: list[TensorType],
         model: TorchModelV2,
         low: float = -1.0,
         high: float = 1.0,
@@ -391,7 +395,7 @@ class TorchSquashedGaussian(TorchDistributionWrapper):
     @override(ActionDistribution)
     def required_model_output_shape(
         action_space: gym.Space, model_config: ModelConfigDict
-    ) -> Union[int, np.ndarray]:
+    ) -> int | np.ndarray:
         return np.prod(action_space.shape, dtype=np.int32) * 2
 
 
@@ -407,7 +411,7 @@ class TorchBeta(TorchDistributionWrapper):
 
     def __init__(
         self,
-        inputs: List[TensorType],
+        inputs: list[TensorType],
         model: TorchModelV2,
         low: float = 0.0,
         high: float = 1.0,
@@ -450,7 +454,7 @@ class TorchBeta(TorchDistributionWrapper):
     @override(ActionDistribution)
     def required_model_output_shape(
         action_space: gym.Space, model_config: ModelConfigDict
-    ) -> Union[int, np.ndarray]:
+    ) -> int | np.ndarray:
         return np.prod(action_space.shape, dtype=np.int32) * 2
 
 
@@ -478,7 +482,7 @@ class TorchDeterministic(TorchDistributionWrapper):
     @override(ActionDistribution)
     def required_model_output_shape(
         action_space: gym.Space, model_config: ModelConfigDict
-    ) -> Union[int, np.ndarray]:
+    ) -> int | np.ndarray:
         return np.prod(action_space.shape, dtype=np.int32)
 
 
@@ -493,7 +497,7 @@ class TorchMultiActionDistribution(TorchDistributionWrapper):
         *,
         child_distributions: Any,
         input_lens: Any,
-        action_space: Union[gym.spaces.Dict, gym.spaces.Tuple],
+        action_space: gym.spaces.Dict | gym.spaces.Tuple,
     ):
         """Initializes a TorchMultiActionDistribution object.
 

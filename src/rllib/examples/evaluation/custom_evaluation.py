@@ -64,12 +64,14 @@ Training iteration 1 -> evaluation round 2
 +------------------+-------+----------+--------------------+
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from ray.tune.registry import get_trainable_cls
 from ray.tune.result import TRAINING_ITERATION
 
-from rllib.algorithms.algorithm import Algorithm
 from rllib.algorithms.algorithm_config import AlgorithmConfig
-from rllib.env.env_runner_group import EnvRunnerGroup
 from rllib.examples.envs.classes.simple_corridor import SimpleCorridor
 from rllib.examples.utils import (
     add_rllib_example_script_args,
@@ -81,7 +83,11 @@ from rllib.utils.metrics import (
     EVALUATION_RESULTS,
     NUM_ENV_STEPS_SAMPLED_LIFETIME,
 )
-from rllib.utils.typing import ResultDict
+
+if TYPE_CHECKING:
+    from rllib.algorithms.algorithm import Algorithm
+    from rllib.env.env_runner_group import EnvRunnerGroup
+    from rllib.utils.typing import ResultDict
 
 parser = add_rllib_example_script_args(
     default_iters=50,

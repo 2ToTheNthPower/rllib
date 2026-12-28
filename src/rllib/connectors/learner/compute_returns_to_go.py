@@ -1,12 +1,17 @@
-from typing import Any
+from __future__ import annotations
 
-import gymnasium as gym
+from typing import TYPE_CHECKING, Any
+
 import scipy
 
 from rllib.connectors.connector_v2 import ConnectorV2
 from rllib.core.columns import Columns
-from rllib.core.rl_module.multi_rl_module import MultiRLModule
-from rllib.utils.typing import EpisodeType
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+
+    from rllib.core.rl_module.multi_rl_module import MultiRLModule
+    from rllib.utils.typing import EpisodeType
 
 
 class ComputeReturnsToGo(ConnectorV2):

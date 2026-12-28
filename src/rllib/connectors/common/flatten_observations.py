@@ -1,4 +1,5 @@
-from collections.abc import Collection
+from __future__ import annotations
+
 from typing import TYPE_CHECKING, Any
 
 import gymnasium as gym
@@ -8,15 +9,17 @@ from ray.util.annotations import PublicAPI
 
 from rllib.connectors.connector_v2 import ConnectorV2
 from rllib.core.columns import Columns
-from rllib.core.rl_module.rl_module import RLModule
 from rllib.utils import tree
 from rllib.utils.annotations import override
 from rllib.utils.numpy import flatten_inputs_to_1d_tensor
 from rllib.utils.spaces.space_utils import get_base_struct_from_space
-from rllib.utils.typing import AgentID, EpisodeType
 
 if TYPE_CHECKING:
+    from collections.abc import Collection
+
+    from rllib.core.rl_module.rl_module import RLModule
     from rllib.env.single_agent_episode import SingleAgentEpisode
+    from rllib.utils.typing import AgentID, EpisodeType
 
 
 @PublicAPI(stability="alpha")
@@ -487,7 +490,7 @@ class FlattenObservations(ConnectorV2):
 
         return batch
 
-    def _remove_keys_from_dict(self, obs: Any, sa_episode: "SingleAgentEpisode") -> Any:
+    def _remove_keys_from_dict(self, obs: Any, sa_episode: SingleAgentEpisode) -> Any:
         """Removes keys from dictionary spaces.
 
         Args:

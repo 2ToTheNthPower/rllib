@@ -4,8 +4,10 @@ Adapted from VTraceTFPolicy to use the PPO surrogate loss.
 Keep in sync with changes to VTraceTFPolicy.
 """
 
+from __future__ import annotations
+
 import logging
-from typing import Union
+from typing import TYPE_CHECKING
 
 import gymnasium as gym
 import numpy as np
@@ -22,7 +24,6 @@ from rllib.evaluation.postprocessing import (
     compute_bootstrap_value,
     compute_gae_for_sample_batch,
 )
-from rllib.models.modelv2 import ModelV2
 from rllib.models.tf.tf_action_dist import Categorical, TFActionDistribution
 from rllib.policy.dynamic_tf_policy_v2 import DynamicTFPolicyV2
 from rllib.policy.eager_tf_policy_v2 import EagerTFPolicyV2
@@ -40,7 +41,10 @@ from rllib.utils.annotations import (
 )
 from rllib.utils.framework import try_import_tf
 from rllib.utils.tf_utils import explained_variance
-from rllib.utils.typing import TensorType
+
+if TYPE_CHECKING:
+    from rllib.models.modelv2 import ModelV2
+    from rllib.utils.typing import TensorType
 
 tf1, tf, tfv = try_import_tf()
 
@@ -121,7 +125,7 @@ def get_appo_tf_policy(name: str, base: type) -> type:
         @override(base)
         def loss(
             self,
-            model: Union[ModelV2, "tf.keras.Model"],
+            model: ModelV2 | tf.keras.Model,
             dist_class: type[TFActionDistribution],
             train_batch: SampleBatch,
         ) -> TensorType | list[TensorType]:

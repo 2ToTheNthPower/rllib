@@ -1,11 +1,11 @@
+from __future__ import annotations
+
 import abc
 import logging
-from collections.abc import Callable
 from typing import (
+    TYPE_CHECKING,
     Any,
-    Optional,
     TypeVar,
-    Union,
 )
 
 import ray
@@ -23,8 +23,12 @@ from rllib.core import (
 from rllib.core.learner.learner_group import LearnerGroup
 from rllib.utils.actor_manager import FaultTolerantActorManager
 from rllib.utils.metrics import NUM_ENV_STEPS_SAMPLED_LIFETIME, WEIGHTS_SEQ_NO
-from rllib.utils.runners.runner import Runner
-from rllib.utils.typing import PolicyID
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from rllib.utils.runners.runner import Runner
+    from rllib.utils.typing import PolicyID
 
 logger = logging.getLogger(__name__)
 
@@ -36,7 +40,7 @@ T = TypeVar("T")
 class RunnerGroup(metaclass=abc.ABCMeta):
     def __init__(
         self,
-        config: "AlgorithmConfig",
+        config: AlgorithmConfig,
         # TODO (simon): Check, if this is needed. Derived classes could define
         # this if needed.
         # default_policy_class: Optional[Type[Policy]]
@@ -101,7 +105,7 @@ class RunnerGroup(metaclass=abc.ABCMeta):
     def _setup(
         self,
         *,
-        config: Optional["AlgorithmConfig"] = None,
+        config: AlgorithmConfig | None = None,
         num_runners: int = 0,
         local_runner: bool | None = False,
         validate: bool | None = None,
@@ -174,7 +178,7 @@ class RunnerGroup(metaclass=abc.ABCMeta):
         runner_index: int,
         num_runners: int,
         recreated_runner: bool = False,
-        config: "AlgorithmConfig",
+        config: AlgorithmConfig,
         **kwargs,
     ) -> ActorHandle:
         # TODO (simon): Change this in the `EnvRunner` API
@@ -208,7 +212,7 @@ class RunnerGroup(metaclass=abc.ABCMeta):
     def sync_runner_states(
         self,
         *,
-        config: "AlgorithmConfig",
+        config: AlgorithmConfig,
         from_runner: Runner | None = None,
         env_steps_sampled: int | None = None,
         connector_states: list[dict[str, Any]] | None = None,
@@ -371,7 +375,7 @@ class RunnerGroup(metaclass=abc.ABCMeta):
     def sync_weights(
         self,
         policies: list[PolicyID] | None = None,
-        from_worker_or_learner_group: Union[Runner, "LearnerGroup"] | None = None,
+        from_worker_or_learner_group: Runner | LearnerGroup | None = None,
         to_worker_indices: list[int] | None = None,
         timeout_seconds: float | None = 0.0,
         inference_only: bool | None = False,
@@ -680,7 +684,7 @@ class RunnerGroup(metaclass=abc.ABCMeta):
         """Class for each runner."""
 
     @property
-    def _local_config(self) -> "AlgorithmConfig":
+    def _local_config(self) -> AlgorithmConfig:
         """Returns the config for a local `Runner`."""
         return self.__local_config
 

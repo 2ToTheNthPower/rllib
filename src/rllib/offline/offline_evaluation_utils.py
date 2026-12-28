@@ -1,7 +1,8 @@
+from __future__ import annotations
+
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
-import pandas as pd
 
 from rllib.policy import Policy
 from rllib.policy.sample_batch import SampleBatch
@@ -9,6 +10,8 @@ from rllib.utils.annotations import DeveloperAPI
 from rllib.utils.numpy import convert_to_numpy
 
 if TYPE_CHECKING:
+    import pandas as pd
+
     from rllib.offline.estimators.fqe_torch_model import FQETorchModel
     from rllib.offline.estimators.off_policy_estimator import OffPolicyEstimator
 
@@ -16,7 +19,7 @@ if TYPE_CHECKING:
 @DeveloperAPI
 def compute_q_and_v_values(
     batch: pd.DataFrame,
-    model_class: type["FQETorchModel"],
+    model_class: type[FQETorchModel],
     model_state: dict[str, Any],
     compute_q_values: bool = True,
 ) -> pd.DataFrame:
@@ -62,7 +65,7 @@ def compute_q_and_v_values(
 def compute_is_weights(
     batch: pd.DataFrame,
     policy_state: dict[str, Any],
-    estimator_class: type["OffPolicyEstimator"],
+    estimator_class: type[OffPolicyEstimator],
 ) -> pd.DataFrame:
     """Computes the importance sampling weights for the given batch of samples.
 

@@ -158,7 +158,7 @@ def get_policy_class_name(policy_class: type):
     # When checkpointing these policy classes, we should save the name of the
     # original policy class instead. So that users have the choice of turning
     # on eager tracing during inference time.
-    name = re.sub("_traced$", "", policy_class.__name__)
+    name = re.sub(r"_traced$", "", policy_class.__name__)
     if name in POLICIES:
         return name
     return None

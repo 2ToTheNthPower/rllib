@@ -1,10 +1,10 @@
-import contextlib
+from __future__ import annotations
+
 from collections import OrderedDict
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import gymnasium as gym
 import numpy as np
-from gymnasium.spaces import Space
 from ray._common.deprecation import Deprecated
 
 from rllib.models.preprocessors import RepeatedValuesPreprocessor, get_preprocessor
@@ -13,9 +13,20 @@ from rllib.policy.sample_batch import SampleBatch
 from rllib.policy.view_requirement import ViewRequirement
 from rllib.utils import NullContextManager
 from rllib.utils.annotations import OldAPIStack
-from rllib.utils.framework import TensorType, try_import_tf, try_import_torch
+from rllib.utils.framework import try_import_tf, try_import_torch
 from rllib.utils.spaces.repeated import Repeated
-from rllib.utils.typing import ModelConfigDict, ModelInputDict, TensorStructType
+
+if TYPE_CHECKING:
+    import contextlib
+
+    from gymnasium.spaces import Space
+
+    from rllib.utils.typing import (
+        ModelConfigDict,
+        ModelInputDict,
+        TensorStructType,
+        TensorType,
+    )
 
 tf1, tf, tfv = try_import_tf()
 torch, _ = try_import_torch()

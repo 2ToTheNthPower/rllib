@@ -1,20 +1,22 @@
-import functools
+from __future__ import annotations
 
-import gymnasium as gym
+import functools
+from typing import TYPE_CHECKING
+
 import numpy as np
 
-from rllib.models.action_dist import ActionDistribution
-from rllib.models.modelv2 import ModelV2
 from rllib.utils.annotations import OldAPIStack, override
 from rllib.utils.exploration.exploration import Exploration
 from rllib.utils.exploration.random import Random
-from rllib.utils.framework import (
-    TensorType,
-    get_variable,
-    try_import_tf,
-    try_import_torch,
-)
+from rllib.utils.framework import get_variable, try_import_tf, try_import_torch
 from rllib.utils.tf_utils import zero_logps_from_actions
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+
+    from rllib.models.action_dist import ActionDistribution
+    from rllib.models.modelv2 import ModelV2
+    from rllib.utils.typing import TensorType
 
 tf1, tf, tfv = try_import_tf()
 torch, _ = try_import_torch()

@@ -1,14 +1,18 @@
+from __future__ import annotations
+
 from collections import defaultdict
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import gymnasium as gym
 from ray.util.annotations import PublicAPI
 
 from rllib.connectors.connector_v2 import ConnectorV2
-from rllib.core.rl_module.rl_module import RLModule, RLModuleSpec
 from rllib.env.multi_agent_episode import MultiAgentEpisode
 from rllib.utils.annotations import override
-from rllib.utils.typing import AgentToModuleMappingFn, EpisodeType, ModuleID
+
+if TYPE_CHECKING:
+    from rllib.core.rl_module.rl_module import RLModule, RLModuleSpec
+    from rllib.utils.typing import AgentToModuleMappingFn, EpisodeType, ModuleID
 
 
 @PublicAPI(stability="alpha")

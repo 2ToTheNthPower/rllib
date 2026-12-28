@@ -1,7 +1,9 @@
+from __future__ import annotations
+
 import logging
 import pickle
 from collections import defaultdict
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from ray import cloudpickle
@@ -17,7 +19,9 @@ from rllib.policy.sample_batch import SampleBatch
 from rllib.utils import tree
 from rllib.utils.annotations import OldAPIStack, override
 from rllib.utils.spaces.space_utils import get_base_struct_from_space
-from rllib.utils.typing import ActionConnectorDataType, AgentConnectorDataType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import ActionConnectorDataType, AgentConnectorDataType
 
 logger = logging.getLogger(__name__)
 

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import collections
 import logging
 from typing import TYPE_CHECKING
@@ -7,10 +9,10 @@ import numpy as np
 from rllib.policy.sample_batch import DEFAULT_POLICY_ID
 from rllib.utils.annotations import OldAPIStack
 from rllib.utils.metrics.learner_info import LEARNER_STATS_KEY
-from rllib.utils.typing import GradInfoDict, LearnerStatsDict, ResultDict
 
 if TYPE_CHECKING:
     from rllib.env.env_runner_group import EnvRunnerGroup
+    from rllib.utils.typing import GradInfoDict, LearnerStatsDict, ResultDict
 
 logger = logging.getLogger(__name__)
 
@@ -76,7 +78,7 @@ def get_learner_stats(grad_info: GradInfoDict) -> LearnerStatsDict:
 
 @OldAPIStack
 def collect_metrics(
-    workers: "EnvRunnerGroup",
+    workers: EnvRunnerGroup,
     remote_worker_ids: list[int] | None = None,
     timeout_seconds: int = 180,
     keep_custom_metrics: bool = False,
@@ -105,7 +107,7 @@ def collect_metrics(
 
 @OldAPIStack
 def collect_episodes(
-    workers: "EnvRunnerGroup",
+    workers: EnvRunnerGroup,
     remote_worker_ids: list[int] | None = None,
     timeout_seconds: int = 180,
 ) -> list[RolloutMetrics]:

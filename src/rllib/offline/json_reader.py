@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import glob
 import json
 import logging
@@ -6,9 +8,8 @@ import os
 import random
 import re
 import zipfile
-from collections.abc import Iterator
 from pathlib import Path
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 from urllib.parse import urlparse
 
 import numpy as np
@@ -20,9 +21,10 @@ try:
 except ImportError:
     smart_open = None
 
+from typing import Any
+
 from rllib.offline.input_reader import InputReader
 from rllib.offline.io_context import IOContext
-from rllib.policy.policy import Policy
 from rllib.policy.sample_batch import (
     DEFAULT_POLICY_ID,
     MultiAgentBatch,
@@ -33,10 +35,13 @@ from rllib.policy.sample_batch import (
 from rllib.utils.annotations import DeveloperAPI, PublicAPI, override
 from rllib.utils.compression import unpack_if_needed
 from rllib.utils.spaces.space_utils import clip_action, normalize_action
-from rllib.utils.typing import Any, FileType, SampleBatchType
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
+
     from rllib.evaluation import RolloutWorker
+    from rllib.policy.policy import Policy
+    from rllib.utils.typing import FileType, SampleBatchType
 
 logger = logging.getLogger(__name__)
 
@@ -182,7 +187,7 @@ def postprocess_actions(batch: SampleBatchType, ioctx: IOContext) -> SampleBatch
 
 
 @DeveloperAPI
-def from_json_data(json_data: Any, worker: Optional["RolloutWorker"]):
+def from_json_data(json_data: Any, worker: RolloutWorker | None):
     # Try to infer the SampleBatchType (SampleBatch or MultiAgentBatch).
     if "type" in json_data:
         data_type = json_data.pop("type")

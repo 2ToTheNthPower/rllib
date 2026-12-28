@@ -1,7 +1,8 @@
+from __future__ import annotations
+
 import random
 from collections import defaultdict
-from collections.abc import Callable
-from typing import TYPE_CHECKING, Any, Optional
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
@@ -11,14 +12,16 @@ from rllib.evaluation.collectors.simple_list_collector import (
     _PolicyCollector,
     _PolicyCollectorGroup,
 )
-from rllib.policy.policy_map import PolicyMap
 from rllib.policy.sample_batch import SampleBatch
 from rllib.utils.annotations import OldAPIStack
-from rllib.utils.typing import AgentID, EnvID, EnvInfoDict, PolicyID, TensorType
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from rllib.callbacks.callbacks import RLlibCallback
     from rllib.evaluation.rollout_worker import RolloutWorker
+    from rllib.policy.policy_map import PolicyMap
+    from rllib.utils.typing import AgentID, EnvID, EnvInfoDict, PolicyID, TensorType
 
 
 @OldAPIStack
@@ -29,10 +32,10 @@ class EpisodeV2:
         self,
         env_id: EnvID,
         policies: PolicyMap,
-        policy_mapping_fn: Callable[[AgentID, "EpisodeV2", "RolloutWorker"], PolicyID],
+        policy_mapping_fn: Callable[[AgentID, EpisodeV2, RolloutWorker], PolicyID],
         *,
-        worker: Optional["RolloutWorker"] = None,
-        callbacks: Optional["RLlibCallback"] = None,
+        worker: RolloutWorker | None = None,
+        callbacks: RLlibCallback | None = None,
     ):
         """Initializes an Episode instance.
 
@@ -236,7 +239,7 @@ class EpisodeV2:
         # Keep track of agent reward history.
         reward = values[SampleBatch.REWARDS]
         self.total_reward += reward
-        self.agent_rewards[(agent_id, self.policy_for(agent_id))] += reward
+        self.agent_rewards[agent_id, self.policy_for(agent_id)] += reward
         self._agent_reward_history[agent_id].append(reward)
 
         # Keep track of last terminated info for agent.

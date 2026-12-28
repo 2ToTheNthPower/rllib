@@ -7,6 +7,8 @@ D. Hafner, T. Lillicrap, M. Norouzi, J. Ba
 https://arxiv.org/pdf/2010.02193.pdf
 """
 
+from __future__ import annotations
+
 from rllib.utils.framework import try_import_torch
 
 torch, nn = try_import_torch()
@@ -68,7 +70,7 @@ class RewardPredictorLayer(nn.Module):
         # self.reward_buckets_layer.weight.data.fill_(0.0)
         # self.reward_buckets_layer.bias.data.fill_(0.0)
 
-    def forward(self, inputs: "torch.Tensor", return_logits: bool = False):
+    def forward(self, inputs: torch.Tensor, return_logits: bool = False):
         """Computes the expected reward using N equal sized buckets of possible values.
 
         Args:

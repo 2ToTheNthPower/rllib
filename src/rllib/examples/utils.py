@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import argparse
 import logging
 import os
@@ -6,7 +8,6 @@ import time
 from typing import (
     TYPE_CHECKING,
     Any,
-    Optional,
 )
 
 import numpy as np
@@ -22,10 +23,10 @@ from rllib.utils.metrics import (
     NUM_ENV_STEPS_SAMPLED_LIFETIME,
 )
 from rllib.utils.serialization import convert_numpy_to_python_primitives
-from rllib.utils.typing import ResultDict
 
 if TYPE_CHECKING:
     from rllib.algorithms import AlgorithmConfig
+    from rllib.utils.typing import ResultDict
 
 logger = logging.getLogger(__name__)
 
@@ -374,7 +375,7 @@ def should_stop(
 #  - release tests (benchmarks)
 #  - example scripts
 def run_rllib_example_script_experiment(
-    base_config: "AlgorithmConfig",
+    base_config: AlgorithmConfig,
     args: argparse.Namespace | None = None,
     *,
     stop: dict | None = None,
@@ -383,8 +384,8 @@ def run_rllib_example_script_experiment(
     tune_callbacks: list | None = None,
     keep_config: bool = False,
     keep_ray_up: bool = False,
-    scheduler: Optional["tune.schedulers.TrialScheduler"] = None,
-    progress_reporter: Optional["tune.ProgressReporter"] = None,
+    scheduler: tune.schedulers.TrialScheduler | None = None,
+    progress_reporter: tune.ProgressReporter | None = None,
 ) -> ResultDict | tune.result_grid.ResultGrid:
     """Given an algorithm config and some command line args, runs an experiment.
 

@@ -1,8 +1,14 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from rllib.core.learner.learner import Learner
 from rllib.core.rl_module.apis import ValueFunctionAPI
 from rllib.utils.annotations import override
 from rllib.utils.lambda_defaultdict import LambdaDefaultDict
-from rllib.utils.typing import ModuleID, ShouldModuleBeUpdatedFn, TensorType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import ModuleID, ShouldModuleBeUpdatedFn, TensorType
 
 LEARNER_RESULTS_MOVING_AVG_SQD_ADV_NORM_KEY = "moving_avg_sqd_adv_norm"
 LEARNER_RESULTS_VF_EXPLAINED_VAR_KEY = "vf_explained_variance"

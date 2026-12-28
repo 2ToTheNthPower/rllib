@@ -150,8 +150,8 @@ class TestReplayBuffer(unittest.TestCase):
         num_sampled_dict = dict.fromkeys(range(self.batch_id), 0)
         num_samples = 200
         for _i in range(num_samples):
-            _id = buffer.sample(1)["batch_id"][0]
-            num_sampled_dict[_id] += 1
+            id_ = buffer.sample(1)["batch_id"][0]
+            num_sampled_dict[id_] += 1
         assert np.allclose(
             np.array(list(num_sampled_dict.values())) / num_samples,
             len(num_sampled_dict) * [1 / 3],
@@ -217,9 +217,9 @@ class TestReplayBuffer(unittest.TestCase):
         num_samples = 500
         for _i in range(num_samples):
             sample = buffer.sample(1)
-            _id = sample["batch_id"][0]
+            id_ = sample["batch_id"][0]
             assert len(sample[SampleBatch.SEQ_LENS]) == 1
-            num_sampled_dict[_id] += 1
+            num_sampled_dict[id_] += 1
 
         # Out of five sequences, we want sequences from the last batch to
         # be sampled twice as often, because they are stored separately.
@@ -259,9 +259,9 @@ class TestReplayBuffer(unittest.TestCase):
         num_samples = 500
         for _i in range(num_samples):
             sample = buffer.sample(1)
-            _id = sample["batch_id"][0]
+            id_ = sample["batch_id"][0]
             assert len(sample[SampleBatch.SEQ_LENS]) == 1
-            num_sampled_dict[_id] += 1
+            num_sampled_dict[id_] += 1
 
         assert np.allclose(
             np.array(list(num_sampled_dict.values())) / num_samples,
@@ -309,9 +309,9 @@ class TestReplayBuffer(unittest.TestCase):
         num_samples = 200
         for _i in range(num_samples):
             sample = buffer.sample(1)
-            _id = sample[SampleBatch.EPS_ID][0]
+            id_ = sample[SampleBatch.EPS_ID][0]
             assert len(sample[SampleBatch.SEQ_LENS]) == 1
-            num_sampled_dict[_id] += 1
+            num_sampled_dict[id_] += 1
 
         # All episodes, even though in different batches should be sampled
         # equally often
@@ -341,9 +341,9 @@ class TestReplayBuffer(unittest.TestCase):
         num_samples = 200
         for _i in range(num_samples):
             sample = buffer.sample(1)
-            _id = sample[SampleBatch.EPS_ID][0]
+            id_ = sample[SampleBatch.EPS_ID][0]
             assert len(sample[SampleBatch.SEQ_LENS]) == 1
-            num_sampled_dict[_id] += 1
+            num_sampled_dict[id_] += 1
 
         # Episode 7 should be dropped for not ending inside the batch
         assert np.allclose(
@@ -379,9 +379,9 @@ class TestReplayBuffer(unittest.TestCase):
         num_samples = 200
         for _i in range(num_samples):
             sample = buffer.sample(1)
-            _id = sample[SampleBatch.EPS_ID][0]
+            id_ = sample[SampleBatch.EPS_ID][0]
             assert len(sample[SampleBatch.SEQ_LENS]) == 1
-            num_sampled_dict[_id] += 1
+            num_sampled_dict[id_] += 1
 
         assert np.allclose(
             np.array(list(num_sampled_dict.values())) / num_samples,

@@ -1,7 +1,9 @@
+from __future__ import annotations
+
 import logging
 from functools import partial
+from typing import TYPE_CHECKING
 
-import gymnasium as gym
 import numpy as np
 from gymnasium.spaces import Box, Dict, Discrete, MultiDiscrete, Tuple
 from ray._common.deprecation import (
@@ -40,7 +42,11 @@ from rllib.utils.framework import try_import_tf, try_import_torch
 from rllib.utils.from_config import from_config
 from rllib.utils.spaces.simplex import Simplex
 from rllib.utils.spaces.space_utils import flatten_space
-from rllib.utils.typing import ModelConfigDict, TensorType
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+
+    from rllib.utils.typing import ModelConfigDict, TensorType
 
 tf1, tf, tfv = try_import_tf()
 torch, _ = try_import_torch()

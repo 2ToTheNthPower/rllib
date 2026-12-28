@@ -1,17 +1,16 @@
+from __future__ import annotations
+
 import contextlib
 import copy
 import dataclasses
 import logging
 import math
 import sys
-from collections.abc import Callable, Collection
 from enum import StrEnum
 from typing import (
     TYPE_CHECKING,
     Any,
-    Optional,
     Self,
-    Union,
 )
 
 import gymnasium as gym
@@ -26,7 +25,6 @@ from ray.tune.registry import get_trainable_cls
 from ray.tune.result import TRIAL_INFO
 from ray.tune.tune import _Config
 from ray.util import log_once
-from ray.util.placement_group import PlacementGroup
 
 from rllib.callbacks.callbacks import RLlibCallback
 from rllib.connectors.connector_v2 import ConnectorV2
@@ -36,17 +34,13 @@ from rllib.core.learner.differentiable_learner_config import (
     DifferentiableLearnerConfig,
 )
 from rllib.core.rl_module import validate_module_id
-from rllib.core.rl_module.default_model_config import DefaultModelConfig
 from rllib.core.rl_module.multi_rl_module import MultiRLModuleSpec
 from rllib.core.rl_module.rl_module import RLModuleSpec
 from rllib.env import INPUT_ENV_SINGLE_SPACES, INPUT_ENV_SPACES
 from rllib.env.multi_agent_env import MultiAgentEnv
 from rllib.env.wrappers.atari_wrappers import is_atari
-from rllib.evaluation.collectors.sample_collector import SampleCollector
 from rllib.evaluation.collectors.simple_list_collector import SimpleListCollector
 from rllib.models import MODEL_DEFAULTS
-from rllib.offline.input_reader import InputReader
-from rllib.offline.io_context import IOContext
 from rllib.policy.policy import Policy, PolicySpec
 from rllib.policy.sample_batch import DEFAULT_POLICY_ID
 from rllib.utils import deep_update, force_list, merge_dicts, tree
@@ -57,7 +51,6 @@ from rllib.utils.annotations import (
 from rllib.utils.framework import try_import_tf, try_import_torch
 from rllib.utils.from_config import NotProvided, from_config
 from rllib.utils.metrics.metrics_logger import DEFAULT_STATS_CLS_LOOKUP
-from rllib.utils.metrics.stats import StatsBase
 from rllib.utils.schedules.scheduler import Scheduler
 from rllib.utils.serialization import (
     NOT_SERIALIZABLE,
@@ -66,28 +59,37 @@ from rllib.utils.serialization import (
 )
 from rllib.utils.test_utils import check
 from rllib.utils.torch_utils import TORCH_COMPILE_REQUIRED_VERSION
-from rllib.utils.typing import (
-    AgentID,
-    AlgorithmConfigDict,
-    EnvConfigDict,
-    EnvType,
-    LearningRateOrSchedule,
-    ModuleID,
-    MultiAgentPolicyConfigDict,
-    PartialAlgorithmConfigDict,
-    PolicyID,
-    RLModuleSpecType,
-    SampleBatchType,
-)
 
 if TYPE_CHECKING:
+    from collections.abc import Callable, Collection
+
+    from ray.util.placement_group import PlacementGroup
+
     from rllib.algorithms.algorithm import Algorithm
     from rllib.core.learner import Learner
     from rllib.core.learner.differentiable_learner import DifferentiableLearner
     from rllib.core.learner.learner_group import LearnerGroup
     from rllib.core.learner.torch.torch_meta_learner import TorchMetaLearner
+    from rllib.core.rl_module.default_model_config import DefaultModelConfig
     from rllib.core.rl_module.rl_module import RLModule
-    from rllib.utils.typing import EpisodeType
+    from rllib.evaluation.collectors.sample_collector import SampleCollector
+    from rllib.offline.input_reader import InputReader
+    from rllib.offline.io_context import IOContext
+    from rllib.utils.metrics.stats import StatsBase
+    from rllib.utils.typing import (
+        AgentID,
+        AlgorithmConfigDict,
+        EnvConfigDict,
+        EnvType,
+        EpisodeType,
+        LearningRateOrSchedule,
+        ModuleID,
+        MultiAgentPolicyConfigDict,
+        PartialAlgorithmConfigDict,
+        PolicyID,
+        RLModuleSpecType,
+        SampleBatchType,
+    )
 
 logger = logging.getLogger(__name__)
 
@@ -972,7 +974,7 @@ class AlgorithmConfig(_Config):
         self,
         env: str | EnvType | None = None,
         use_copy: bool = True,
-    ) -> "Algorithm":
+    ) -> Algorithm:
         """Builds an Algorithm from this AlgorithmConfig (or a copy thereof).
 
         Args:
@@ -1314,8 +1316,8 @@ class AlgorithmConfig(_Config):
         env: EnvType | None = None,
         spaces: dict[ModuleID, tuple[gym.Space, gym.Space]] | None = None,
         rl_module_spec: RLModuleSpecType | None = None,
-        placement_group: Optional["PlacementGroup"] = None,
-    ) -> "LearnerGroup":
+        placement_group: PlacementGroup | None = None,
+    ) -> LearnerGroup:
         """Builds and returns a new LearnerGroup object based on settings in `self`.
 
         Args:
@@ -1362,7 +1364,7 @@ class AlgorithmConfig(_Config):
         *,
         env: EnvType | None = None,
         spaces: dict[PolicyID, tuple[gym.Space, gym.Space]] | None = None,
-    ) -> "Learner":
+    ) -> Learner:
         """Builds and returns a new Learner object based on settings in `self`.
 
         This Learner object already has its `build()` method called, meaning
@@ -1883,12 +1885,10 @@ class AlgorithmConfig(_Config):
         validate_env_runners_after_construction: bool | None = NotProvided,
         sample_timeout_s: float | None = NotProvided,
         max_requests_in_flight_per_env_runner: int | None = NotProvided,
-        env_to_module_connector: Callable[
-            [EnvType], Union["ConnectorV2", list["ConnectorV2"]]
-        ]
+        env_to_module_connector: Callable[[EnvType], ConnectorV2 | list[ConnectorV2]]
         | None = NotProvided,
         module_to_env_connector: Callable[
-            [EnvType, "RLModule"], Union["ConnectorV2", list["ConnectorV2"]]
+            [EnvType, RLModule], ConnectorV2 | list[ConnectorV2]
         ]
         | None = NotProvided,
         add_default_connectors_to_env_to_module_pipeline: bool | None = NotProvided,
@@ -2346,10 +2346,10 @@ class AlgorithmConfig(_Config):
         local_gpu_idx: int | None = NotProvided,
         max_requests_in_flight_per_learner: int | None = NotProvided,
         never_skip_update: bool | None = NotProvided,
-        learner_class: type["Learner"] | None = NotProvided,
+        learner_class: type[Learner] | None = NotProvided,
         learner_connector: Callable[
             [gym.spaces.Space, gym.spaces.Space],
-            Union["ConnectorV2", list["ConnectorV2"]],
+            ConnectorV2 | list[ConnectorV2],
         ]
         | None = NotProvided,
         add_default_connectors_to_learner_pipeline: bool | None = NotProvided,
@@ -2513,10 +2513,10 @@ class AlgorithmConfig(_Config):
         num_sgd_iter: int | None = DEPRECATED_VALUE,
         max_requests_in_flight_per_sampler_worker: int | None = DEPRECATED_VALUE,
         # Moved to `learners()` method.
-        learner_class: type["Learner"] | None = NotProvided,
+        learner_class: type[Learner] | None = NotProvided,
         learner_connector: Callable[
             [gym.spaces.Space, gym.spaces.Space],
-            Union["ConnectorV2", list["ConnectorV2"]],
+            ConnectorV2 | list[ConnectorV2],
         ]
         | None = NotProvided,
         add_default_connectors_to_learner_pipeline: bool | None = NotProvided,
@@ -2898,7 +2898,8 @@ class AlgorithmConfig(_Config):
         evaluation_unhealthy_workers_timeout_s: float | None = NotProvided,
         evaluation_error_after_n_consecutive_skips: int | None = NotProvided,
         evaluation_force_reset_envs_before_iteration: bool | None = NotProvided,
-        evaluation_config: Union["AlgorithmConfig", PartialAlgorithmConfigDict]
+        evaluation_config: AlgorithmConfig
+        | PartialAlgorithmConfigDict
         | None = NotProvided,
         off_policy_estimation_methods: dict | None = NotProvided,
         ope_split_batch_by_episode: bool | None = NotProvided,
@@ -3670,7 +3671,7 @@ class AlgorithmConfig(_Config):
         | Collection[PolicyID]
         | None = NotProvided,
         policy_map_capacity: int | None = NotProvided,
-        policy_mapping_fn: Callable[[AgentID, "EpisodeType"], PolicyID]
+        policy_mapping_fn: Callable[[AgentID, EpisodeType], PolicyID]
         | None = NotProvided,
         policies_to_train: Collection[PolicyID]
         | Callable[[PolicyID, SampleBatchType], bool]
@@ -4364,7 +4365,7 @@ class AlgorithmConfig(_Config):
         return len(self.policies) > 1 or DEFAULT_POLICY_ID not in self.policies
 
     @property
-    def learner_class(self) -> type["Learner"]:
+    def learner_class(self) -> type[Learner]:
         """Returns the Learner sub-class to use by this Algorithm.
 
         Either
@@ -4502,7 +4503,7 @@ class AlgorithmConfig(_Config):
     #  self.evaluation_config a private variable.
     def get_evaluation_config_object(
         self,
-    ) -> Optional["AlgorithmConfig"]:
+    ) -> AlgorithmConfig | None:
         """Creates a full AlgorithmConfig object from `self.evaluation_config`.
 
         Returns:
@@ -4639,7 +4640,7 @@ class AlgorithmConfig(_Config):
         """
         raise NotImplementedError
 
-    def get_default_learner_class(self) -> type["Learner"] | str:
+    def get_default_learner_class(self) -> type[Learner] | str:
         """Returns the Learner class to use for this algorithm.
 
         Override this method in the sub-class to return the Learner class type given
@@ -5105,14 +5106,14 @@ class AlgorithmConfig(_Config):
 
     def _validate_framework_settings(self) -> None:
         """Validates framework settings and checks whether framework is installed."""
-        _tf1, _tf, _tfv = None, None, None
-        _torch = None
+        tf1, tf, tfv = None, None, None
+        torch = None
         if self.framework_str not in {"tf", "tf2"} and self.framework_str != "torch":
             return
         elif self.framework_str in {"tf", "tf2"}:
-            _tf1, _tf, _tfv = try_import_tf()
+            tf1, tf, tfv = try_import_tf()
         else:
-            _torch, _ = try_import_torch()
+            torch, _ = try_import_torch()
 
         # Can not use "tf" with learner API.
         if self.framework_str == "tf" and self.enable_rl_module_and_learner:
@@ -5124,9 +5125,9 @@ class AlgorithmConfig(_Config):
 
         # Check if torch framework supports torch.compile.
         if (
-            _torch is not None
+            torch is not None
             and self.framework_str == "torch"
-            and version.parse(_torch.__version__) < TORCH_COMPILE_REQUIRED_VERSION
+            and version.parse(torch.__version__) < TORCH_COMPILE_REQUIRED_VERSION
             and (self.torch_compile_learner or self.torch_compile_worker)
         ):
             self._value_error("torch.compile is only supported from torch 2.0.0")
@@ -5148,8 +5149,8 @@ class AlgorithmConfig(_Config):
                     f" {self.torch_compile_learner_what_to_compile}"
                 )
 
-        self._check_if_correct_nn_framework_installed(_tf1, _tf, _torch)
-        self._resolve_tf_settings(_tf1, _tfv)
+        self._check_if_correct_nn_framework_installed(tf1, tf, torch)
+        self._resolve_tf_settings(tf1, tfv)
 
     def _validate_resources_settings(self):
         """Checks, whether resources related settings make sense."""
@@ -6405,16 +6406,14 @@ class DifferentiableAlgorithmConfig(AlgorithmConfig):
     def learners(
         self,
         *,
-        learner_class: type["Learner"] | None = NotProvided,
-        learner_connector: Callable[
-            ["RLModule"], Union["ConnectorV2", list["ConnectorV2"]]
-        ]
+        learner_class: type[Learner] | None = NotProvided,
+        learner_connector: Callable[[RLModule], ConnectorV2 | list[ConnectorV2]]
         | None = NotProvided,
         add_default_connectors_to_learner_pipeline: bool | None = NotProvided,
         learner_config_dict: dict[str, Any] | None = NotProvided,
         differentiable_learner_configs: list[DifferentiableLearnerConfig] = NotProvided,
         **kwargs: Any,
-    ) -> "DifferentiableAlgorithmConfig":
+    ) -> DifferentiableAlgorithmConfig:
         """Sets the configurations for differentiable learners.
 
         Args:
@@ -6502,7 +6501,7 @@ class DifferentiableAlgorithmConfig(AlgorithmConfig):
                 "one instance is not a `DifferentiableLearnerConfig`."
             )
 
-    def get_default_learner_class(self) -> type["TorchMetaLearner"] | str:
+    def get_default_learner_class(self) -> type[TorchMetaLearner] | str:
         """Returns the `MetaLearner` class to use for this algorithm.
 
         Override this method in the sub-class to return the `MetaLearner`.
@@ -6515,7 +6514,7 @@ class DifferentiableAlgorithmConfig(AlgorithmConfig):
 
     def get_differentiable_learner_classes(
         self,
-    ) -> list[type["DifferentiableLearner"] | str]:
+    ) -> list[type[DifferentiableLearner] | str]:
         """Returns the `DifferentiableLearner` classes to use for this algorithm.
 
         Override this method in the sub-class to return the `DifferentiableLearner`.

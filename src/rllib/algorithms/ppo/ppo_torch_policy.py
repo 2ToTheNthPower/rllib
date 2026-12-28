@@ -1,12 +1,13 @@
+from __future__ import annotations
+
 import logging
+from typing import TYPE_CHECKING
 
 from rllib.algorithms.ppo.ppo_tf_policy import validate_config
 from rllib.evaluation.postprocessing import (
     Postprocessing,
     compute_gae_for_sample_batch,
 )
-from rllib.models.action_dist import ActionDistribution
-from rllib.models.modelv2 import ModelV2
 from rllib.policy.sample_batch import SampleBatch
 from rllib.policy.torch_mixins import (
     EntropyCoeffSchedule,
@@ -24,7 +25,11 @@ from rllib.utils.torch_utils import (
     sequence_mask,
     warn_if_infinite_kl_divergence,
 )
-from rllib.utils.typing import TensorType
+
+if TYPE_CHECKING:
+    from rllib.models.action_dist import ActionDistribution
+    from rllib.models.modelv2 import ModelV2
+    from rllib.utils.typing import TensorType
 
 torch, nn = try_import_torch()
 

@@ -1,10 +1,16 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from rllib.algorithms.dqn.dqn_learner import DQNLearner
 from rllib.utils.annotations import (
     OverrideToImplementCustomLogic_CallToSuperRecommended,
     override,
 )
 from rllib.utils.lambda_defaultdict import LambdaDefaultDict
-from rllib.utils.typing import ModuleID, TensorType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import ModuleID, TensorType
 
 QF_TARGET_PREDS = "qf_target_preds"
 VF_PREDS_NEXT = "vf_preds_next"

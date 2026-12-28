@@ -1,6 +1,7 @@
+from __future__ import annotations
+
 import unittest
-from collections.abc import Callable
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import gymnasium as gym
 import numpy as np
@@ -14,7 +15,11 @@ from rllib.env.multi_agent_env_runner import MultiAgentEnvRunner
 from rllib.env.multi_agent_episode import MultiAgentEpisode
 from rllib.utils.annotations import override
 from rllib.utils.test_utils import check
-from rllib.utils.typing import MultiAgentDict
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from rllib.utils.typing import MultiAgentDict
 
 
 class MultiAgentTestEnv(MultiAgentEnv):

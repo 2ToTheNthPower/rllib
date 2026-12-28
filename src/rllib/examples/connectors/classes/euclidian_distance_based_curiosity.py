@@ -1,12 +1,17 @@
-from collections import deque
-from typing import Any
+from __future__ import annotations
 
-import gymnasium as gym
+from collections import deque
+from typing import TYPE_CHECKING, Any
+
 import numpy as np
 
 from rllib.connectors.connector_v2 import ConnectorV2
-from rllib.core.rl_module.rl_module import RLModule
-from rllib.utils.typing import EpisodeType
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+
+    from rllib.core.rl_module.rl_module import RLModule
+    from rllib.utils.typing import EpisodeType
 
 
 class EuclidianDistanceBasedCuriosity(ConnectorV2):

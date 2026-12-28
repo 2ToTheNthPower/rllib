@@ -1,13 +1,19 @@
-import logging
+from __future__ import annotations
 
-import gymnasium as gym
+import logging
+from typing import TYPE_CHECKING
+
 import numpy as np
 
 from rllib.models.torch.misc import AppendBiasLayer, SlimFC, normc_initializer
 from rllib.models.torch.torch_modelv2 import TorchModelV2
 from rllib.utils.annotations import OldAPIStack, override
 from rllib.utils.framework import try_import_torch
-from rllib.utils.typing import Dict, List, ModelConfigDict, TensorType
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+
+    from rllib.utils.typing import ModelConfigDict, TensorType
 
 torch, nn = try_import_torch()
 
@@ -137,10 +143,10 @@ class FullyConnectedNetwork(TorchModelV2, nn.Module):
     @override(TorchModelV2)
     def forward(
         self,
-        input_dict: Dict[str, TensorType],
-        state: List[TensorType],
+        input_dict: dict[str, TensorType],
+        state: list[TensorType],
         seq_lens: TensorType,
-    ) -> (TensorType, List[TensorType]):
+    ) -> (TensorType, list[TensorType]):
         obs = input_dict["obs_flat"].float()
         self._last_flat_in = obs.reshape(obs.shape[0], -1)
         self._features = self._hidden_layers(self._last_flat_in)

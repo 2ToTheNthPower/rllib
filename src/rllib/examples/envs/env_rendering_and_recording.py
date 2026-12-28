@@ -58,7 +58,9 @@ Your terminal output should look similar to this:
 +------------------------+------------------------+------------------------+
 """
 
-from collections.abc import Sequence
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 import gymnasium as gym
 import numpy as np
@@ -73,6 +75,9 @@ from rllib.examples.utils import (
     run_rllib_example_script_experiment,
 )
 from rllib.utils.images import resize
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 parser = add_rllib_example_script_args(default_reward=20.0)
 parser.set_defaults(

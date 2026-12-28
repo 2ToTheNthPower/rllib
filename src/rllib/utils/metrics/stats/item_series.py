@@ -1,6 +1,8 @@
+from __future__ import annotations
+
 from collections import deque
 from itertools import chain
-from typing import Any, Union
+from typing import Any
 
 import numpy as np
 from ray.util.annotations import DeveloperAPI
@@ -64,7 +66,7 @@ class ItemSeriesStats(StatsBase):
         if self._window and len(self.items) > self._window:
             self.items.popleft()
 
-    def reduce(self, compile: bool = True) -> Union[Any, "ItemSeriesStats"]:
+    def reduce(self, compile: bool = True) -> Any | ItemSeriesStats:
         """Reduces the internal values list according to the constructor settings.
 
         Args:
@@ -134,7 +136,7 @@ class ItemSeriesStats(StatsBase):
 
         return items
 
-    def merge(self, incoming_stats: list["ItemSeriesStats"]) -> None:
+    def merge(self, incoming_stats: list[ItemSeriesStats]) -> None:
         """Merges ItemSeriesStats objects.
 
         Args:

@@ -1,20 +1,23 @@
 """Utils for minibatch SGD across multiple RLlib policies."""
 
+from __future__ import annotations
+
 import logging
 import random
-from collections.abc import Generator
 from typing import TYPE_CHECKING, Any
-
-import numpy as np
 
 from rllib.policy.sample_batch import MultiAgentBatch, SampleBatch
 from rllib.utils.annotations import OldAPIStack
 from rllib.utils.metrics.learner_info import LearnerInfoBuilder
-from rllib.utils.typing import PolicyID
 
 if TYPE_CHECKING:
+    from collections.abc import Generator
+
+    import numpy as np
+
     from rllib.evaluation.rollout_worker import RolloutWorker
     from rllib.policy.policy import Policy
+    from rllib.utils.typing import PolicyID
 
 logger = logging.getLogger(__name__)
 
@@ -81,8 +84,8 @@ def minibatches(
 @OldAPIStack
 def do_minibatch_sgd(
     samples: SampleBatch,
-    policies: dict[PolicyID, "Policy"],
-    local_worker: "RolloutWorker",
+    policies: dict[PolicyID, Policy],
+    local_worker: RolloutWorker,
     num_sgd_iter: int,
     sgd_minibatch_size: int,
     standardize_fields: list[str],

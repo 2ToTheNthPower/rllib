@@ -1,13 +1,19 @@
-import math
-from collections.abc import Iterator
+from __future__ import annotations
 
-from ray import ObjectRef
-from ray.data import DataIterator
+import math
+from typing import TYPE_CHECKING
 
 from rllib.policy.sample_batch import MultiAgentBatch, SampleBatch, concat_samples
 from rllib.utils import unflatten_dict
 from rllib.utils.annotations import DeveloperAPI
-from rllib.utils.typing import DeviceType, EpisodeType
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+
+    from ray import ObjectRef
+    from ray.data import DataIterator
+
+    from rllib.utils.typing import DeviceType, EpisodeType
 
 
 @DeveloperAPI
@@ -322,8 +328,7 @@ class ShardBatchIterator:
                 end = start + size + (1 if i < remainder else 0)
                 batch_to_send[pid] = sub_batch[int(start) : int(end)]
             # TODO (Avnish): int(batch_size) ? How should we shard MA batches really?
-            new_batch = MultiAgentBatch(batch_to_send, int(end - start))
-            yield new_batch
+            yield MultiAgentBatch(batch_to_send, int(end - start))
 
 
 @DeveloperAPI

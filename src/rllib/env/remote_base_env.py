@@ -1,17 +1,21 @@
-import logging
-from collections.abc import Callable
-from typing import TYPE_CHECKING, Optional
+from __future__ import annotations
 
-import gymnasium as gym
+import logging
+from typing import TYPE_CHECKING
+
 import ray
 from ray.util import log_once
 
 from rllib.env.base_env import _DUMMY_AGENT_ID, ASYNC_RESET_RETURN, BaseEnv
 from rllib.utils.annotations import OldAPIStack, override
-from rllib.utils.typing import AgentID, EnvID, EnvType, MultiEnvDict
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    import gymnasium as gym
+
     from rllib.evaluation.rollout_worker import RolloutWorker
+    from rllib.utils.typing import AgentID, EnvID, EnvType, MultiEnvDict
 
 logger = logging.getLogger(__name__)
 
@@ -38,7 +42,7 @@ class RemoteBaseEnv(BaseEnv):
         multiagent: bool,
         remote_env_batch_wait_ms: int,
         existing_envs: list[ray.actor.ActorHandle] | None = None,
-        worker: Optional["RolloutWorker"] = None,
+        worker: RolloutWorker | None = None,
         restart_failed_sub_environments: bool = False,
     ):
         """Initializes a RemoteVectorEnv instance.

@@ -1,13 +1,11 @@
+from __future__ import annotations
+
 import logging
-from typing import Any, Union
+from typing import TYPE_CHECKING, Any
 
 from rllib.evaluation.postprocessing import Postprocessing, compute_advantages
-from rllib.models.action_dist import ActionDistribution
-from rllib.models.modelv2 import ModelV2
-from rllib.models.tf.tf_action_dist import TFActionDistribution
 from rllib.policy.dynamic_tf_policy_v2 import DynamicTFPolicyV2
 from rllib.policy.eager_tf_policy_v2 import EagerTFPolicyV2
-from rllib.policy.policy import Policy
 from rllib.policy.sample_batch import SampleBatch
 from rllib.policy.tf_mixins import (
     ValueNetworkMixin,
@@ -16,11 +14,17 @@ from rllib.policy.tf_mixins import (
 from rllib.utils.annotations import override
 from rllib.utils.framework import get_variable, try_import_tf
 from rllib.utils.tf_utils import explained_variance
-from rllib.utils.typing import (
-    LocalOptimizer,
-    ModelGradients,
-    TensorType,
-)
+
+if TYPE_CHECKING:
+    from rllib.models.action_dist import ActionDistribution
+    from rllib.models.modelv2 import ModelV2
+    from rllib.models.tf.tf_action_dist import TFActionDistribution
+    from rllib.policy.policy import Policy
+    from rllib.utils.typing import (
+        LocalOptimizer,
+        ModelGradients,
+        TensorType,
+    )
 
 tf1, tf, tfv = try_import_tf()
 
@@ -204,7 +208,7 @@ def get_marwil_tf_policy(name: str, base: type) -> type:
         @override(base)
         def loss(
             self,
-            model: Union[ModelV2, "tf.keras.Model"],
+            model: ModelV2 | tf.keras.Model,
             dist_class: type[TFActionDistribution],
             train_batch: SampleBatch,
         ) -> TensorType | list[TensorType]:

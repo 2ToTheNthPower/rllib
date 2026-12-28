@@ -1,10 +1,14 @@
-from collections import deque
-from typing import Any
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from ray.util.annotations import DeveloperAPI
 
 from rllib.utils.framework import try_import_tf, try_import_torch
+
+if TYPE_CHECKING:
+    from collections import deque
 
 torch, _ = try_import_torch()
 _, tf, _ = try_import_tf()

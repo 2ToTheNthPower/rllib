@@ -129,8 +129,8 @@ class TestMultiAgentReplayBuffer(unittest.TestCase):
         num_sampled_dict = dict.fromkeys(range(self.batch_id), 0)
         num_samples = 200
         for _i in range(num_samples):
-            _id = get_batch_id(buffer.sample(1))
-            num_sampled_dict[_id] += 1
+            id_ = get_batch_id(buffer.sample(1))
+            num_sampled_dict[id_] += 1
         assert np.allclose(
             np.array(list(num_sampled_dict.values())) / num_samples,
             len(num_sampled_dict) * [1 / 3],
@@ -173,8 +173,8 @@ class TestMultiAgentReplayBuffer(unittest.TestCase):
         for _i in range(num_samples):
             sample = buffer.sample(1)
             # Count one of both policy batches
-            _id = get_batch_id(sample, np.random.choice([0, 1]))
-            num_sampled_dict[_id] += 1
+            id_ = get_batch_id(sample, np.random.choice([0, 1]))
+            num_sampled_dict[id_] += 1
             # See if a random batch has the desired sequence length of two
             assert len(sample.policy_batches[np.random.choice([0, 1])]) == 2
         assert np.allclose(
@@ -204,11 +204,11 @@ class TestMultiAgentReplayBuffer(unittest.TestCase):
         )
 
         # Sample 4 SampleBatches from only one policy
-        for _id in range(num_policies):
-            for __id in buffer.sample(4, policy_id=_id).policy_batches[_id][
+        for id_ in range(num_policies):
+            for __id in buffer.sample(4, policy_id=id_).policy_batches[id_][
                 "policy_id"
             ]:
-                assert __id == _id
+                assert __id == id_
 
         # Sample without specifying the policy should yield the same number
         # of batches from each policy
@@ -216,8 +216,8 @@ class TestMultiAgentReplayBuffer(unittest.TestCase):
         num_samples = 200
         for _i in range(num_samples):
             num_items = np.random.randint(0, 5)
-            for _id, batch in buffer.sample(num_items=num_items).policy_batches.items():
-                num_sampled_dict[_id] += 1
+            for id_, batch in buffer.sample(num_items=num_items).policy_batches.items():
+                num_sampled_dict[id_] += 1
                 assert len(batch) == num_items
         assert np.allclose(
             np.array(list(num_sampled_dict.values())),
@@ -326,8 +326,8 @@ class TestMultiAgentReplayBuffer(unittest.TestCase):
         another_buffer.set_state(state)
 
         # State is equal to set of states of underlying buffers
-        for _id, _buffer in buffer.replay_buffers.items():
-            assert _buffer.get_state() == another_buffer.replay_buffers[_id].get_state()
+        for id_, buffer_ in buffer.replay_buffers.items():
+            assert buffer_.get_state() == another_buffer.replay_buffers[id_].get_state()
 
         assert buffer._num_added == another_buffer._num_added
 

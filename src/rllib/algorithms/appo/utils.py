@@ -3,22 +3,26 @@ Luo et al. 2020
 https://arxiv.org/pdf/1912.00167.
 """
 
+from __future__ import annotations
+
 import threading
 import time
 from collections import deque
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from ray.util.metrics import Counter, Histogram
 
 from rllib.models.catalog import ModelCatalog
-from rllib.models.modelv2 import ModelV2
-from rllib.policy.policy import Policy
 from rllib.utils.annotations import OldAPIStack
 from rllib.utils.metrics.ray_metrics import (
     DEFAULT_HISTOGRAM_BOUNDARIES_SHORT_EVENTS,
     TimerAndPrometheusLogger,
 )
+
+if TYPE_CHECKING:
+    from rllib.models.modelv2 import ModelV2
+    from rllib.policy.policy import Policy
 
 POLICY_SCOPE = "func"
 TARGET_POLICY_SCOPE = "target_func"

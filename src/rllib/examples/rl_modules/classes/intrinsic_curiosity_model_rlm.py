@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from typing import TYPE_CHECKING, Any
 
 from rllib.core.columns import Columns
@@ -8,11 +10,11 @@ from rllib.utils import tree
 from rllib.utils.annotations import override
 from rllib.utils.framework import try_import_torch
 from rllib.utils.torch_utils import one_hot
-from rllib.utils.typing import ModuleID
 
 if TYPE_CHECKING:
     from rllib.algorithms.algorithm_config import AlgorithmConfig
     from rllib.core.learner.torch.torch_learner import TorchLearner
+    from rllib.utils.typing import ModuleID
 
 torch, nn = try_import_torch()
 
@@ -188,9 +190,9 @@ class IntrinsicCuriosityModel(TorchRLModule, SelfSupervisedLossAPI):
     def compute_self_supervised_loss(
         self,
         *,
-        learner: "TorchLearner",
+        learner: TorchLearner,
         module_id: ModuleID,
-        config: "AlgorithmConfig",
+        config: AlgorithmConfig,
         batch: dict[str, Any],
         fwd_out: dict[str, Any],
     ) -> dict[str, Any]:

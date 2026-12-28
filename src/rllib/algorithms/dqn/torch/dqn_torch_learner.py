@@ -1,4 +1,7 @@
-from rllib.algorithms.dqn.dqn import DQNConfig
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from rllib.algorithms.dqn.dqn_learner import (
     ATOMS,
     QF_LOGITS,
@@ -19,7 +22,10 @@ from rllib.core.learner.torch.torch_learner import TorchLearner
 from rllib.utils.annotations import override
 from rllib.utils.framework import try_import_torch
 from rllib.utils.metrics import TD_ERROR_KEY
-from rllib.utils.typing import ModuleID, TensorType
+
+if TYPE_CHECKING:
+    from rllib.algorithms.dqn.dqn import DQNConfig
+    from rllib.utils.typing import ModuleID, TensorType
 
 torch, nn = try_import_torch()
 

@@ -1,11 +1,11 @@
+from __future__ import annotations
+
 import random
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
-import psutil  # noqa E402
 
 # Import ray before psutil will make sure we use psutil's bundled version
-import ray  # noqa F401
 from ray.util.annotations import DeveloperAPI
 
 from rllib.execution.segment_tree import MinSegmentTree, SumSegmentTree
@@ -13,7 +13,9 @@ from rllib.policy.sample_batch import SampleBatch
 from rllib.utils.annotations import override
 from rllib.utils.metrics.window_stat import WindowStat
 from rllib.utils.replay_buffers.replay_buffer import ReplayBuffer
-from rllib.utils.typing import SampleBatchType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import SampleBatchType
 
 
 @DeveloperAPI

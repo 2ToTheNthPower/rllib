@@ -1,6 +1,7 @@
-from typing import Any
+from __future__ import annotations
 
-from rllib.algorithms.marwil.marwil import MARWILConfig
+from typing import TYPE_CHECKING, Any
+
 from rllib.algorithms.marwil.marwil_learner import (
     LEARNER_RESULTS_MOVING_AVG_SQD_ADV_NORM_KEY,
     LEARNER_RESULTS_VF_EXPLAINED_VAR_KEY,
@@ -12,7 +13,10 @@ from rllib.core.learner.torch.torch_learner import TorchLearner
 from rllib.evaluation.postprocessing import Postprocessing
 from rllib.utils.framework import try_import_torch
 from rllib.utils.torch_utils import explained_variance
-from rllib.utils.typing import TensorType
+
+if TYPE_CHECKING:
+    from rllib.algorithms.marwil.marwil import MARWILConfig
+    from rllib.utils.typing import TensorType
 
 torch, nn = try_import_torch()
 

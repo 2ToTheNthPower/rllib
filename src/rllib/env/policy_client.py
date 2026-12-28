@@ -1,6 +1,9 @@
+from __future__ import annotations
+
 import logging
 import threading
 import time
+from typing import TYPE_CHECKING
 
 import ray.cloudpickle as pickle
 
@@ -11,12 +14,14 @@ from rllib.env.external_multi_agent_env import ExternalMultiAgentEnv
 from rllib.env.multi_agent_env import MultiAgentEnv
 from rllib.policy.sample_batch import MultiAgentBatch
 from rllib.utils.annotations import OldAPIStack
-from rllib.utils.typing import (
-    EnvActionType,
-    EnvInfoDict,
-    EnvObsType,
-    MultiAgentDict,
-)
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import (
+        EnvActionType,
+        EnvInfoDict,
+        EnvObsType,
+        MultiAgentDict,
+    )
 
 logger = logging.getLogger(__name__)
 

@@ -1,4 +1,7 @@
-import gymnasium as gym
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import numpy as np
 
 from rllib.algorithms.dreamerv3.utils import (
@@ -7,9 +10,13 @@ from rllib.algorithms.dreamerv3.utils import (
     get_num_z_categoricals,
     get_num_z_classes,
 )
-from rllib.core.models.base import Encoder, Model
 from rllib.core.models.catalog import Catalog
 from rllib.utils import override
+
+if TYPE_CHECKING:
+    import gymnasium as gym
+
+    from rllib.core.models.base import Encoder, Model
 
 
 class DreamerV3Catalog(Catalog):

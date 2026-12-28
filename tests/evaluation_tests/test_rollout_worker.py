@@ -863,7 +863,7 @@ class TestRolloutWorker(unittest.TestCase):
         self.assertIsNotNone(ev)
 
     def test_wrap_multi_agent_env(self):
-        from rllib.env.tests.test_multi_agent_env import BasicMultiAgent
+        from tests.env_tests.test_multi_agent_env import BasicMultiAgent
 
         ev = RolloutWorker(
             env_creator=lambda _: BasicMultiAgent(10),

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import copy
 import heapq
 import threading
@@ -444,7 +446,7 @@ class Stats:
 
             return Stats.similar_to(self, init_values=return_values)
 
-    def merge_on_time_axis(self, other: "Stats") -> None:
+    def merge_on_time_axis(self, other: Stats) -> None:
         """Merges another Stats object's values into this one along the time axis.
 
         Args:
@@ -455,7 +457,7 @@ class Stats:
         # Mark that we have new values since we modified the values list
         self._has_new_values = True
 
-    def merge_in_parallel(self, *others: "Stats") -> None:
+    def merge_in_parallel(self, *others: Stats) -> None:
         """Merges all internal values of `others` into `self`'s internal values list.
 
         Thereby, the newly incoming values of `others` are treated equally with respect
@@ -708,7 +710,7 @@ class Stats:
         return state
 
     @staticmethod
-    def from_state(state: dict[str, Any]) -> "Stats":
+    def from_state(state: dict[str, Any]) -> Stats:
         # If `values` could contain tensors, don't reinstate them (b/c we don't know
         # whether we are on a supported device).
         values = state["values"]
@@ -730,7 +732,7 @@ class Stats:
                 throughput=throughput_stats.peek(),
                 throughput_ema_coeff=throughput_stats._ema_coeff,
             )
-        elif state.get("_throughput", False):
+        elif state.get("_throughput"):
             # Older checkpoints have a _throughput key that is boolean or
             # a float (throughput value). They don't have a throughput_ema_coeff
             # so we use a default of 0.05.
@@ -770,9 +772,9 @@ class Stats:
 
     @staticmethod
     def similar_to(
-        other: "Stats",
+        other: Stats,
         init_values: Any | None = None,
-    ) -> "Stats":
+    ) -> Stats:
         """Returns a new Stats object that's similar to `other`.
 
         "Similar" here means it has the exact same settings (reduce, window, ema_coeff,

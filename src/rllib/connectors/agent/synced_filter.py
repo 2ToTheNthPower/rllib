@@ -1,9 +1,15 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from rllib.connectors.connector import (
     AgentConnector,
     ConnectorContext,
 )
 from rllib.utils.annotations import OldAPIStack
-from rllib.utils.filter import Filter
+
+if TYPE_CHECKING:
+    from rllib.utils.filter import Filter
 
 
 @OldAPIStack
@@ -18,13 +24,13 @@ class SyncedFilterAgentConnector(AgentConnector):
                 f"but got args=`{args}` and kwargs={kwargs}."
             )
 
-    def apply_changes(self, other: "Filter", *args, **kwargs) -> None:
+    def apply_changes(self, other: Filter, *args, **kwargs) -> None:
         """Updates self with state from other filter."""
         # TODO: (artur) inline this as soon as we deprecate ordinary filter with
         #  non-connecto env_runner
         return self.filter.apply_changes(other, *args, **kwargs)
 
-    def copy(self) -> "Filter":
+    def copy(self) -> Filter:
         """Creates a new object with same state as self.
 
         This is a legacy Filter method that we need to keep around for now
@@ -36,7 +42,7 @@ class SyncedFilterAgentConnector(AgentConnector):
         # env_runner
         return self.filter.copy()
 
-    def sync(self, other: "AgentConnector") -> None:
+    def sync(self, other: AgentConnector) -> None:
         """Copies all state from other filter to self."""
         # TODO: (artur) inline this as soon as we deprecate ordinary filter with
         #  non-connector env_runner
@@ -46,7 +52,7 @@ class SyncedFilterAgentConnector(AgentConnector):
         """Creates copy of current state and resets accumulated state."""
         raise NotImplementedError
 
-    def as_serializable(self) -> "Filter":
+    def as_serializable(self) -> Filter:
         # TODO: (artur) inline this as soon as we deprecate ordinary filter with
         #  non-connector env_runner
         return self.filter.as_serializable()

@@ -1,7 +1,13 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from ray.util.annotations import DeveloperAPI
 
 from rllib.utils.metrics import WEIGHTS_SEQ_NO
-from rllib.utils.typing import StateDict
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import StateDict
 
 
 @DeveloperAPI(stability="alpha")

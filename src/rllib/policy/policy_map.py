@@ -1,7 +1,9 @@
+from __future__ import annotations
+
 import logging
 import threading
 from collections import deque
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import ray
 from ray._common.deprecation import deprecation_warning
@@ -10,7 +12,9 @@ from rllib.policy.policy import Policy
 from rllib.utils.annotations import OldAPIStack, override
 from rllib.utils.framework import try_import_tf
 from rllib.utils.threading import with_lock
-from rllib.utils.typing import PolicyID
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import PolicyID
 
 tf1, tf, tfv = try_import_tf()
 logger = logging.getLogger(__name__)

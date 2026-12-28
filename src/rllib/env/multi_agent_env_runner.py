@@ -1,9 +1,11 @@
+from __future__ import annotations
+
 import logging
 import math
 import time
 from collections import defaultdict
-from collections.abc import Collection
 from functools import partial
+from typing import TYPE_CHECKING
 
 import gymnasium as gym
 import ray
@@ -12,7 +14,6 @@ from ray.tune.registry import ENV_CREATOR, _global_registry
 from ray.util import log_once
 from ray.util.annotations import PublicAPI
 
-from rllib.algorithms.algorithm_config import AlgorithmConfig
 from rllib.callbacks.utils import make_callback
 from rllib.core import (
     COMPONENT_ENV_TO_MODULE_CONNECTOR,
@@ -20,7 +21,6 @@ from rllib.core import (
     COMPONENT_RL_MODULE,
 )
 from rllib.core.columns import Columns
-from rllib.core.rl_module.multi_rl_module import MultiRLModule, MultiRLModuleSpec
 from rllib.env import INPUT_ENV_SINGLE_SPACES, INPUT_ENV_SPACES
 from rllib.env.env_context import EnvContext
 from rllib.env.env_runner import ENV_STEP_FAILURE, EnvRunner
@@ -61,7 +61,13 @@ from rllib.utils.metrics import (
     WEIGHTS_SEQ_NO,
 )
 from rllib.utils.pre_checks.env import check_multiagent_environments
-from rllib.utils.typing import EpisodeID, ModelWeights, ResultDict, StateDict
+
+if TYPE_CHECKING:
+    from collections.abc import Collection
+
+    from rllib.algorithms.algorithm_config import AlgorithmConfig
+    from rllib.core.rl_module.multi_rl_module import MultiRLModule, MultiRLModuleSpec
+    from rllib.utils.typing import EpisodeID, ModelWeights, ResultDict, StateDict
 
 torch, _ = try_import_torch()
 logger = logging.getLogger("rllib")
@@ -223,13 +229,13 @@ class MultiAgentEnvRunner(EnvRunner, Checkpointable):
                 # newer than ours (else None). Fall back to current weights if the
                 # server is unavailable.
                 with self.metrics.log_time(ENV_RUNNER_STATE_SERVER_PULL_TIMER):
-                    _server_state = ray.get(
+                    server_state = ray.get(
                         self._env_runner_state_server.pull_if_newer.remote(
                             self._weights_seq_no
                         )
                     )
             except ray.exceptions.RayError as e:
-                _server_state = None
+                server_state = None
                 # Logged once per EnvRunner to avoid spamming this per-`sample()` path.
                 if log_once("env_runner_state_server_pull_failed"):
                     logger.warning(
@@ -239,8 +245,8 @@ class MultiAgentEnvRunner(EnvRunner, Checkpointable):
                         "this should self-heal once the server is reachable again. This "
                         "warning is logged only once per EnvRunner."
                     )
-            if _server_state is not None:
-                self.set_state(_server_state)
+            if server_state is not None:
+                self.set_state(server_state)
 
         # Log current weight seq no.
         self.metrics.log_value(

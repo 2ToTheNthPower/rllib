@@ -1,12 +1,17 @@
 # @OldAPIStack
+from __future__ import annotations
+
 from collections import OrderedDict
+from typing import TYPE_CHECKING
 
 import gymnasium as gym
 
 from rllib.models.torch.misc import SlimFC
 from rllib.models.torch.torch_modelv2 import TorchModelV2
 from rllib.utils.framework import try_import_torch
-from rllib.utils.typing import ModelConfigDict, TensorType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import ModelConfigDict, TensorType
 
 try:
     from dnc import DNC

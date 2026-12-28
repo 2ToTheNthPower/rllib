@@ -28,12 +28,17 @@ multi_from_logits method accepts lists of tensors instead of just
 tensors.
 """
 
-import collections
+from __future__ import annotations
 
-from rllib.models.modelv2 import ModelV2
+import collections
+from typing import TYPE_CHECKING
+
 from rllib.models.tf.tf_action_dist import Categorical, TFActionDistribution
 from rllib.utils.framework import try_import_tf
-from rllib.utils.typing import TensorType
+
+if TYPE_CHECKING:
+    from rllib.models.modelv2 import ModelV2
+    from rllib.utils.typing import TensorType
 
 tf1, tf, tfv = try_import_tf()
 

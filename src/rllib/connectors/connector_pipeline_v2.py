@@ -1,18 +1,24 @@
-import logging
-from collections.abc import Collection
-from typing import Any
+from __future__ import annotations
 
-import gymnasium as gym
+import logging
+from typing import TYPE_CHECKING, Any
+
 from ray.util.annotations import PublicAPI
 
 from rllib.connectors.connector_v2 import ConnectorV2
-from rllib.core.rl_module.rl_module import RLModule
 from rllib.utils.annotations import override
 from rllib.utils.checkpoints import Checkpointable
 from rllib.utils.metrics import CONNECTOR_PIPELINE_TIMER, CONNECTOR_TIMERS, TIMERS
-from rllib.utils.metrics.metrics_logger import MetricsLogger
 from rllib.utils.metrics.utils import to_snake_case
-from rllib.utils.typing import EpisodeType, StateDict
+
+if TYPE_CHECKING:
+    from collections.abc import Collection
+
+    import gymnasium as gym
+
+    from rllib.core.rl_module.rl_module import RLModule
+    from rllib.utils.metrics.metrics_logger import MetricsLogger
+    from rllib.utils.typing import EpisodeType, StateDict
 
 logger = logging.getLogger(__name__)
 
@@ -325,7 +331,7 @@ class ConnectorPipelineV2(ConnectorV2):
                 conn.set_state(state[conn_name])
 
     @override(Checkpointable)
-    def get_checkpointable_components(self) -> list[tuple[str, "Checkpointable"]]:
+    def get_checkpointable_components(self) -> list[tuple[str, Checkpointable]]:
         return [(type(conn).__name__, conn) for conn in self.connectors]
 
     # Note that we don't have to override Checkpointable.get_ctor_args_and_kwargs and

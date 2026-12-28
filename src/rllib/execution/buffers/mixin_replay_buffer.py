@@ -1,6 +1,9 @@
+from __future__ import annotations
+
 import collections
 import platform
 import random
+from typing import TYPE_CHECKING
 
 from ray.util.timer import _Timer
 
@@ -9,7 +12,9 @@ from rllib.policy.sample_batch import DEFAULT_POLICY_ID, concat_samples
 from rllib.utils.annotations import OldAPIStack
 from rllib.utils.replay_buffers.multi_agent_replay_buffer import ReplayMode
 from rllib.utils.replay_buffers.replay_buffer import _ALL_POLICIES
-from rllib.utils.typing import PolicyID, SampleBatchType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import PolicyID, SampleBatchType
 
 
 @OldAPIStack

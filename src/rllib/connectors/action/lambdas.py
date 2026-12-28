@@ -1,5 +1,6 @@
-from collections.abc import Callable
-from typing import Any
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 from rllib.connectors.connector import (
     ActionConnector,
@@ -14,6 +15,9 @@ from rllib.utils.typing import (
     StateBatches,
     TensorStructType,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 
 @OldAPIStack

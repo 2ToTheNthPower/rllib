@@ -1,5 +1,7 @@
+from __future__ import annotations
+
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import psutil
@@ -19,13 +21,15 @@ from rllib.utils.replay_buffers import (
     PrioritizedEpisodeReplayBuffer,
     ReplayBuffer,
 )
-from rllib.utils.typing import (
-    AlgorithmConfigDict,
-    ModuleID,
-    ResultDict,
-    SampleBatchType,
-    TensorType,
-)
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import (
+        AlgorithmConfigDict,
+        ModuleID,
+        ResultDict,
+        SampleBatchType,
+        TensorType,
+    )
 
 logger = logging.getLogger(__name__)
 
@@ -106,7 +110,7 @@ def update_priorities_in_replay_buffer(
             if SampleBatch.SEQ_LENS in policy_batch:
                 # Batch_indices are represented per column, in order to update
                 # priorities, we need one index per td_error
-                _batch_indices = []
+                batch_indices_ = []
 
                 # Sequenced batches have been zero padded to max_seq_len.
                 # Depending on how batches are split during learning, not all
@@ -120,9 +124,9 @@ def update_priorities_in_replay_buffer(
                 # them to one index per sequences
                 sequence_sum = 0
                 for seq_len in seq_lens:
-                    _batch_indices.append(batch_indices[sequence_sum])
+                    batch_indices_.append(batch_indices[sequence_sum])
                     sequence_sum += seq_len
-                batch_indices = np.array(_batch_indices)
+                batch_indices = np.array(batch_indices_)
 
             if td_error is None:
                 if log_once(f"no_td_error_in_train_results_from_policy_{policy_id}"):

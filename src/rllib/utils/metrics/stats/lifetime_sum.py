@@ -1,5 +1,7 @@
+from __future__ import annotations
+
 import time
-from typing import Any, Union
+from typing import Any
 
 from ray.util.annotations import DeveloperAPI
 
@@ -207,7 +209,7 @@ class LifetimeSumStats(StatsBase):
                 "Tracking of throughput since last restore is not enabled on this Stats object"
             )
 
-    def reduce(self, compile: bool = True) -> Union[Any, "LifetimeSumStats"]:
+    def reduce(self, compile: bool = True) -> Any | LifetimeSumStats:
         """Reduces the internal value.
 
         If value is a GPU tensor, it's converted to CPU.
@@ -241,7 +243,7 @@ class LifetimeSumStats(StatsBase):
         return_stats._lifetime_sum = value
         return return_stats
 
-    def merge(self, incoming_stats: list["LifetimeSumStats"]) -> None:
+    def merge(self, incoming_stats: list[LifetimeSumStats]) -> None:
         """Merges LifetimeSumStats objects.
 
         Args:
@@ -253,7 +255,7 @@ class LifetimeSumStats(StatsBase):
         assert not self.is_leaf, (
             "LifetimeSumStats should only be merged at aggregation stages (root or intermediate)"
         )
-        incoming_sum = sum([stat._lifetime_sum for stat in incoming_stats])
+        incoming_sum = sum(stat._lifetime_sum for stat in incoming_stats)
 
         # Directly update _lifetime_sum instead of calling push (which is disabled for non-leaf stats)
         if torch and isinstance(incoming_sum, torch.Tensor):

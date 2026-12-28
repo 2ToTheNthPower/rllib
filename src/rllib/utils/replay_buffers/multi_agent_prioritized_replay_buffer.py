@@ -1,4 +1,7 @@
+from __future__ import annotations
+
 import logging
+from typing import TYPE_CHECKING
 
 import numpy as np
 from ray.util.annotations import DeveloperAPI
@@ -19,7 +22,9 @@ from rllib.utils.replay_buffers.prioritized_replay_buffer import (
 from rllib.utils.replay_buffers.replay_buffer import (
     StorageUnit,
 )
-from rllib.utils.typing import PolicyID, SampleBatchType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import PolicyID, SampleBatchType
 
 logger = logging.getLogger(__name__)
 

@@ -55,11 +55,14 @@ In the console output, you should see something like this:
 +------------------+------------------------+------------------------+
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import gymnasium as gym
 import numpy as np
 import torch
 
-from rllib.algorithms.algorithm import Algorithm
 from rllib.algorithms.ppo import PPOConfig
 from rllib.algorithms.ppo.torch.ppo_torch_learner import PPOTorchLearner
 from rllib.connectors.connector_v2 import ConnectorV2
@@ -67,6 +70,9 @@ from rllib.examples.utils import (
     add_rllib_example_script_args,
     run_rllib_example_script_experiment,
 )
+
+if TYPE_CHECKING:
+    from rllib.algorithms.algorithm import Algorithm
 
 parser = add_rllib_example_script_args(
     default_iters=200, default_reward=450.0, default_timesteps=200000

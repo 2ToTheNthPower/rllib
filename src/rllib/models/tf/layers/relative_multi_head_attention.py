@@ -1,10 +1,14 @@
-from typing import Optional
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 from ray._common.deprecation import deprecation_warning
 from ray.util import log_once
 
 from rllib.utils.framework import try_import_tf
-from rllib.utils.typing import TensorType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import TensorType
 
 tf1, tf, tfv = try_import_tf()
 
@@ -21,7 +25,7 @@ class RelativeMultiHeadAttention(tf.keras.layers.Layer if tf else object):
         num_heads: int,
         head_dim: int,
         input_layernorm: bool = False,
-        output_activation: Optional["tf.nn.activation"] = None,
+        output_activation: tf.nn.activation | None = None,
         **kwargs,
     ):
         """Initializes a RelativeMultiHeadAttention keras Layer object.

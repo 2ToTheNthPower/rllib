@@ -7,6 +7,8 @@ D. Hafner, T. Lillicrap, M. Norouzi, J. Ba
 https://arxiv.org/pdf/2010.02193.pdf
 """
 
+from __future__ import annotations
+
 from rllib.algorithms.dreamerv3.torch.models.components import (
     dreamerv3_normal_initializer,
 )
@@ -82,7 +84,7 @@ class MLP(nn.Module):
 
         self._net = nn.Sequential(*layers)
 
-    def forward(self, input_: "torch.Tensor") -> "torch.Tensor":
+    def forward(self, input_: torch.Tensor) -> torch.Tensor:
         """Performs a forward pass through this MLP.
 
         Args:

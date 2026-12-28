@@ -1,8 +1,14 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from ray.util.annotations import DeveloperAPI
 
 from rllib.utils.framework import try_import_tf, try_import_torch
 from rllib.utils.schedules.piecewise_schedule import PiecewiseSchedule
-from rllib.utils.typing import LearningRateOrSchedule, TensorType
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import LearningRateOrSchedule, TensorType
 
 _, tf, _ = try_import_tf()
 torch, _ = try_import_torch()

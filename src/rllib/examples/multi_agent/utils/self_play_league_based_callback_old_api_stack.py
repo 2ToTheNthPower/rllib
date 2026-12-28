@@ -31,14 +31,14 @@ class SelfPlayLeagueBasedCallbackOldAPIStack(RLlibCallback):
 
     def on_train_result(self, *, algorithm, result, **kwargs):
         # Avoid `self` being pickled into the remote function below.
-        _trainable_policies = self.trainable_policies
+        trainable_policies = self.trainable_policies
 
         # Get the win rate for the train batch.
         # Note that normally, you should set up a proper evaluation config,
         # such that evaluation always happens on the already updated policy,
         # instead of on the already used train_batch.
         for policy_id, rew in result[ENV_RUNNER_RESULTS]["hist_stats"].items():
-            mo = re.match("^policy_(.+)_reward$", policy_id)
+            mo = re.match(r"^policy_(.+)_reward$", policy_id)
             if mo is None:
                 continue
             policy_id = mo.group(1)
@@ -163,7 +163,7 @@ class SelfPlayLeagueBasedCallbackOldAPIStack(RLlibCallback):
 
                     def _set(worker):
                         worker.set_policy_mapping_fn(policy_mapping_fn)
-                        worker.set_is_policy_to_train(_trainable_policies)
+                        worker.set_is_policy_to_train(trainable_policies)
 
                     algorithm.env_runner_group.foreach_env_runner(_set)
                 else:

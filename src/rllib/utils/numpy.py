@@ -1,6 +1,8 @@
+from __future__ import annotations
+
 from collections import OrderedDict
 from types import MappingProxyType
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from gymnasium.spaces import Discrete, MultiDiscrete
@@ -9,7 +11,9 @@ from ray._common.deprecation import Deprecated
 from rllib.utils import tree
 from rllib.utils.annotations import PublicAPI
 from rllib.utils.framework import try_import_tf, try_import_torch
-from rllib.utils.typing import SpaceStruct, TensorStructType, TensorType, Union
+
+if TYPE_CHECKING:
+    from rllib.utils.typing import SpaceStruct, TensorStructType, TensorType
 
 tf1, tf, tfv = try_import_tf()
 torch, _ = try_import_torch()
@@ -475,7 +479,7 @@ def lstm(
 
 @PublicAPI
 def one_hot(
-    x: Union[TensorType, int],
+    x: TensorType | int,
     depth: int = 0,
     on_value: float = 1.0,
     off_value: float = 0.0,
@@ -534,7 +538,7 @@ def one_hot(
 
 @PublicAPI
 def one_hot_multidiscrete(
-    x: Union[np.ndarray, "torch.Tensor"], depths: list[int]
+    x: np.ndarray | torch.Tensor, depths: list[int]
 ) -> np.ndarray:
     """One-hot encodes the values of a MultiDiscrete space.
 
@@ -601,7 +605,7 @@ def sigmoid(x: np.ndarray, derivative: bool = False) -> np.ndarray:
 
 @PublicAPI
 def softmax(
-    x: Union[np.ndarray, list], axis: int = -1, epsilon: float | None = None
+    x: np.ndarray | list, axis: int = -1, epsilon: float | None = None
 ) -> np.ndarray:
     """Returns the softmax values for x.
 

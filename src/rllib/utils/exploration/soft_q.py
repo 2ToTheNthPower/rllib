@@ -1,11 +1,17 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from gymnasium.spaces import Discrete, MultiDiscrete, Space
 
-from rllib.models.action_dist import ActionDistribution
 from rllib.models.tf.tf_action_dist import Categorical
 from rllib.models.torch.torch_action_dist import TorchCategorical
 from rllib.utils.annotations import OldAPIStack, override
 from rllib.utils.exploration.stochastic_sampling import StochasticSampling
-from rllib.utils.framework import TensorType
+
+if TYPE_CHECKING:
+    from rllib.models.action_dist import ActionDistribution
+    from rllib.utils.typing import TensorType
 
 
 @OldAPIStack

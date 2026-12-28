@@ -1,7 +1,7 @@
 import contextlib
 from collections import deque
 from functools import partial
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any
 
 from ray._common.deprecation import deprecation_warning
 from ray.tune.utils import deep_update, merge_dicts
