@@ -21,6 +21,7 @@ from rllib.connectors.common.add_observations_from_episodes_to_batch import (
 from rllib.connectors.learner.add_next_observations_from_episodes_to_train_batch import (
     AddNextObservationsFromEpisodesToTrainBatch,
 )
+from rllib.core.learner.training_data import TrainingData
 from rllib.core.rl_module.rl_module import RLModuleSpec
 from rllib.execution.rollout_ops import (
     synchronous_parallel_sample,
@@ -319,7 +320,7 @@ class CQL(SAC):
         with self.metrics.log_time((TIMERS, OFFLINE_SAMPLING_TIMER)):
             # If we should use an iterator in the learner(s). Note, in case of
             # multiple learners we must always return a list of iterators.
-            return_iterator = return_iterator = (
+            return_iterator = (
                 self.config.num_learners > 0
                 or self.config.dataset_num_iters_per_learner != 1
             )
@@ -332,11 +333,15 @@ class CQL(SAC):
                 # multiple times per RLlib iteration.
                 return_iterator=return_iterator,
             )
+            if return_iterator:
+                training_data = TrainingData(data_iterators=batch_or_iterator)
+            else:
+                training_data = TrainingData(batch=batch_or_iterator)
 
         # Updating the policy.
         with self.metrics.log_time((TIMERS, LEARNER_UPDATE_TIMER)):
             learner_results = self.learner_group.update(
-                data_iterators=batch_or_iterator,
+                training_data=training_data,
                 minibatch_size=self.config.train_batch_size_per_learner,
                 num_iters=self.config.dataset_num_iters_per_learner,
             )
