@@ -86,8 +86,12 @@ class DefaultCQLTorchRLModule(DefaultSACTorchRLModule):
             curr_repeat_out[Columns.ACTION_LOGP],
             curr_repeat_out[QF_PREDS],
         )
-        # Then, for the next observations and the current action distribution.
-        next_repeat_out = self._repeat_actions(batch[Columns.NEXT_OBS])
+        # Then, for actions sampled from the current action distribution at the next
+        # observations. Note, the CQL penalty needs the Q-values of these actions at
+        # the current observations.
+        next_repeat_out = self._repeat_actions(
+            batch[Columns.OBS], policy_obs=batch[Columns.NEXT_OBS]
+        )
         (
             fwd_out["actions_next_repeat"],
             fwd_out["logps_next_repeat"],
@@ -133,7 +137,10 @@ class DefaultCQLTorchRLModule(DefaultSACTorchRLModule):
         return t_repeat
 
     def _repeat_actions(
-        self, obs: TensorType, actions: TensorType | None = None
+        self,
+        obs: TensorType,
+        actions: TensorType | None = None,
+        policy_obs: TensorType | None = None,
     ) -> dict[str, TensorType]:
         """Generated actions and Q-values for repeated observations.
 
@@ -142,8 +149,11 @@ class DefaultCQLTorchRLModule(DefaultSACTorchRLModule):
         Observations are repeated and then a model forward pass is made.
 
         Args:
-            obs: A batched observation tensor.
-            actions: An optional batched actions tensor.
+            obs: A batched observation tensor. Used to compute the Q-values.
+            actions: An optional batched actions tensor. If not provided, actions are
+                sampled from the current policy.
+            policy_obs: An optional batched observation tensor to sample the actions
+                from, if these observations differ from `obs`.
 
         Returns:
             A dictionary holding the (sampled or passed-in actions), the log
@@ -164,7 +174,15 @@ class DefaultCQLTorchRLModule(DefaultSACTorchRLModule):
         if actions is None:
             # TODO (simon): Run the forward pass in inference mode.
             # Compute the action logits.
-            pi_encoder_outs = self.pi_encoder(temp_batch)
+            if policy_obs is None:
+                pi_batch = temp_batch
+            else:
+                pi_batch = {
+                    Columns.OBS: tree.map_structure(
+                        lambda t: self._repeat_tensor(t, num_actions), policy_obs
+                    )
+                }
+            pi_encoder_outs = self.pi_encoder(pi_batch)
             action_logits = self.pi(pi_encoder_outs[ENCODER_OUT])
             # Generate the squashed Gaussian from the model's logits.
             action_dist = self.get_train_action_dist_cls().from_logits(action_logits)
