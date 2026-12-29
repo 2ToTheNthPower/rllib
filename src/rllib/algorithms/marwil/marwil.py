@@ -389,7 +389,9 @@ class MARWILConfig(AlgorithmConfig):
         # directly back in the batch. This is then the batch used for
         # `forward_train` and `compute_losses`.
         pipeline.append(
-            GeneralAdvantageEstimation(gamma=self.gamma, lambda_=self.lambda_)
+            GeneralAdvantageEstimation(
+                gamma=self.gamma, lambda_=self.lambda_, config=self
+            )
         )
 
         return pipeline

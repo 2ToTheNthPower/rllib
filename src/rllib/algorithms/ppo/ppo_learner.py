@@ -74,7 +74,9 @@ class PPOLearner(Learner):
             # `forward_train` and `compute_losses`.
             self._learner_connector.append(
                 GeneralAdvantageEstimation(
-                    gamma=self.config.gamma, lambda_=self.config.lambda_
+                    gamma=self.config.gamma,
+                    lambda_=self.config.lambda_,
+                    config=self.config,
                 )
             )
 

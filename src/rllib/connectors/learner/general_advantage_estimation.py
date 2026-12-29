@@ -20,6 +20,7 @@ from rllib.utils.postprocessing.zero_padding import (
 if TYPE_CHECKING:
     import gymnasium as gym
 
+    from rllib.algorithms.algorithm_config import AlgorithmConfig
     from rllib.core.rl_module.multi_rl_module import MultiRLModule
     from rllib.utils.typing import EpisodeType
 
@@ -53,6 +54,7 @@ class GeneralAdvantageEstimation(ConnectorV2):
         *,
         gamma: float,
         lambda_: float,
+        config: AlgorithmConfig | None = None,
     ):
         """Initializes a GeneralAdvantageEstimation instance.
 
@@ -74,10 +76,15 @@ class GeneralAdvantageEstimation(ConnectorV2):
                 but increasing bias), while a `lambda_` of 1.0 only incorporates vf
                 predictions at the truncation points of the given episodes or episode
                 chunks (reducing bias but increasing variance).
+            config: The (optional) AlgorithmConfig to look up module-specific `gamma`
+                and `lambda_` values in (see
+                `AlgorithmConfig.multi_agent(algorithm_config_overrides_per_module)`).
+                Modules without such overrides use the given `gamma` and `lambda_`.
         """
         super().__init__(input_observation_space, input_action_space)
         self.gamma = gamma
         self.lambda_ = lambda_
+        self.config = config
 
         # Internal numpy-to-tensor connector to translate GAE results (advantages and
         # vf targets) into tensors.
@@ -132,6 +139,14 @@ class GeneralAdvantageEstimation(ConnectorV2):
             # Remove all zero-padding again, if applicable, for the upcoming
             # GAE computations.
             module_vf_preds = unpad_data_if_necessary(episode_lens, module_vf_preds)
+            # Look up module-specific `gamma` and `lambda_` overrides, if any.
+            gamma, lambda_ = self.gamma, self.lambda_
+            if (
+                self.config is not None
+                and module_id in self.config.algorithm_config_overrides_per_module
+            ):
+                module_config = self.config.get_config_for_module(module_id)
+                gamma, lambda_ = module_config.gamma, module_config.lambda_
             # Compute value targets.
             module_value_targets = compute_value_targets(
                 values=module_vf_preds,
@@ -147,8 +162,8 @@ class GeneralAdvantageEstimation(ConnectorV2):
                     episode_lens,
                     convert_to_numpy(batch[module_id][Columns.TRUNCATEDS]),
                 ),
-                gamma=self.gamma,
-                lambda_=self.lambda_,
+                gamma=gamma,
+                lambda_=lambda_,
             )
             assert module_value_targets.shape[0] == sum(episode_lens)
 
