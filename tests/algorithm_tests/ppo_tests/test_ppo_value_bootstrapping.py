@@ -6,6 +6,7 @@ Exercises the connector pipeline (``AddOneTsToEpisodesAndTruncate`` +
 regression in either the connector layout or the GAE recursion is caught.
 """
 
+import gymnasium as gym
 import numpy as np
 import pytest
 
@@ -21,6 +22,7 @@ from rllib.core import DEFAULT_MODULE_ID
 from rllib.core.columns import Columns
 from rllib.core.rl_module.default_model_config import DefaultModelConfig
 from rllib.env.single_agent_episode import SingleAgentEpisode
+from rllib.evaluation.postprocessing import Postprocessing
 from rllib.utils.framework import try_import_torch
 from rllib.utils.postprocessing.value_predictions import compute_value_targets
 from rllib.utils.postprocessing.zero_padding import unpad_data_if_necessary
@@ -206,6 +208,50 @@ def test_value_function_converges_across_gae_lambda():
         )
     # 2) V across the three lambdas must converge together.
     assert np.ptp([v[:2] for v in v_by_lambda.values()], axis=0).max() < 0.05
+
+
+@pytest.mark.parametrize("use_lstm", [False, True])
+def test_advantages_standardized_over_valid_timesteps_only(use_lstm):
+    """The masked bootstrap timesteps must not affect advantage standardization."""
+    obs_space = gym.spaces.Box(-1.0, 1.0, (4,), np.float32)
+    act_space = gym.spaces.Discrete(2)
+    config = (
+        PPOConfig()
+        .environment(observation_space=obs_space, action_space=act_space)
+        .rl_module(model_config=DefaultModelConfig(use_lstm=use_lstm, max_seq_len=5))
+        .debugging(seed=0)
+    )
+    learner = config.build_learner()
+    # Shift all value predictions far away from 0.0, such that the bootstrap
+    # timesteps' meaningless "advantages" (roughly -V) are large outliers.
+    module = learner.module[DEFAULT_MODULE_ID]
+    compute_values = module.compute_values
+    module.compute_values = lambda *args, **kw: compute_values(*args, **kw) + 50.0
+
+    rng = np.random.default_rng(0)
+    # Mix terminated and truncated episodes of different lengths.
+    episodes = [
+        SingleAgentEpisode(
+            observation_space=obs_space,
+            action_space=act_space,
+            observations=list(rng.uniform(-1, 1, (len_ + 1, 4)).astype(np.float32)),
+            actions=[0] * len_,
+            rewards=list(rng.normal(size=len_)),
+            terminated=i % 2 == 0,
+            truncated=i % 2 == 1,
+            len_lookback_buffer=0,
+        )
+        for i, len_ in enumerate([3, 7, 12, 4])
+    ]
+    batch = learner._learner_connector(
+        rl_module=learner.module, batch={}, episodes=episodes, shared_data={}
+    )[DEFAULT_MODULE_ID]
+
+    mask = batch[Columns.LOSS_MASK].bool()
+    assert mask.sum() == 3 + 7 + 12 + 4
+    valid = batch[Postprocessing.ADVANTAGES][mask].numpy()
+    np.testing.assert_allclose(valid.mean(), 0.0, atol=1e-4)
+    np.testing.assert_allclose(valid.std(), 1.0, atol=1e-4)
 
 
 if __name__ == "__main__":

@@ -157,9 +157,21 @@ class GeneralAdvantageEstimation(ConnectorV2):
             # vf-preds are recomputed with each `forward_train` call anyway to compute
             # the vf loss.
             # Standardize advantages (used for more stable and better weighted
-            # policy gradient computations).
-            module_advantages = (module_advantages - module_advantages.mean()) / max(
-                1e-4, module_advantages.std()
+            # policy gradient computations). Compute the statistics only over those
+            # timesteps that count toward the loss. The extra bootstrap timestep at the
+            # end of each episode (see `AddOneTsToEpisodesAndTruncate`) is masked out
+            # and its "advantage" is meaningless (roughly -V(s)), so including it would
+            # skew both mean and std.
+            valid_advantages = module_advantages
+            if Columns.LOSS_MASK in batch[module_id]:
+                loss_mask = unpad_data_if_necessary(
+                    episode_lens,
+                    convert_to_numpy(batch[module_id][Columns.LOSS_MASK]),
+                ).astype(bool)
+                if loss_mask.any():
+                    valid_advantages = module_advantages[loss_mask]
+            module_advantages = (module_advantages - valid_advantages.mean()) / max(
+                1e-4, valid_advantages.std()
             )
 
             # Zero-pad the new computations, if necessary.
