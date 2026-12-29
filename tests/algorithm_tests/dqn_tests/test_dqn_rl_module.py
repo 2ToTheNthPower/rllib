@@ -13,7 +13,7 @@ from rllib.core.models.base import ENCODER_OUT
 from rllib.core.rl_module.default_model_config import DefaultModelConfig
 from rllib.utils import tree
 from rllib.utils.framework import try_import_torch
-from rllib.utils.torch_utils import convert_to_torch_tensor
+from rllib.utils.torch_utils import FLOAT_MIN, convert_to_torch_tensor
 
 torch, nn = try_import_torch()
 
@@ -236,6 +236,23 @@ class TestDQNRLModule:
         if epsilon == 0.0:
             greedy_actions = module.compute_q_values(batch)["qf_preds"].argmax(dim=-1)
             torch.testing.assert_close(actions, greedy_actions)
+
+    @pytest.mark.parametrize(
+        "q_values, explored",
+        [
+            ([0.0, 0.0, 0.0], {0, 1, 2}),
+            ([0.0, 1.0, -1.0], {0, 1, 2}),
+            ([0.0, 1.0, float("-inf")], {0, 1}),
+            ([0.0, 1.0, FLOAT_MIN], {0, 1}),
+        ],
+    )
+    def test_exploration_samples_all_unmasked_actions(self, q_values, explored):
+        """Only masked actions (-inf or FLOAT_MIN) are excluded from exploration."""
+        module = _get_dqn_module(OBS_SPACES["box"], Discrete(3), epsilon=1.0)
+        q_values = torch.tensor(q_values).repeat(256, 1)
+        module.compute_q_values = lambda batch: {"qf_preds": q_values}
+        actions = module.forward_exploration({}, t=0)[Columns.ACTIONS]
+        assert set(actions.tolist()) == explored
 
     def test_exploration_randomness_uses_q_value_device(self):
         """Test epsilon-greedy sampling on a non-CPU module device."""

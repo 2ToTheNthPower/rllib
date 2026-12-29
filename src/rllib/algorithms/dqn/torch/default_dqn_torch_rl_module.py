@@ -23,6 +23,7 @@ from rllib.core.rl_module.torch.torch_rl_module import TorchRLModule
 from rllib.utils import tree
 from rllib.utils.annotations import override
 from rllib.utils.framework import try_import_torch
+from rllib.utils.torch_utils import FLOAT_MIN
 
 if TYPE_CHECKING:
     from rllib.utils.typing import TensorStructType, TensorType
@@ -84,13 +85,11 @@ class DefaultDQNTorchRLModule(TorchRLModule, DefaultDQNRLModule):
         epsilon = self.epsilon_schedule.get_current_value()
         # Apply epsilon-greedy exploration.
         # Note, `exploit_actions` has shape (B,) or - for stateful modules - (B, T).
+        # Sample uniformly from all actions that are not masked out, i.e. whose Q-value
+        # is neither -inf nor `FLOAT_MIN`.
         random_actions = torch.multinomial(
             (
-                torch.nan_to_num(
-                    qf_outs[QF_PREDS].reshape(-1, qf_outs[QF_PREDS].size(-1)),
-                    neginf=0.0,
-                )
-                != 0.0
+                qf_outs[QF_PREDS].reshape(-1, qf_outs[QF_PREDS].size(-1)) > FLOAT_MIN
             ).float(),
             num_samples=1,
         ).reshape(exploit_actions.shape)
