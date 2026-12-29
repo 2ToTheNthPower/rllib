@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import itertools
 import threading
-import time
 from collections import deque
 from typing import TYPE_CHECKING, Any
 
@@ -60,8 +59,8 @@ class CircularBuffer:
         self._offset = self._NxK
         self._lock = threading.Lock()
 
-        # Semaphore tracks the number of *available* samples.
-        self._items_available = threading.Semaphore(0)
+        # Notified whenever new samples are added.
+        self._items_available = threading.Condition(self._lock)
 
         self._rng = np.random.default_rng()
 
@@ -137,10 +136,8 @@ class CircularBuffer:
                     self._indices.discard(self._offset - self._NxK)
                     self._offset += 1
 
-                    # Release semaphore for each available sample
-                    self._items_available.release()
-
                 self._num_added += 1
+                self._items_available.notify(self.iterations_per_batch)
 
                 # A valid entry (w/ a batch whose k has not been reach K yet) was dropped.
                 dropped_ts = 0
@@ -179,26 +176,33 @@ class CircularBuffer:
             TimeoutError: If timeout expires while blocking
             IndexError: If buffer is empty and block=False
         """
-        # Only initially, the buffer may be empty -> Just wait for some time.
-        with TimerAndPrometheusLogger(self._metrics_circular_buffer_get_time):
-            while len(self) == 0:
-                time.sleep(0.0001)
+        with (
+            TimerAndPrometheusLogger(self._metrics_circular_buffer_get_time),
+            self._items_available,
+        ):
+            if not block and not self._indices:
+                raise IndexError("The circular buffer is empty.")
+            if not self._items_available.wait_for(
+                lambda: self._indices, timeout=timeout
+            ):
+                raise TimeoutError(
+                    f"No batch was added to the circular buffer within {timeout}s."
+                )
 
             # Sample a random buffer index.
-            with self._lock:
-                idx = self._rng.choice(list(self._indices))
-                actual_buffer_idx = idx - self._offset + self._NxK
-                batch = self._buffer[actual_buffer_idx]
-                assert batch is not None, (
-                    idx,
-                    actual_buffer_idx,
-                    self._offset,
-                    self._indices,
-                    [b is None for b in self._buffer],
-                )
-                self._buffer[actual_buffer_idx] = None
-                self._indices.discard(idx)
-                self._total_gets += 1
+            idx = self._rng.choice(list(self._indices))
+            actual_buffer_idx = idx - self._offset + self._NxK
+            batch = self._buffer[actual_buffer_idx]
+            assert batch is not None, (
+                idx,
+                actual_buffer_idx,
+                self._offset,
+                self._indices,
+                [b is None for b in self._buffer],
+            )
+            self._buffer[actual_buffer_idx] = None
+            self._indices.discard(idx)
+            self._total_gets += 1
 
         # Return the sampled batch.
         return batch
