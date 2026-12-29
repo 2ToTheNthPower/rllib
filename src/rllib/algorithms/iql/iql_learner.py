@@ -68,7 +68,7 @@ class IQLLearner(DQNLearner):
     ):
         """Adds the expectile and temperature for new modules."""
         # First call `super`'s `add_module` method.
-        super().add_module(
+        marl_spec = super().add_module(
             module_id=module_id,
             module_spec=module_spec,
             config_overrides=config_overrides,
@@ -77,7 +77,7 @@ class IQLLearner(DQNLearner):
         # Add the expectile to the mapping.
         self.expectile[module_id] = self._get_tensor_variable(
             # Note, we want to train with a certain expectile.
-            [self.config.get_config_for_module(module_id).beta],
+            [self.config.get_config_for_module(module_id).expectile],
             trainable=False,
         )
         # Add the temperature to the mapping.
@@ -86,3 +86,4 @@ class IQLLearner(DQNLearner):
             [self.config.get_config_for_module(module_id).beta],
             trainable=False,
         )
+        return marl_spec
