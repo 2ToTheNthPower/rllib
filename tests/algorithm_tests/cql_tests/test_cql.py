@@ -19,9 +19,7 @@ def ray_cluster():
     ray.shutdown()
 
 
-@pytest.mark.parametrize("num_iters", [1, 2])
-def test_training_step_with_local_learner(num_iters):
-    """CQL must train on single batches (1 iter) and data iterators (>1 iters)."""
+def _build_algo(num_iters=1, **training_kwargs):
     config = (
         CQLConfig()
         .environment("Pendulum-v1")
@@ -36,14 +34,51 @@ def test_training_step_with_local_learner(num_iters):
             actor_lr=1e-4,
             critic_lr=1e-4,
             alpha_lr=1e-4,
+            **training_kwargs,
         )
         .evaluation(evaluation_interval=None)
     )
-    algo = config.build()
+    return config.build()
+
+
+@pytest.mark.parametrize("num_iters", [1, 2])
+def test_training_step_with_local_learner(num_iters):
+    """CQL must train on single batches (1 iter) and data iterators (>1 iters)."""
+    algo = _build_algo(num_iters)
     try:
         for _ in range(2):
             results = algo.train()
         assert "qf_loss" in results[LEARNER_RESULTS][DEFAULT_MODULE_ID]
+    finally:
+        algo.stop()
+
+
+@pytest.mark.parametrize(
+    "target_network_update_freq, expected_updates",
+    # One training step samples 64 timesteps.
+    [(0, 4), (64, 4), (128, 2), (100_000, 0)],
+)
+def test_target_network_update_freq(target_network_update_freq, expected_updates):
+    algo = _build_algo(target_network_update_freq=target_network_update_freq)
+    try:
+        module = algo.learner_group._learner.module[DEFAULT_MODULE_ID].unwrapped()
+
+        def target_weights():
+            return [
+                p.detach().clone()
+                for _, target_net in module.get_target_network_pairs()
+                for p in target_net.parameters()
+            ]
+
+        num_updates = 0
+        for _ in range(4):
+            before = target_weights()
+            # Not `train()`, which runs an arbitrary number of training steps.
+            algo.training_step()
+            num_updates += any(
+                not a.equal(b) for a, b in zip(before, target_weights(), strict=True)
+            )
+        assert num_updates == expected_updates
     finally:
         algo.stop()
 

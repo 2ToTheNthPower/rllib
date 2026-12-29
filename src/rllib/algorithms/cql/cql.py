@@ -39,6 +39,7 @@ from rllib.utils.metrics import (
     NUM_AGENT_STEPS_SAMPLED,
     NUM_AGENT_STEPS_TRAINED,
     NUM_ENV_STEPS_SAMPLED,
+    NUM_ENV_STEPS_SAMPLED_LIFETIME,
     NUM_ENV_STEPS_TRAINED,
     NUM_TARGET_UPDATES,
     OFFLINE_SAMPLING_TIMER,
@@ -333,6 +334,12 @@ class CQL(SAC):
                 # multiple times per RLlib iteration.
                 return_iterator=return_iterator,
             )
+            self.metrics.log_value(
+                key=NUM_ENV_STEPS_SAMPLED_LIFETIME,
+                value=self.config.train_batch_size_per_learner
+                * max(1, self.config.num_learners),
+                reduce="lifetime_sum",
+            )
             if return_iterator:
                 training_data = TrainingData(data_iterators=batch_or_iterator)
             else:
@@ -344,6 +351,12 @@ class CQL(SAC):
                 training_data=training_data,
                 minibatch_size=self.config.train_batch_size_per_learner,
                 num_iters=self.config.dataset_num_iters_per_learner,
+                # Needed for updating the target networks.
+                timesteps={
+                    NUM_ENV_STEPS_SAMPLED_LIFETIME: self.metrics.peek(
+                        NUM_ENV_STEPS_SAMPLED_LIFETIME
+                    )
+                },
             )
 
             # Log training results.
