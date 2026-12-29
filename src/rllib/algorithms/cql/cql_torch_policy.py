@@ -258,12 +258,17 @@ def cql_loss(
         alpha_prime = torch.clamp(model.log_alpha_prime.exp(), min=0.0, max=1000000.0)[
             0
         ]
-        min_qf1_loss = alpha_prime * (min_qf1_loss - target_action_gap)
+        # The critic(s) and alpha prime are optimized one after the other. Detach, such
+        # that the losses do not share a graph: The critic updates free their graph and
+        # change the critic weights in place.
+        gap_1 = min_qf1_loss - target_action_gap
+        min_qf1_loss = alpha_prime.detach() * gap_1
         if twin_q:
-            min_qf2_loss = alpha_prime * (min_qf2_loss - target_action_gap)
-            alpha_prime_loss = 0.5 * (-min_qf1_loss - min_qf2_loss)
+            gap_2 = min_qf2_loss - target_action_gap
+            min_qf2_loss = alpha_prime.detach() * gap_2
+            alpha_prime_loss = -alpha_prime * 0.5 * (gap_1 + gap_2).detach()
         else:
-            alpha_prime_loss = -min_qf1_loss
+            alpha_prime_loss = -alpha_prime * gap_1.detach()
 
     cql_loss = [min_qf1_loss]
     if twin_q:
