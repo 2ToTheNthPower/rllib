@@ -1216,6 +1216,11 @@ class Learner(Checkpointable):
                     tensor_minibatch.policy_batches
                 )
 
+            # Allow for non-gradient based logic after each single gradient step.
+            self.after_minibatch_update(
+                minibatch=tensor_minibatch, timesteps=timesteps or {}
+            )
+
             # Ray metrics
             self._log_metrics(batch=tensor_minibatch)
 
@@ -1251,9 +1256,6 @@ class Learner(Checkpointable):
 
         # Call `after_gradient_based_update` to allow for non-gradient based
         # cleanups-, logging-, and update logic to happen.
-        # TODO (simon): Check, if this should stay here, when running multiple
-        # gradient steps inside the iterator loop above (could be a complete epoch)
-        # the target networks might need to be updated earlier.
         self.after_gradient_based_update(timesteps=timesteps or {})
 
         # Reduce results across all minibatch update steps.
@@ -1792,6 +1794,24 @@ class Learner(Checkpointable):
             timesteps: Timesteps dict, which must have the key
                 `NUM_ENV_STEPS_SAMPLED_LIFETIME`.
                 # TODO (sven): Make this a more formal structure with its own type.
+        """
+
+    @OverrideToImplementCustomLogic_CallToSuperRecommended
+    def after_minibatch_update(
+        self, *, minibatch: MultiAgentBatch, timesteps: dict[str, Any]
+    ) -> None:
+        """Called after each single gradient step within an `update()` call.
+
+        One `update()` call may perform many gradient steps, for example when training
+        from data iterators (possibly an entire epoch) or on several minibatches.
+        Override this method for non-gradient-based logic that must keep pace with the
+        gradient steps, such as target network updates. Use
+        `after_gradient_based_update` for logic that should run once per `update()`.
+
+        Args:
+            minibatch: The minibatch used for the gradient step.
+            timesteps: The timesteps dict passed to `update()`. Note that it does not
+                change between the gradient steps of the same `update()` call.
         """
 
     @OverrideToImplementCustomLogic_CallToSuperRecommended

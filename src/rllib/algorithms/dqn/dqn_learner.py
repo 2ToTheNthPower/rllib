@@ -25,6 +25,7 @@ from rllib.utils.metrics import (
 if TYPE_CHECKING:
     from rllib.core.rl_module.multi_rl_module import MultiRLModuleSpec
     from rllib.core.rl_module.rl_module import RLModuleSpec
+    from rllib.policy.sample_batch import MultiAgentBatch
     from rllib.utils.typing import ModuleID, ShouldModuleBeUpdatedFn
 
 # Now, this is double defined: In `SACRLModule` and here. I would keep it here
@@ -50,6 +51,8 @@ class DQNLearner(Learner):
         super().build()
 
         self.last_update_ts_by_mid = defaultdict(int)  # Returns 0 for missing keys
+        # Timesteps trained on so far, if training from a data iterator.
+        self._num_timesteps_from_iterator = 0
 
         # Make target networks.
         self.module.foreach_module(
@@ -88,14 +91,22 @@ class DQNLearner(Learner):
         return marl_spec
 
     @override(Learner)
-    def after_gradient_based_update(self, *, timesteps: dict[str, Any]) -> None:
+    def after_minibatch_update(
+        self, *, minibatch: MultiAgentBatch, timesteps: dict[str, Any]
+    ) -> None:
         """Updates the target Q Networks."""
-        super().after_gradient_based_update(timesteps=timesteps)
+        super().after_minibatch_update(minibatch=minibatch, timesteps=timesteps)
 
-        timestep = timesteps.get(NUM_ENV_STEPS_SAMPLED_LIFETIME, 0)
+        if self.iterator:
+            # One `update()` call may pull many batches from the data iterator, but
+            # `timesteps` is fixed throughout the call. Count the timesteps here.
+            self._num_timesteps_from_iterator += minibatch.env_steps() * max(
+                1, self.config.num_learners
+            )
+            timestep = self._num_timesteps_from_iterator
+        else:
+            timestep = timesteps.get(NUM_ENV_STEPS_SAMPLED_LIFETIME, 0)
 
-        # TODO (sven): Maybe we should have a `after_gradient_based_update`
-        #  method per module?
         for module_id, module in self.module._rl_modules.items():
             config = self.config.get_config_for_module(module_id)
             if timestep - self.last_update_ts_by_mid[
