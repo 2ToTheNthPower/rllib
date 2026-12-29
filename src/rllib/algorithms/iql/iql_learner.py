@@ -10,6 +10,7 @@ from rllib.utils.annotations import (
 from rllib.utils.lambda_defaultdict import LambdaDefaultDict
 
 if TYPE_CHECKING:
+    from rllib.core.rl_module.multi_rl_module import MultiRLModuleSpec
     from rllib.utils.typing import ModuleID, TensorType
 
 QF_TARGET_PREDS = "qf_target_preds"
@@ -48,14 +49,16 @@ class IQLLearner(DQNLearner):
         self._temp_losses = {}
 
     @override(DQNLearner)
-    def remove_module(self, module_id: ModuleID) -> None:
+    def remove_module(self, module_id: ModuleID, **kwargs) -> MultiRLModuleSpec:
         """Removes the expectile and temperature for removed modules."""
         # First call `super`'s `remove_module` method.
-        super().remove_module(module_id)
+        marl_spec = super().remove_module(module_id, **kwargs)
         # Remove the expectile from the mapping.
         self.expectile.pop(module_id, None)
         # Remove the temperature from the mapping.
         self.temperature.pop(module_id, None)
+
+        return marl_spec
 
     @override(DQNLearner)
     def add_module(

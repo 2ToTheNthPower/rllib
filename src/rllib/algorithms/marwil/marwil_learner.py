@@ -8,6 +8,7 @@ from rllib.utils.annotations import override
 from rllib.utils.lambda_defaultdict import LambdaDefaultDict
 
 if TYPE_CHECKING:
+    from rllib.core.rl_module.multi_rl_module import MultiRLModuleSpec
     from rllib.utils.typing import ModuleID, ShouldModuleBeUpdatedFn, TensorType
 
 LEARNER_RESULTS_MOVING_AVG_SQD_ADV_NORM_KEY = "moving_avg_sqd_adv_norm"
@@ -39,13 +40,15 @@ class MARWILLearner(Learner):
         module_id: ModuleID,
         *,
         new_should_module_be_updated: ShouldModuleBeUpdatedFn | None = None,
-    ) -> None:
-        super().remove_module(
+    ) -> MultiRLModuleSpec:
+        marl_spec = super().remove_module(
             module_id,
             new_should_module_be_updated=new_should_module_be_updated,
         )
         # In case of BC (beta==0.0 and this property never being used),
         self.moving_avg_sqd_adv_norms_per_module.pop(module_id, None)
+
+        return marl_spec
 
     @classmethod
     @override(Learner)

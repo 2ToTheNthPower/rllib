@@ -33,6 +33,7 @@ from rllib.utils.metrics.ray_metrics import (
 from rllib.utils.schedules.scheduler import Scheduler
 
 if TYPE_CHECKING:
+    from rllib.core.rl_module.multi_rl_module import MultiRLModuleSpec
     from rllib.utils.metrics.metrics_logger import MetricsLogger
     from rllib.utils.typing import ModuleID, ResultDict
 
@@ -322,9 +323,10 @@ class IMPALALearner(Learner):
             )
 
     @override(Learner)
-    def remove_module(self, module_id: str):
-        super().remove_module(module_id)
-        self.entropy_coeff_schedulers_per_module.pop(module_id)
+    def remove_module(self, module_id: ModuleID, **kwargs) -> MultiRLModuleSpec:
+        marl_spec = super().remove_module(module_id, **kwargs)
+        self.entropy_coeff_schedulers_per_module.pop(module_id, None)
+        return marl_spec
 
     @override(Learner)
     def shutdown(self) -> None:

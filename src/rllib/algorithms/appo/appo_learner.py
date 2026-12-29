@@ -91,9 +91,9 @@ class APPOLearner(IMPALALearner):
         return marl_spec
 
     @override(IMPALALearner)
-    def remove_module(self, module_id: str) -> MultiRLModuleSpec:
-        marl_spec = super().remove_module(module_id)
-        self.curr_kl_coeffs_per_module.pop(module_id)
+    def remove_module(self, module_id: ModuleID, **kwargs) -> MultiRLModuleSpec:
+        marl_spec = super().remove_module(module_id, **kwargs)
+        self.curr_kl_coeffs_per_module.pop(module_id, None)
         return marl_spec
 
     @override(Learner)

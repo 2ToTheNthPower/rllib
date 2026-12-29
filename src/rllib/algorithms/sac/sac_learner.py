@@ -11,6 +11,7 @@ from rllib.utils.annotations import override
 from rllib.utils.lambda_defaultdict import LambdaDefaultDict
 
 if TYPE_CHECKING:
+    from rllib.core.rl_module.multi_rl_module import MultiRLModuleSpec
     from rllib.utils.typing import ModuleID, TensorType
 
 # Now, this is double defined: In `DefaultSACRLModule` and here. I would keep it here
@@ -61,15 +62,20 @@ class SACLearner(DQNLearner):
         )
 
     @override(Learner)
-    def remove_module(self, module_id: ModuleID) -> None:
+    def remove_module(self, module_id: ModuleID, **kwargs) -> MultiRLModuleSpec:
         """Removes the temperature and target entropy.
 
         Note, this means that we also need to remove the corresponding
         temperature optimizer.
         """
-        super().remove_module(module_id)
-        self.curr_log_alpha.pop(module_id, None)
+        marl_spec = super().remove_module(module_id, **kwargs)
+        # Alpha is not part of the RLModule, so `super` doesn't unregister it.
+        log_alpha = self.curr_log_alpha.pop(module_id, None)
+        if log_alpha is not None:
+            self._params.pop(self.get_param_ref(log_alpha), None)
         self.target_entropy.pop(module_id, None)
+
+        return marl_spec
 
     @override(Learner)
     def add_module(
