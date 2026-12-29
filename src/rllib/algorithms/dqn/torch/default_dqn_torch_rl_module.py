@@ -83,23 +83,20 @@ class DefaultDQNTorchRLModule(TorchRLModule, DefaultDQNRLModule):
         # Get the actual epsilon,
         epsilon = self.epsilon_schedule.get_current_value()
         # Apply epsilon-greedy exploration.
-        B = qf_outs[QF_PREDS].shape[0]
-        random_actions = torch.squeeze(
-            torch.multinomial(
-                (
-                    torch.nan_to_num(
-                        qf_outs[QF_PREDS].reshape(-1, qf_outs[QF_PREDS].size(-1)),
-                        neginf=0.0,
-                    )
-                    != 0.0
-                ).float(),
-                num_samples=1,
-            ),
-            dim=1,
-        )
+        # Note, `exploit_actions` has shape (B,) or - for stateful modules - (B, T).
+        random_actions = torch.multinomial(
+            (
+                torch.nan_to_num(
+                    qf_outs[QF_PREDS].reshape(-1, qf_outs[QF_PREDS].size(-1)),
+                    neginf=0.0,
+                )
+                != 0.0
+            ).float(),
+            num_samples=1,
+        ).reshape(exploit_actions.shape)
 
         actions = torch.where(
-            torch.rand((B,), device=random_actions.device) < epsilon,
+            torch.rand(exploit_actions.shape, device=random_actions.device) < epsilon,
             random_actions,
             exploit_actions,
         )

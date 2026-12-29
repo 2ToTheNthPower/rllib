@@ -217,6 +217,26 @@ class TestDQNRLModule:
         output["qf_preds"].square().sum().backward()
         assert max(p.grad.abs().max() for p in module.vf.parameters()) > 0.01
 
+    @pytest.mark.parametrize("epsilon", [0.0, 0.5, 1.0])
+    @pytest.mark.parametrize("batch_size, time_dim", [(1, 1), (3, 1), (3, 4)])
+    def test_exploration_with_lstm(self, epsilon, batch_size, time_dim):
+        """Stateful modules must return one action per batch item and timestep."""
+        module = _get_dqn_module(
+            OBS_SPACES["box"], Discrete(4), use_lstm=True, epsilon=epsilon
+        )
+        batch = {
+            Columns.OBS: torch.randn(batch_size, time_dim, 8),
+            Columns.STATE_IN: {
+                k: torch.zeros(batch_size, *v.shape)
+                for k, v in module.get_initial_state().items()
+            },
+        }
+        actions = module.forward_exploration(batch, t=0)[Columns.ACTIONS]
+        assert actions.shape == (batch_size, time_dim)
+        if epsilon == 0.0:
+            greedy_actions = module.compute_q_values(batch)["qf_preds"].argmax(dim=-1)
+            torch.testing.assert_close(actions, greedy_actions)
+
     def test_exploration_randomness_uses_q_value_device(self):
         """Test epsilon-greedy sampling on a non-CPU module device."""
         obs_space = OBS_SPACES["box"]
