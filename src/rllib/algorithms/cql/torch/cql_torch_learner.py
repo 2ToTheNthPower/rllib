@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections import defaultdict
 from typing import TYPE_CHECKING
 
 from ray.tune.result import TRAINING_ITERATION
@@ -26,12 +27,40 @@ from rllib.utils.metrics import ALL_MODULES
 
 if TYPE_CHECKING:
     from rllib.algorithms.cql.cql import CQLConfig
-    from rllib.utils.typing import ModuleID, ParamDict, TensorType
+    from rllib.core.rl_module.multi_rl_module import MultiRLModuleSpec
+    from rllib.utils.typing import ModuleID, ParamDict, StateDict, TensorType
 
 torch, nn = try_import_torch()
 
 
 class CQLTorchLearner(SACTorchLearner):
+    @override(SACTorchLearner)
+    def build(self) -> None:
+        super().build()
+        # The number of updates per module, used to end the behavior cloning phase
+        # (see `config.bc_iters`). Note, this can't be tracked by `self.metrics`, whose
+        # values are reset after each call to `update()`.
+        self._num_updates_by_mid: dict[ModuleID, int] = defaultdict(int)
+
+    @override(SACTorchLearner)
+    def remove_module(self, module_id: ModuleID, **kwargs) -> MultiRLModuleSpec:
+        marl_spec = super().remove_module(module_id, **kwargs)
+        self._num_updates_by_mid.pop(module_id, None)
+        return marl_spec
+
+    @override(SACTorchLearner)
+    def get_state(self, *args, **kwargs) -> StateDict:
+        state = super().get_state(*args, **kwargs)
+        state["num_updates_by_mid"] = dict(self._num_updates_by_mid)
+        return state
+
+    @override(SACTorchLearner)
+    def set_state(self, state: StateDict) -> None:
+        super().set_state(state)
+        # Not available in older checkpoints.
+        if "num_updates_by_mid" in state:
+            self._num_updates_by_mid = defaultdict(int, state["num_updates_by_mid"])
+
     @override(SACTorchLearner)
     def compute_loss_for_module(
         self,
@@ -49,6 +78,7 @@ class CQLTorchLearner(SACTorchLearner):
             1,
             reduce="sum",
         )
+        self._num_updates_by_mid[module_id] += 1
         # Get the train action distribution for the current policy and current state.
         # This is needed for the policy (actor) loss and the `alpha`` loss.
         action_dist_class = self.module[module_id].get_train_action_dist_cls()
@@ -71,10 +101,7 @@ class CQLTorchLearner(SACTorchLearner):
         alpha = torch.exp(self.curr_log_alpha[module_id])
         # Start training with behavior cloning and turn to the classic Soft-Actor Critic
         # after `bc_iters` of training iterations.
-        if (
-            self.metrics.peek((ALL_MODULES, TRAINING_ITERATION), default=0)
-            >= config.bc_iters
-        ):
+        if self._num_updates_by_mid[module_id] >= config.bc_iters:
             actor_loss = torch.mean(
                 alpha.detach() * fwd_out["logp_resampled"] - fwd_out["q_curr"]
             )
