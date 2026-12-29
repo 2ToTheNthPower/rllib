@@ -120,6 +120,22 @@ def test_update_with_and_without_twin_q(action_space, twin_q):
         assert any(not torch.equal(old[k], new[k]) for k in keys), net
 
 
+def test_discrete_loss_is_finite_for_deterministic_policy():
+    """Action probs that underflow to 0.0 must not produce NaN losses/gradients."""
+    learner = _build_learner(gym.spaces.Discrete(3))
+    module = learner.module[DEFAULT_MODULE_ID]
+    weight, bias = list(module.pi.parameters())[-2:]
+    with torch.no_grad():
+        weight.zero_()
+        bias.copy_(torch.tensor([200.0, 0.0, 0.0]))
+
+    loss = _compute_loss(learner, DEFAULT_MODULE_ID)
+    assert torch.isfinite(loss)
+    loss.backward()
+    for name, param in module.named_parameters():
+        assert param.grad is None or torch.isfinite(param.grad).all(), name
+
+
 if __name__ == "__main__":
     import sys
 

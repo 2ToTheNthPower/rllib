@@ -84,7 +84,10 @@ class DefaultSACTorchRLModule(TorchRLModule, DefaultSACRLModule):
         action_probs_next = torch.nn.functional.softmax(action_logits_next, dim=-1)
 
         output[ACTION_PROBS_NEXT] = action_probs_next
-        output[ACTION_LOG_PROBS_NEXT] = action_probs_next.log()
+        # Use `log_softmax` b/c `softmax().log()` is -inf for underflowing probs.
+        output[ACTION_LOG_PROBS_NEXT] = torch.nn.functional.log_softmax(
+            action_logits_next, dim=-1
+        )
 
         # (B, action_dim)
         qf_target_next = self.forward_target(batch_next, squeeze=False)
@@ -106,7 +109,9 @@ class DefaultSACTorchRLModule(TorchRLModule, DefaultSACRLModule):
         action_logits = self.pi(pi_encoder_outs[ENCODER_OUT])
         action_probs = torch.nn.functional.softmax(action_logits, dim=-1)
         output[ACTION_PROBS] = action_probs
-        output[ACTION_LOG_PROBS] = action_probs.log()
+        output[ACTION_LOG_PROBS] = torch.nn.functional.log_softmax(
+            action_logits, dim=-1
+        )
 
         return output
 
