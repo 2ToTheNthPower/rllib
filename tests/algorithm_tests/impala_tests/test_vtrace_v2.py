@@ -144,6 +144,17 @@ class TestVtraceRLModule(unittest.TestCase):
         )
         check(output_torch_vtrace, self.ground_truth_v)
 
+    def test_make_time_major_on_lists(self):
+        """Tests that lists of tensors are converted element by element."""
+        a, b = torch.arange(6), torch.arange(6) + 10
+        for in_ in ([a, b], (a, b)):
+            out = make_time_major(in_, trajectory_len=3)
+            check(out[0], [[0, 3], [1, 4], [2, 5]])
+            check(out[1], [[10, 13], [11, 14], [12, 15]])
+
+        out = make_time_major([a.reshape(2, 3)], recurrent_seq_len=3)
+        check(out[0], [[0, 3], [1, 4], [2, 5]])
+
 
 if __name__ == "__main__":
     import sys

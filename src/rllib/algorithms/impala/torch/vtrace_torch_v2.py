@@ -28,7 +28,11 @@ def make_time_major(
     """
     if isinstance(tensor, (list, tuple)):
         return [
-            make_time_major(tensor_, trajectory_len, recurrent_seq_len)
+            make_time_major(
+                tensor_,
+                trajectory_len=trajectory_len,
+                recurrent_seq_len=recurrent_seq_len,
+            )
             for tensor_ in tensor
         ]
 
