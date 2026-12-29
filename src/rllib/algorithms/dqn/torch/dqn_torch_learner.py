@@ -282,13 +282,11 @@ class DQNTorchLearner(DQNLearner, TorchLearner):
                     ),
                     # Mean shannon entropy of action distributions. This should decrease
                     # over the course of training.
-                    "action_dist_mean_entropy": torch.mean(
-                        (
-                            fwd_out[QF_PROBS].mean(dim=0)
-                            * torch.log(fwd_out[QF_PROBS].mean(dim=0))
-                        ).sum(dim=1),
-                        dim=0,
-                    ),
+                    "action_dist_mean_entropy": torch.special.entr(
+                        fwd_out[QF_PROBS].mean(dim=0)
+                    )
+                    .sum(dim=1)
+                    .mean(),
                 },
                 key=module_id,
                 window=1,  # <- single items (should not be mean/ema-reduced over time).
