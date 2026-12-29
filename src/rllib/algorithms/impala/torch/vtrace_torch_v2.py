@@ -80,6 +80,7 @@ def vtrace_torch(
     bootstrap_values: torch.Tensor,
     clip_rho_threshold: float | torch.Tensor = 1.0,
     clip_pg_rho_threshold: float | torch.Tensor = 1.0,
+    loss_mask: torch.Tensor | None = None,
 ):
     r"""V-trace for softmax policies implemented with torch.
 
@@ -122,6 +123,11 @@ def vtrace_torch(
             rho^bar in the paper.
         clip_pg_rho_threshold: A scalar float32 tensor with the clipping threshold
             on rho_s in \rho_s \delta log \pi(a|x) (r + \gamma v_{s+1} - V(x_s)).
+        loss_mask: Optional tensor of shape [T, B] that is False (0.0) at timesteps
+            that are not real environment steps, i.e. the extra bootstrap timestep
+            appended to each episode and zero-padding. The value target at these
+            timesteps is the value estimate itself (vs == V), such that the preceding
+            real timestep properly bootstraps from V.
 
     Returns:
         A tuple consisting of the V-trace value targets (vs) and the V-trace policy
@@ -143,6 +149,10 @@ def vtrace_torch(
     )
 
     deltas = clipped_rhos * (rewards + discounts * values_t_plus_1 - values)
+    if loss_mask is not None:
+        # There is no transition at masked timesteps, hence no TD-error. Otherwise, their
+        # delta (-V) would cancel out the bootstrap value of the preceding timestep.
+        deltas = deltas * loss_mask
 
     # Note: The original IMPALA code (and paper) suggested to perform the following
     # v-trace for-loop on the CPU, due to its sequential nature. However, modern GPUs

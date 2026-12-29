@@ -137,12 +137,11 @@ class APPOTorchLearner(APPOLearner, IMPALATorchLearner):
         # - The (1 - terminated) factor implements the Bellman gating: no
         #   bootstrap from t -> t+1 across a terminal step.
         # - The loss_mask factor zeros out the discount at the appended bootstrap
-        #   timestep (loss_mask=False there). Without it, the bootstrap-ts delta
-        #   (which references `bootstrap_values` from a neighbouring trajectory)
-        #   would leak into the V-trace recursion of the last real step. The
-        #   loss_mask gating is equivalent to the legacy convention of marking
-        #   the bootstrap ts as `terminated=True`, but keeps `terminateds`
-        #   meaning only "Gymnasium terminal state reached".
+        #   timestep (loss_mask=False there), such that nothing from the neighbouring
+        #   trajectory leaks into the V-trace recursion of the last real step.
+        # Note that `loss_mask` must also be passed to `vtrace_torch` to zero out the
+        # bootstrap timestep's own delta (-V), which would otherwise cancel out the
+        # bootstrap value and make truncated trajectories look like terminated ones.
         discounts_time_major = (
             (
                 1.0
@@ -164,6 +163,7 @@ class APPOTorchLearner(APPOLearner, IMPALATorchLearner):
             rewards=rewards_time_major,
             values=values_time_major,
             bootstrap_values=bootstrap_values,
+            loss_mask=loss_mask_time_major,
             clip_pg_rho_threshold=config.vtrace_clip_pg_rho_threshold,
             clip_rho_threshold=config.vtrace_clip_rho_threshold,
         )
