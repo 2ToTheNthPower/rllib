@@ -5,6 +5,7 @@ https://arxiv.org/pdf/1912.00167.
 
 from __future__ import annotations
 
+import itertools
 import threading
 import time
 from collections import deque
@@ -111,14 +112,23 @@ class CircularBuffer:
             timeout: Not used
 
         Returns:
-            Number of dropped entries (0 or iterations_per_batch)
+            The number of env steps in the dropped batch, or 0 if no batch was dropped
+            or the dropped batch had already been sampled K times.
         """
         with TimerAndPrometheusLogger(self._metrics_circular_buffer_put_time):
             with self._lock:
                 self._total_puts += 1
 
-                # Check if we'll drop old entries
-                dropped_entry = self._buffer[0]
+                # The K oldest slots all belong to the same batch and are about to be
+                # evicted. Slots that have already been sampled are None.
+                dropped_entries = [
+                    entry
+                    for entry in itertools.islice(
+                        self._buffer, self.iterations_per_batch
+                    )
+                    if entry is not None
+                ]
+                self._total_dropped += len(dropped_entries)
 
                 # Add buffer K times with new indices
                 for _ in range(self.iterations_per_batch):
@@ -134,7 +144,8 @@ class CircularBuffer:
 
                 # A valid entry (w/ a batch whose k has not been reach K yet) was dropped.
                 dropped_ts = 0
-                if dropped_entry is not None:
+                if dropped_entries:
+                    dropped_entry = dropped_entries[0]
                     dropped_ts = (
                         dropped_entry[0].env_steps()
                         if isinstance(dropped_entry, tuple)
@@ -187,6 +198,7 @@ class CircularBuffer:
                 )
                 self._buffer[actual_buffer_idx] = None
                 self._indices.discard(idx)
+                self._total_gets += 1
 
         # Return the sampled batch.
         return batch
@@ -215,6 +227,8 @@ class CircularBuffer:
     def get_stats(self) -> dict:
         """Get buffer statistics for monitoring."""
         with self._lock:
+            # All counters except `total_puts` are in samples (K per batch), so that
+            # total_puts * K == total_gets + total_dropped + size.
             return {
                 "size": len(self._indices),
                 "capacity": self._NxK,
