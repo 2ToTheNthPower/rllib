@@ -53,17 +53,17 @@ class DefaultCQLTorchRLModule(DefaultSACTorchRLModule):
         # observations.
         # First for the random actions (from the mu-distribution as named by Kumar et
         # al. (2020)).
-        low = torch.tensor(
-            self.action_space.low,
-            device=fwd_out[QF_PREDS].device,
-        )
-        high = torch.tensor(
-            self.action_space.high,
-            device=fwd_out[QF_PREDS].device,
-        )
+        # Note, `self.action_space` is the env's (unnormalized) action space. Policy and
+        # Q-function, however, operate on actions in [-1.0, 1.0], the support of the
+        # squashed Gaussian.
         num_samples = batch[Columns.ACTIONS].shape[0] * self.model_config["num_actions"]
-        actions_rand_repeat = low + (high - low) * torch.rand(
-            (num_samples, low.shape[0]), device=fwd_out[QF_PREDS].device
+        actions_rand_repeat = (
+            2.0
+            * torch.rand(
+                (num_samples, self.action_space.shape[0]),
+                device=fwd_out[QF_PREDS].device,
+            )
+            - 1.0
         )
 
         # First for the random actions (from the mu-distribution as named in Kumar

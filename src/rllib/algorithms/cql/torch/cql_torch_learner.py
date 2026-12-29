@@ -174,9 +174,8 @@ class CQLTorchLearner(SACTorchLearner):
         # actions (from the mu distribution as named in Kumar et al. (2020))).
         # Note, all actions, action log-probabilities and Q-values are already computed
         # by the module's `_forward_train` method.
-        # TODO (simon): This is the density for a discrete uniform, however, actions
-        # come from a continuous one. So actually this density should use (1/(high-low))
-        # instead of (1/2).
+        # The random actions are uniform in [-1.0, 1.0], i.e. have a density of
+        # 1/(high-low) = 1/2 per action dimension.
         random_density = torch.log(
             torch.pow(
                 0.5,

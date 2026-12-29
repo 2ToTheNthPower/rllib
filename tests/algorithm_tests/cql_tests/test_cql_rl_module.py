@@ -71,6 +71,31 @@ def test_penalty_q_values_are_computed_at_current_obs(twin_q):
     )
 
 
+def test_random_actions_have_same_range_as_policy_actions():
+    """Policy and Q-net use normalized actions, independent of the env's bounds."""
+    action_space = gym.spaces.Box(
+        np.array([-2.0, 0.0], np.float32), np.array([2.0, 10.0], np.float32)
+    )
+    config = CQLConfig().environment(
+        observation_space=OBS_SPACE, action_space=action_space
+    )
+    learner = config.build_learner(
+        spaces={DEFAULT_MODULE_ID: (OBS_SPACE, action_space)}
+    )
+    module = learner.module[DEFAULT_MODULE_ID].unwrapped()
+    fwd_out = module.forward_train(
+        {
+            Columns.OBS: torch.rand(256, 4),
+            Columns.NEXT_OBS: torch.rand(256, 4),
+            Columns.ACTIONS: torch.rand(256, 2),
+        }
+    )
+    actions = fwd_out["actions_rand_repeat"]
+    expected = torch.ones(2)
+    torch.testing.assert_close(actions.amax(0), expected, atol=0.05, rtol=0.0)
+    torch.testing.assert_close(actions.amin(0), -expected, atol=0.05, rtol=0.0)
+
+
 if __name__ == "__main__":
     import sys
 
