@@ -211,7 +211,11 @@ class SACTorchLearner(DQNTorchLearner, SACLearner):
         ## Calculate the actor loss ##
         action_probs = fwd_out[ACTION_PROBS]
         action_log_probs = fwd_out[ACTION_LOG_PROBS]
-        qf = torch.min(fwd_out[QF_PREDS], fwd_out[QF_TWIN_PREDS]).detach()
+        qf = fwd_out[QF_PREDS]
+        # If a twin Q network should be used, take the minimum of both Q-values.
+        if config.twin_q:
+            qf = torch.min(qf, fwd_out[QF_TWIN_PREDS])
+        qf = qf.detach()
         policy_loss = (
             (action_probs * (alpha.detach() * action_log_probs - qf)).sum(-1).mean()
         )

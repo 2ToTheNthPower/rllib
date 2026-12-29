@@ -102,6 +102,24 @@ def test_alpha_of_added_module_is_trained(action_space):
     assert "new_module" in marl_spec.module_specs
 
 
+@pytest.mark.parametrize("action_space", [BOX, gym.spaces.Discrete(3)])
+@pytest.mark.parametrize("twin_q", [True, False])
+def test_update_with_and_without_twin_q(action_space, twin_q):
+    learner = _build_learner(action_space, twin_q=twin_q)
+    module = learner.module[DEFAULT_MODULE_ID]
+    old = {k: v.detach().clone() for k, v in module.named_parameters()}
+
+    losses = {DEFAULT_MODULE_ID: _compute_loss(learner, DEFAULT_MODULE_ID)}
+    gradients = learner.compute_gradients(losses)
+    learner.apply_gradients(learner.postprocess_gradients(gradients))
+
+    new = dict(module.named_parameters())
+    for net in ["pi.", "qf."] + (["qf_twin."] if twin_q else []):
+        keys = [k for k in old if k.startswith(net)]
+        assert keys, net
+        assert any(not torch.equal(old[k], new[k]) for k in keys), net
+
+
 if __name__ == "__main__":
     import sys
 
