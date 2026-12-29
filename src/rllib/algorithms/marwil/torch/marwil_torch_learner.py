@@ -112,7 +112,9 @@ class MARWILTorchLearner(MARWILLearner, TorchLearner):
         # Scaling the loss term with the logarithm of the action distribution's
         # standard deviation encourages stochasticity in the policy.
         if config.bc_logstd_coeff > 0.0:
-            log_stds = possibly_masked_mean(curr_action_dist.log_std, dim=1)
+            # Average over the action dimensions only. The mean over the (valid)
+            # timesteps is taken in the policy loss below.
+            log_stds = curr_action_dist.log_std.mean(dim=-1)
         else:
             log_stds = 0.0
 

@@ -216,6 +216,11 @@ class TorchDiagGaussian(TorchDistribution):
         self.loc = loc
         super().__init__(loc=loc, scale=scale)
 
+    @property
+    def log_std(self) -> TensorType:
+        """The log of the standard deviation, per action dimension."""
+        return self._dist.scale.log()
+
     def _get_torch_distribution(self, loc, scale) -> torch.distributions.Distribution:
         return torch.distributions.normal.Normal(loc, scale, validate_args=False)
 
