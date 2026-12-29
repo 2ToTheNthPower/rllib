@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import gymnasium as gym
 import numpy as np
 
 from rllib.algorithms.dqn.dqn_learner import DQNLearner
@@ -113,7 +114,12 @@ class SACLearner(DQNLearner):
         """
         target_entropy = self.config.get_config_for_module(module_id).target_entropy
         if target_entropy is None or target_entropy == "auto":
-            target_entropy = -np.prod(
-                self._module_spec.module_specs[module_id].action_space.shape
-            )
+            action_space = self._module_spec.module_specs[module_id].action_space
+            # The entropy of a discrete policy is in [0, log(n)]. Aim for slightly less
+            # than that of the uniform policy (https://arxiv.org/abs/1910.07207).
+            if isinstance(action_space, gym.spaces.Discrete):
+                target_entropy = 0.98 * np.log(action_space.n)
+            # The differential entropy of a continuous policy may be negative.
+            else:
+                target_entropy = -np.prod(action_space.shape)
         return target_entropy

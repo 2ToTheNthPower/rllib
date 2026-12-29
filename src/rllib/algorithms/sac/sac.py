@@ -189,7 +189,8 @@ class SACConfig(AlgorithmConfig):
             tau: Update the target by \tau * policy + (1-\tau) * target_policy.
             initial_alpha: Initial value to use for the entropy weight alpha.
             target_entropy: Target entropy lower bound. If "auto", will be set
-                to `-|A|` (e.g. -2.0 for Discrete(2), -3.0 for Box(shape=(3,))).
+                to `-|A|` for continuous actions (e.g. -3.0 for Box(shape=(3,))) and to
+                `0.98 * log(n)` for discrete actions (e.g. 0.68 for Discrete(2)).
                 This is the inverse of reward scale, and will be optimized
                 automatically.
             n_step: N-step target updates. If >1, sars' tuples in trajectories will be
