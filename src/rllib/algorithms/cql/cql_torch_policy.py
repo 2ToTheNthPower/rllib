@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
+import rllib
 from rllib.algorithms.sac.sac_tf_policy import (
     postprocess_trajectory,
     validate_spaces,

@@ -27,10 +27,13 @@ EXPECTED_KEYS = [
 BASE_PATH = Path(__file__).parents[2]
 EPISODES_DATA_PATH = (
     "local://"
-    + BASE_PATH.joinpath("offline/tests/data/cartpole/cartpole-v1_large").as_posix()
+    + BASE_PATH.joinpath(
+        "tests/offline_rl_tests/data/cartpole/cartpole-v1_large"
+    ).as_posix()
 )
 SAMPLE_BATCH_DATA_PATH = (
-    "local://" + BASE_PATH.joinpath("offline/tests/data/cartpole/large.json").as_posix()
+    "local://"
+    + BASE_PATH.joinpath("tests/offline_rl_tests/data/cartpole/large.json").as_posix()
 )
 ENV = gym.make("CartPole-v1")
 

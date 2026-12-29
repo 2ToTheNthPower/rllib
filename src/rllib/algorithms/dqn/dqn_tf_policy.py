@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 import gymnasium as gym
 import numpy as np
 
+import rllib
 from rllib.algorithms.dqn.distributional_q_tf_model import DistributionalQTFModel
 from rllib.evaluation.postprocessing import adjust_nstep
 from rllib.models import ModelCatalog

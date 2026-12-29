@@ -108,8 +108,10 @@ class TestOPE(unittest.TestCase):
         seed = 42
         np.random.seed(seed)
 
-        rllib_dir = Path(__file__).parent.parent.parent.parent
-        train_data = os.path.join(rllib_dir, "offline/tests/data/cartpole/small.json")
+        repo_dir = Path(__file__).parents[5]
+        train_data = os.path.join(
+            repo_dir, "tests/offline_rl_tests/data/cartpole/small.json"
+        )
 
         env_name = "CartPole-v1"
         cls.gamma = 0.99

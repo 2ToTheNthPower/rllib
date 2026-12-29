@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING
 
+import rllib
 from rllib.algorithms.ppo.ppo_tf_policy import validate_config
 from rllib.evaluation.postprocessing import (
     Postprocessing,

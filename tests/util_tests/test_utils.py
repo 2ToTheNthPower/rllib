@@ -72,7 +72,8 @@ class TestUtils(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        tf1.enable_eager_execution()
+        if tf1 is not None:
+            tf1.enable_eager_execution()
         ray.init()
 
     @classmethod
@@ -220,83 +221,86 @@ class TestUtils(unittest.TestCase):
             ),
         )
 
-        struct_tf = tree.map_structure(lambda s: tf.convert_to_tensor(s), self.struct)
-        check(
-            flatten_tf(struct_tf, spaces_struct=self.spaces),
-            np.array(
-                [
+        if tf1 is not None:
+            struct_tf = tree.map_structure(
+                lambda s: tf.convert_to_tensor(s), self.struct
+            )
+            check(
+                flatten_tf(struct_tf, spaces_struct=self.spaces),
+                np.array(
                     [
-                        0.0,
-                        1.0,
-                        0.0,
-                        0.0,
-                        1.0,
-                        2.0,
-                        3.0,
-                        8.0,
-                        7.0,
-                        6.0,
-                        0.0,
-                        1.0,
-                        0.0,
-                        0.0,
-                        0.0,
-                        0.0,
-                        1.0,
-                        0.0,
-                        0.0,
-                        0.0,
-                        1.0,
-                    ],
-                    [
-                        0.0,
-                        0.0,
-                        0.0,
-                        1.0,
-                        4.0,
-                        5.0,
-                        6.0,
-                        5.0,
-                        4.0,
-                        3.0,
-                        0.0,
-                        0.0,
-                        0.0,
-                        1.0,
-                        0.0,
-                        0.0,
-                        0.0,
-                        0.0,
-                        0.0,
-                        1.0,
-                        2.0,
-                    ],
-                    [
-                        0.0,
-                        0.0,
-                        1.0,
-                        0.0,
-                        7.0,
-                        8.0,
-                        9.0,
-                        2.0,
-                        1.0,
-                        0.0,
-                        1.0,
-                        0.0,
-                        0.0,
-                        0.0,
-                        0.0,
-                        1.0,
-                        0.0,
-                        0.0,
-                        0.0,
-                        0.0,
-                        3.0,
-                    ],
-                ]
-            ),
-        )
+                        [
+                            0.0,
+                            1.0,
+                            0.0,
+                            0.0,
+                            1.0,
+                            2.0,
+                            3.0,
+                            8.0,
+                            7.0,
+                            6.0,
+                            0.0,
+                            1.0,
+                            0.0,
+                            0.0,
+                            0.0,
+                            0.0,
+                            1.0,
+                            0.0,
+                            0.0,
+                            0.0,
+                            1.0,
+                        ],
+                        [
+                            0.0,
+                            0.0,
+                            0.0,
+                            1.0,
+                            4.0,
+                            5.0,
+                            6.0,
+                            5.0,
+                            4.0,
+                            3.0,
+                            0.0,
+                            0.0,
+                            0.0,
+                            1.0,
+                            0.0,
+                            0.0,
+                            0.0,
+                            0.0,
+                            0.0,
+                            1.0,
+                            2.0,
+                        ],
+                        [
+                            0.0,
+                            0.0,
+                            1.0,
+                            0.0,
+                            7.0,
+                            8.0,
+                            9.0,
+                            2.0,
+                            1.0,
+                            0.0,
+                            1.0,
+                            0.0,
+                            0.0,
+                            0.0,
+                            0.0,
+                            1.0,
+                            0.0,
+                            0.0,
+                            0.0,
+                            0.0,
+                            3.0,
+                        ],
+                    ]
+                ),
+            )
 
         struct_torch = tree.map_structure(lambda s: torch.from_numpy(s), self.struct)
         check(
@@ -438,66 +442,67 @@ class TestUtils(unittest.TestCase):
             ),
         )
 
-        struct_tf = tree.map_structure(
-            lambda s: tf.convert_to_tensor(s), self.struct_w_time_axis
-        )
-        check(
-            flatten_tf(struct_tf, spaces_struct=self.spaces, time_axis=True),
-            np.array(
-                [
+        if tf1 is not None:
+            struct_tf = tree.map_structure(
+                lambda s: tf.convert_to_tensor(s), self.struct_w_time_axis
+            )
+            check(
+                flatten_tf(struct_tf, spaces_struct=self.spaces, time_axis=True),
+                np.array(
                     [
                         [
-                            0.0,
-                            1.0,
-                            0.0,
-                            0.0,
-                            1.0,
-                            2.0,
-                            3.0,
-                            8.0,
-                            7.0,
-                            6.0,
-                            0.0,
-                            1.0,
-                            0.0,
-                            0.0,
-                            0.0,
-                            0.0,
-                            1.0,
-                            0.0,
-                            0.0,
-                            0.0,
-                            1.0,
-                        ]
-                    ],
-                    [
+                            [
+                                0.0,
+                                1.0,
+                                0.0,
+                                0.0,
+                                1.0,
+                                2.0,
+                                3.0,
+                                8.0,
+                                7.0,
+                                6.0,
+                                0.0,
+                                1.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                1.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                1.0,
+                            ]
+                        ],
                         [
-                            0.0,
-                            0.0,
-                            0.0,
-                            1.0,
-                            4.0,
-                            5.0,
-                            6.0,
-                            5.0,
-                            4.0,
-                            3.0,
-                            0.0,
-                            0.0,
-                            0.0,
-                            1.0,
-                            0.0,
-                            0.0,
-                            0.0,
-                            0.0,
-                            0.0,
-                            1.0,
-                            2.0,
-                        ]
-                    ],
-                ]
-            ),
-        )
+                            [
+                                0.0,
+                                0.0,
+                                0.0,
+                                1.0,
+                                4.0,
+                                5.0,
+                                6.0,
+                                5.0,
+                                4.0,
+                                3.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                1.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                1.0,
+                                2.0,
+                            ]
+                        ],
+                    ]
+                ),
+            )
 
         struct_torch = tree.map_structure(
             lambda s: torch.from_numpy(s), self.struct_w_time_axis
@@ -564,9 +569,10 @@ class TestUtils(unittest.TestCase):
         space = gym.spaces.MultiDiscrete([[3, 3], [3, 3]])
 
         # TF
-        x = tf.Variable([[0, 2, 1, 0]], dtype=tf.int32)
-        y = one_hot_tf(x, space)
-        self.assertTrue((y.numpy() == [1, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0]).all())
+        if tf1 is not None:
+            x = tf.Variable([[0, 2, 1, 0]], dtype=tf.int32)
+            y = one_hot_tf(x, space)
+            self.assertTrue((y.numpy() == [1, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0]).all())
 
         # Torch
         x = torch.tensor([[0, 2, 1, 0]], dtype=torch.int32)
@@ -576,9 +582,12 @@ class TestUtils(unittest.TestCase):
     def test_l2_loss(self):
         for _ in range(10):
             tensor = np.random.random(8)
-            tf_loss = tf_l2_loss(tf.constant(tensor))
+            expected_loss = np.sum(tensor**2) / 2.0
             torch_loss = torch_l2_loss(torch.Tensor(tensor))
-            self.assertAlmostEqual(tf_loss.numpy(), torch_loss.numpy(), places=3)
+            self.assertAlmostEqual(torch_loss.numpy(), expected_loss, places=3)
+            if tf1 is not None:
+                tf_loss = tf_l2_loss(tf.constant(tensor))
+                self.assertAlmostEqual(tf_loss.numpy(), expected_loss, places=3)
 
 
 if __name__ == "__main__":

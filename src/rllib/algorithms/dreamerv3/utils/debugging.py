@@ -1,3 +1,5 @@
+from functools import cache
+
 import gymnasium as gym
 import numpy as np
 from gymnasium.envs.classic_control.cartpole import CartPoleEnv
@@ -41,13 +43,24 @@ class CartPoleDebug(CartPoleEnv):
 
 
 gym.register("CartPoleDebug-v0", CartPoleDebug)
-cartpole_env = gym.make("CartPoleDebug-v0", render_mode="rgb_array")
-cartpole_env.reset()
 
-frozenlake_env = gym.make(
-    "FrozenLake-v1", render_mode="rgb_array", is_slippery=False, map_name="4x4"
-)  # desc=["SF", "HG"])
-frozenlake_env.reset()
+
+@cache
+def _get_cartpole_env() -> gym.Env:
+    """Creates the CartPole rendering env on first use (not at import time)."""
+    env = gym.make("CartPoleDebug-v0", render_mode="rgb_array")
+    env.reset()
+    return env
+
+
+@cache
+def _get_frozenlake_env() -> gym.Env:
+    """Creates the FrozenLake rendering env on first use (not at import time)."""
+    env = gym.make(
+        "FrozenLake-v1", render_mode="rgb_array", is_slippery=False, map_name="4x4"
+    )  # desc=["SF", "HG"])
+    env.reset()
+    return env
 
 
 def create_cartpole_dream_image(
@@ -61,6 +74,8 @@ def create_cartpole_dream_image(
     initial_h,
     as_tensor=False,
 ):
+    cartpole_env = _get_cartpole_env()
+
     # CartPoleDebug
     if dreamed_obs.shape == (5,):
         # Set the state of our env to the given observation.
@@ -113,6 +128,7 @@ def create_frozenlake_dream_image(
     initial_h,
     as_tensor=False,
 ):
+    frozenlake_env = _get_frozenlake_env()
     frozenlake_env.unwrapped.s = np.argmax(dreamed_obs, axis=0)
 
     # Produce an RGB-image of the current state.
@@ -176,6 +192,7 @@ if __name__ == "__main__":
     image.show()
 
     # Frozenlake
+    frozenlake_env = _get_frozenlake_env()
     rgb_array = create_frozenlake_dream_image(
         dreamed_obs=np.array([1.0] + [0.0] * (frozenlake_env.observation_space.n - 1)),
         dreamed_V=4.3,

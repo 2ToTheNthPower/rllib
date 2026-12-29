@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 
 from gymnasium.spaces import Box, Discrete
 
+import rllib
 from rllib.algorithms.dqn.dqn_tf_policy import (
     PRIO_WEIGHTS,
     postprocess_nstep_and_prio,

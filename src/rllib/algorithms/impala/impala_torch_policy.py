@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 import gymnasium as gym
 import numpy as np
 
+import rllib
 from rllib.evaluation.postprocessing import compute_bootstrap_value
 from rllib.models.torch.torch_action_dist import TorchCategorical
 from rllib.policy.sample_batch import SampleBatch

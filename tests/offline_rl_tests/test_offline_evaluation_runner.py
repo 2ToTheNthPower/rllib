@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 
 class TestOfflineEvaluationRunner(unittest.TestCase):
     def setUp(self) -> None:
-        data_path = "offline/tests/data/cartpole/cartpole-v1_large"
+        data_path = "tests/offline_rl_tests/data/cartpole/cartpole-v1_large"
         self.base_path = Path(__file__).parents[2]
         self.data_path = "local://" + self.base_path.joinpath(data_path).as_posix()
         # Assign the observation and action spaces.
@@ -137,6 +137,7 @@ class TestOfflineEvaluationRunner(unittest.TestCase):
         )
 
         # Clean up.
+        offline_eval_runner.stop()
         algo.cleanup()
 
     def test_offline_evaluation_runner_loss_fn(self):
@@ -197,6 +198,7 @@ class TestOfflineEvaluationRunner(unittest.TestCase):
         )
 
         # Clean up.
+        offline_eval_runner.stop()
         algo.cleanup()
 
         # Reset the config to the default.

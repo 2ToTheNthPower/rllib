@@ -34,7 +34,9 @@ class TestCQL(unittest.TestCase):
         #   --config='{"output": "/tmp/out"}'
         rllib_dir = Path(__file__).parent.parent.parent.parent
         print(f"rllib dir={rllib_dir}")
-        data_file = os.path.join(rllib_dir, "offline/tests/data/pendulum/small.json")
+        data_file = os.path.join(
+            rllib_dir, "tests/offline_rl_tests/data/pendulum/small.json"
+        )
         print(f"data_file={data_file} exists={os.path.isfile(data_file)}")
 
         config = (

@@ -20,10 +20,10 @@ class TestJsonReader(unittest.TestCase):
 
     def test_itr_batches(self):
         """Test that the json reader iterates over batches of rows correctly."""
-        rllib_dir = Path(__file__).parent.parent.parent.parent
+        rllib_dir = Path(__file__).parent.parent.parent
         print(f"rllib dir={rllib_dir}")
         data_file = os.path.join(
-            rllib_dir, "rllib/offline/tests/data/pendulum/large.json"
+            rllib_dir, "tests/offline_rl_tests/data/pendulum/large.json"
         )
         print(f"data_file={data_file} exists={os.path.isfile(data_file)}")
 

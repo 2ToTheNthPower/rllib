@@ -548,7 +548,7 @@ class TestSampleBatch(unittest.TestCase):
         # This test requires a GPU, otherwise we can't test whether we are
         # moving between devices
         if not torch.cuda.is_available():
-            raise ValueError("This test can only fail if cuda is available.")
+            self.skipTest("This part of the test requires a GPU.")
 
         another_array = np.array([4, 5, 6])
         another_batch = SampleBatch({SampleBatch.OBS: another_array})

@@ -21,8 +21,6 @@ from rllib.policy.sample_batch import convert_ma_batch_to_sample_batch
 from rllib.utils.test_utils import check
 from tests.env_tests.test_multi_agent_env import BasicMultiAgent
 
-register_env("basic_multiagent", lambda _: BasicMultiAgent(2))
-
 
 def _get_mapper():
     # Note(Artur): This was originally part of the unittest.TestCase.setUpClass
@@ -49,6 +47,8 @@ class TestEnvRunnerV2(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         ray.init()
+        # Tune's registry is lost on `ray.shutdown()`, hence register after `ray.init()`.
+        register_env("basic_multiagent", lambda _: BasicMultiAgent(2))
 
     @classmethod
     def tearDownClass(cls):

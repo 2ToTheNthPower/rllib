@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import math
+import threading
+import time
 from typing import TYPE_CHECKING
 
 from rllib.policy.sample_batch import MultiAgentBatch, SampleBatch, concat_samples
@@ -8,7 +10,7 @@ from rllib.utils import unflatten_dict
 from rllib.utils.annotations import DeveloperAPI
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Generator, Iterator
 
     from ray import ObjectRef
     from ray.data import DataIterator
@@ -234,6 +236,26 @@ class MiniBatchDummyIterator(MiniBatchIteratorBase):
 
 
 @DeveloperAPI
+def close_ray_data_iterator(iterator: Generator, timeout_s: float = 1.0) -> None:
+    """Closes a (partially consumed) Ray Data batch iterator and its prefetch threads.
+
+    Ray terminates the entire process if one of these threads still accesses Ray after
+    `ray.shutdown()`.
+
+    Args:
+        iterator: The iterator to close, e.g. `iter(dataset.iter_batches())`.
+        timeout_s: The maximum time to wait for the threads to exit.
+    """
+    # Ray Data doesn't expose its threads, hence find them by name. These might include
+    # threads of other, still open iterators, which won't exit now.
+    threads = [t for t in threading.enumerate() if t.name == "iter_threaded"]
+    iterator.close()
+    deadline = time.monotonic() + timeout_s
+    for thread in threads:
+        thread.join(max(0.0, deadline - time.monotonic()))
+
+
+@DeveloperAPI
 class MiniBatchRayDataIterator:
     def __init__(
         self,
@@ -290,6 +312,10 @@ class MiniBatchRayDataIterator:
                 if not self._num_iters:
                     # Exit the loop.
                     break
+
+    def close(self) -> None:
+        """Stops the current epoch. Call this before `ray.shutdown()`."""
+        close_ray_data_iterator(self._epoch_iterator)
 
 
 @DeveloperAPI

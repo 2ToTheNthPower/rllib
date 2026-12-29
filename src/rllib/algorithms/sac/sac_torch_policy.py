@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from gymnasium.spaces import Box, Discrete
 
+import rllib
 from rllib.algorithms.dqn.dqn_tf_policy import PRIO_WEIGHTS
 from rllib.algorithms.sac.sac_tf_policy import (
     build_sac_model,

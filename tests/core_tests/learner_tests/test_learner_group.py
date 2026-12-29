@@ -6,6 +6,7 @@ import gymnasium as gym
 import numpy as np
 import pytest
 import ray
+import torch
 from ray.util.timer import _Timer
 
 from rllib.algorithms.algorithm_config import AlgorithmConfig
@@ -55,6 +56,18 @@ LOCAL_CONFIGS = {
     "local-cpu": AlgorithmConfig.overrides(num_learners=0, num_gpus_per_learner=0),
     "local-gpu": AlgorithmConfig.overrides(num_learners=0, num_gpus_per_learner=1),
 }
+
+
+def _runnable_scaling_modes(*scaling_modes: str) -> list[str]:
+    """Drops modes needing more GPUs than available (Ray would wait for them forever)."""
+    configs = {**LOCAL_CONFIGS, **REMOTE_CONFIGS}
+    return [
+        mode
+        for mode in scaling_modes
+        if max(configs[mode].get("num_learners", 0), 1)
+        * configs[mode].get("num_gpus_per_learner", 0)
+        <= torch.cuda.device_count()
+    ]
 
 
 FAKE_EPISODES = [
@@ -641,7 +654,9 @@ class TestLearnerGroupCheckpointRestore(unittest.TestCase):
     def test_restore_from_path_multi_rl_module_and_individual_modules(self):
         """Tests whether MultiRLModule- and single RLModule states can be restored."""
         # this is expanded to more scaling modes on the release ci.
-        scaling_modes = ["local-cpu", "multi-gpu-ddp"]
+        scaling_modes = _runnable_scaling_modes(
+            "local-cpu", "multi-cpu-ddp", "multi-gpu-ddp"
+        )
 
         for scaling_mode in scaling_modes:
             print(f"Testing scaling mode: {scaling_mode}.")
@@ -871,7 +886,9 @@ class TestLearnerGroupAsyncUpdate(unittest.TestCase):
 
     def test_async_update(self):
         """Test that async style updates converge to the same result as sync."""
-        scaling_modes = ["multi-gpu-ddp", "multi-cpu-ddp", "remote-gpu"]
+        scaling_modes = _runnable_scaling_modes(
+            "multi-gpu-ddp", "multi-cpu-ddp", "remote-gpu"
+        )
 
         for scaling_mode in scaling_modes:
             print(f"Testing scaling mode: {scaling_mode}.")

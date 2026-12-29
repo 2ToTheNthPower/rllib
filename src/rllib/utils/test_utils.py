@@ -930,7 +930,8 @@ def get_cartpole_dataset_reader(batch_size: int = 1) -> DatasetReader:
         get_dataset_and_shards,
     )
 
-    path = "offline/tests/data/cartpole/large.json"
+    # Relative paths are resolved against the `rllib` package directory.
+    path = "../../tests/offline_rl_tests/data/cartpole/large.json"
     input_config = {"format": "json", "paths": path}
     dataset, _ = get_dataset_and_shards(
         AlgorithmConfig().offline_data(input_="dataset", input_config=input_config)

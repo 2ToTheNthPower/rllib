@@ -5,10 +5,9 @@ import gymnasium as gym
 import numpy as np
 import ray
 
-from rllib.algorithms.ppo import PPOConfig, PPOTF2Policy
+from rllib.algorithms.ppo import PPOConfig, PPOTorchPolicy
 from rllib.policy.policy_map import PolicyMap
 from rllib.utils.test_utils import check
-from rllib.utils.tf_utils import get_tf_eager_cls_if_necessary
 
 
 class TestPolicyMap(unittest.TestCase):
@@ -30,7 +29,7 @@ class TestPolicyMap(unittest.TestCase):
                 enable_env_runner_and_connector_v2=False,
                 enable_rl_module_and_learner=False,
             )
-            .framework("tf2")
+            .framework("torch")
         )
         obs_space = gym.spaces.Box(-1.0, 1.0, (4,), dtype=np.float32)
         dummy_obs = obs_space.sample()
@@ -38,18 +37,16 @@ class TestPolicyMap(unittest.TestCase):
         num_policies = 6
         capacity = 2
 
-        cls = get_tf_eager_cls_if_necessary(PPOTF2Policy, config)
-
         # Create empty PolicyMap.
         for use_swapping in [False, True]:
             policy_map = PolicyMap(
                 capacity=capacity, policy_states_are_swappable=use_swapping
             )
 
-            # Create and add some TF2 policies.
+            # Create and add some torch policies.
             for i in range(num_policies):
                 config.training(lr=(i + 1) * 0.00001)
-                policy = cls(
+                policy = PPOTorchPolicy(
                     observation_space=obs_space,
                     action_space=act_space,
                     config=config.to_dict(),
@@ -104,7 +101,7 @@ class TestPolicyMap(unittest.TestCase):
 
         # Add another policy and see if data structures behave as expected
         config.training(lr=(i + 1) * 0.00001)
-        policy = cls(
+        policy = PPOTorchPolicy(
             observation_space=obs_space,
             action_space=act_space,
             config=config.to_dict(),

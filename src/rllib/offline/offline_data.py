@@ -19,6 +19,7 @@ from rllib.utils.annotations import (
     OverrideToImplementCustomLogic,
     OverrideToImplementCustomLogic_CallToSuperRecommended,
 )
+from rllib.utils.minibatch_utils import close_ray_data_iterator
 
 if TYPE_CHECKING:
     import numpy as np
@@ -301,6 +302,12 @@ class OfflineData:
                     return_iterator=return_iterator,
                     num_shards=num_shards,
                 )
+
+    def close(self) -> None:
+        """Closes the batch iterator, if any. Call this before `ray.shutdown()`."""
+        if isinstance(self.batch_iterators, types.GeneratorType):
+            close_ray_data_iterator(self.batch_iterators)
+            self.batch_iterators = None
 
     @property
     def default_map_batches_kwargs(self):

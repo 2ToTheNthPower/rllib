@@ -97,7 +97,7 @@ class TestFrameWorkAgnosticComponents(unittest.TestCase):
 
         # Create tf Component from json-string (e.g. on command line).
         component = from_config(
-            '{"type": "rllib.utils.tests.'
+            '{"type": "tests.util_tests.'
             'test_framework_agnostic_components.DummyComponent", '
             '"prop_a": "A", "prop_b": -1.0, "prop_c": "non-default", '
             '"framework": "' + "torch" + '"}'
@@ -139,7 +139,7 @@ class TestFrameWorkAgnosticComponents(unittest.TestCase):
 
         # Create torch Component from yaml-string.
         component = from_config(
-            "type: rllib.utils.tests."
+            "type: tests.util_tests."
             "test_framework_agnostic_components.DummyComponent\n"
             "prop_a: B\nprop_b: -1.5\nprop_c: non-default\nframework: "
             "torch"

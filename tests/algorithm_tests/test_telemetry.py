@@ -7,7 +7,10 @@ from ray._common.test_utils import TelemetryCallsite, check_library_usage_teleme
 
 
 @pytest.fixture
-def reset_usage_lib():
+def reset_usage_lib(monkeypatch):
+    # Usage is recorded on import, so forget about imports by previously run tests.
+    monkeypatch.delitem(sys.modules, "rllib", raising=False)
+    ray_usage_lib.reset_global_state()
     yield
     ray.shutdown()
     ray_usage_lib.reset_global_state()
@@ -17,7 +20,8 @@ def reset_usage_lib():
 @pytest.mark.parametrize("callsite", list(TelemetryCallsite))
 def test_not_used_on_import(reset_usage_lib, callsite: TelemetryCallsite):
     def _import_rllib():
-        pass
+        # The import itself is what's being tested, so it must happen at the callsite.
+        import rllib  # noqa: F401
 
     check_library_usage_telemetry(
         _import_rllib, callsite=callsite, expected_library_usages=[set(), {"core"}]
@@ -31,6 +35,9 @@ def test_used_on_import(reset_usage_lib, callsite: TelemetryCallsite):
         # prior to the import. This is a bug.
         if callsite == TelemetryCallsite.DRIVER:
             ray.init()
+
+        # The import itself is what's being tested, so it must happen at the callsite.
+        import rllib  # noqa: F401
 
     check_library_usage_telemetry(
         _use_rllib,

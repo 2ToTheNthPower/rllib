@@ -3514,6 +3514,10 @@ class Algorithm(Checkpointable, Trainable):
         ):
             self.offline_eval_runner_group.stop()
 
+        # Stop reading offline data.
+        if hasattr(self, "offline_data") and self.offline_data is not None:
+            self.offline_data.close()
+
     @OverrideToImplementCustomLogic
     @classmethod
     @override(Trainable)

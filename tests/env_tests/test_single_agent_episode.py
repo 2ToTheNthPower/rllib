@@ -3,7 +3,7 @@ from __future__ import annotations
 import copy
 import unittest
 from collections import defaultdict
-from typing import TYPE_CHECKING, Any, Optional, SupportsFloat
+from typing import TYPE_CHECKING, Any, SupportsFloat
 
 import gymnasium as gym
 import numpy as np
@@ -25,7 +25,7 @@ class TestEnv(gym.Env):
         self.t = 0
 
     def reset(
-        self, *, seed: int | None = None, options: dict[str, Any] | None
+        self, *, seed: int | None = None, options: dict[str, Any] | None = None
     ) -> tuple[ObsType, dict[str, Any]]:
         self.t = 0
         return 0, {}
@@ -50,7 +50,7 @@ class DictTestEnv(gym.Env):
         self.action_space = gym.spaces.Discrete(10)
 
     def reset(
-        self, *, seed: int | None = None, options=Optional[dict[str, Any]]
+        self, *, seed: int | None = None, options: dict[str, Any] | None = None
     ) -> tuple[ObsType, dict[str, Any]]:
         return self.observation_space.sample(), {}
 

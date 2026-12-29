@@ -4,6 +4,8 @@ from ray import tune
 from ray.tune.registry import get_trainable_cls
 from ray.tune.result import TRAINING_ITERATION
 
+import rllib  # noqa: F401  (registers the algorithms with Tune)
+
 
 @pytest.mark.parametrize("algorithm", ["PPO", "IMPALA"])
 def test_custom_resource(algorithm):

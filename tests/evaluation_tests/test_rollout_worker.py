@@ -611,12 +611,13 @@ class TestRolloutWorker(unittest.TestCase):
             local_env_runner=ev,
             remote_workers=[],
         )
-        for _ in range(8):
+        # Episode lengths are random: Sample enough to reliably exceed the thresholds.
+        for _ in range(16):
             batch = ev.sample()
             self.assertEqual(batch.count, 10)
         result = collect_metrics(ws, [])
         self.assertGreater(result["episodes_this_iter"], 3)
-        for _ in range(8):
+        for _ in range(16):
             batch = ev.sample()
             self.assertEqual(batch.count, 10)
         result = collect_metrics(ws, [])
@@ -804,8 +805,8 @@ class TestRolloutWorker(unittest.TestCase):
         ev.stop()
 
         # reset to original
-        del os.environ["ENV_KEY_1"]
-        del os.environ["ENV_KEY_2"]
+        for key in extra_envs:
+            del os.environ[key]
 
     def test_no_env_seed(self):
         ev = RolloutWorker(

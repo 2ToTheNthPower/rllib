@@ -10,6 +10,8 @@ from rllib.utils.framework import try_import_tf
 
 tf, _, _ = try_import_tf()
 
+pytestmark = pytest.mark.skipif(tf is None, reason="TensorFlow is not installed.")
+
 
 @pytest.fixture(scope="module")
 def ray_init_2_cpus():

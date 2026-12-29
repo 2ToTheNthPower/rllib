@@ -31,7 +31,14 @@ from rllib.utils.serialization import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Collection, ItemsView, KeysView, ValuesView
+    from collections.abc import (
+        Callable,
+        Collection,
+        ItemsView,
+        Iterator,
+        KeysView,
+        ValuesView,
+    )
 
     import gymnasium as gym
 
@@ -421,6 +428,10 @@ class MultiRLModule(RLModule):
             A view of the RLModules in this MultiRLModule.
         """
         return self._rl_modules.values()
+
+    def __iter__(self) -> Iterator[ModuleID]:
+        """Returns an iterator over the module IDs in this MultiRLModule."""
+        return iter(self._rl_modules)
 
     def __len__(self) -> int:
         """Returns the number of RLModules within this MultiRLModule."""

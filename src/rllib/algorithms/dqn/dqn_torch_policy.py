@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 import gymnasium as gym
 
+import rllib
 from rllib.algorithms.dqn.dqn_tf_policy import (
     PRIO_WEIGHTS,
     Q_SCOPE,

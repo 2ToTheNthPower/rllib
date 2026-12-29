@@ -62,7 +62,7 @@ def attempt_count_timesteps(tensor_dict: dict):
         if torch and torch.is_tensor(seq_lens):
             return int(seq_lens.sum().item())
         else:
-            return int(sum(seq_lens))
+            return int(np.sum(seq_lens))
 
     for k, v in tensor_dict.items():
         if k == SampleBatch.SEQ_LENS:

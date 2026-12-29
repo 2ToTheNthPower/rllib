@@ -18,7 +18,7 @@ from rllib.policy.sample_batch import MultiAgentBatch
 
 class TestOfflineData(unittest.TestCase):
     def setUp(self) -> None:
-        data_path = "offline/tests/data/cartpole/cartpole-v1_large"
+        data_path = "tests/offline_rl_tests/data/cartpole/cartpole-v1_large"
         self.base_path = Path(__file__).parents[2]
         self.data_path = "local://" + self.base_path.joinpath(data_path).as_posix()
         # Assign the observation and action spaces.

@@ -396,8 +396,10 @@ class Learner(Checkpointable):
         should override this to stop and join those threads, so that
         `LearnerGroup.shutdown()` can tear them down deterministically.
 
-        The default implementation is a no-op.
+        The default implementation closes the Ray Data iterator (offline RL), if any.
         """
+        if self.iterator:
+            self.iterator.close()
 
     @property
     def distributed(self) -> bool:

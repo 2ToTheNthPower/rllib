@@ -408,11 +408,15 @@ class LearnerGroup(Checkpointable):
                 )
                 # Send out new request(s), if there is still capacity on the actors
                 # (each actor is allowed only some number of max in-flight requests
-                # at the same time).
-                num_sent_requests = self._worker_manager.foreach_actor_async(
-                    "update",
-                    kwargs=remote_call_kwargs,
-                )
+                # at the same time). Send either to all Learners or to none: Each update
+                # synchronizes gradients across all Learners, so a Learner whose peer
+                # never received the request would block forever.
+                num_sent_requests = 0
+                if self._worker_manager.all_healthy_actors_have_capacity():
+                    num_sent_requests = self._worker_manager.foreach_actor_async(
+                        "update",
+                        kwargs=remote_call_kwargs,
+                    )
 
                 # Some requests were dropped, record lost ts/data.
                 if num_sent_requests != len(self):

@@ -176,7 +176,7 @@ class TestRNNSequencing(unittest.TestCase):
         time_shift_diff_batch_major = np.ones(shape=(B, T - 1, F), dtype=np.int32)
         time_shift_diff_time_major = np.ones(shape=(T - 1, B, F), dtype=np.int32)
 
-        if tf is not None:
+        if tf1 is not None:
             # Test tensorflow batch-major
             padded_inputs = tf.constant(inputs_numpy)
             batch_major_outputs = add_time_dimension(

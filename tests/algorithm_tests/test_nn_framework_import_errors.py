@@ -1,15 +1,15 @@
 #!/usr/bin/env python
-import os
+import sys
 
 import pytest
 
 from rllib.algorithms import ppo
 
 
-def test_dont_import_torch_error():
+def test_dont_import_torch_error(monkeypatch):
     """Check error being thrown, if torch not installed but configured."""
-    # Do not import tf for testing purposes.
-    os.environ["RLLIB_TEST_NO_TORCH_IMPORT"] = "1"
+    # Do not import torch for testing purposes.
+    monkeypatch.setenv("RLLIB_TEST_NO_TORCH_IMPORT", "1")
     config = (
         ppo.PPOConfig()
         .api_stack(
@@ -24,4 +24,4 @@ def test_dont_import_torch_error():
 
 
 if __name__ == "__main__":
-    test_dont_import_torch_error()
+    sys.exit(pytest.main(["-v", __file__]))

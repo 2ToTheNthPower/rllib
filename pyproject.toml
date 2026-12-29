@@ -26,12 +26,15 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+  "ale-py>=0.12.1",
   "grpcio>=1.86.1",
   "mpe2>=1.2.0",
+  "opencv-python-headless>=5.1.0.95",
   "pettingzoo[butterfly]>=1.28.0",
   "pygame>=2.6.1",
   "pytest>=9.2.0",
   "pytest-sugar>=1.1.1",
+  "ray[default]>=2.61.0",
   "ruff>=0.17.8",
   "supersuit>=3.11.0",
   "ty>=1.5.0",
@@ -74,5 +77,9 @@ convention = "google"
 docstring-code-format = true
 
 [tool.pytest.ini_options]
+# Import test modules under their full path from the repo root (`tests.env_tests...`), so
+# Ray workers, which get the root on their `sys.path`, can unpickle classes from them.
+addopts = ["--import-mode=importlib"]
+consider_namespace_packages = true
 markers = ["timeout: mark test timeout duration"]
 pythonpath = ["."]

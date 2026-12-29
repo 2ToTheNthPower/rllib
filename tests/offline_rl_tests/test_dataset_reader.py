@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 import ray
 
+import rllib
 from rllib.algorithms.algorithm_config import AlgorithmConfig
 from rllib.offline import IOContext
 from rllib.offline.dataset_reader import (
@@ -23,7 +24,7 @@ class TestDatasetReader(unittest.TestCase):
         #  credentials issues, using a local file instead for now.
 
         # cls.dset_path = "s3://air-example-data/rllib/cartpole/large.json"
-        cls.dset_path = "offline/tests/data/pendulum/large.json"
+        cls.dset_path = str(Path(__file__).parent / "data" / "pendulum" / "large.json")
 
     @classmethod
     def tearDownClass(cls) -> None:
@@ -164,7 +165,8 @@ class TestUnzipIfNeeded(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.s3_path = "s3://air-example-data/rllib/pendulum"
-        cls.relative_path = "offline/tests/data/pendulum"
+        # Relative paths are resolved against the `rllib` package directory.
+        cls.relative_path = "../../tests/offline_rl_tests/data/pendulum"
         cls.absolute_path = str(Path(__file__).parent / "data" / "pendulum")
 
     # @TODO: unskip when this is fixed
@@ -249,11 +251,7 @@ class TestUnzipIfNeeded(unittest.TestCase):
             self.assertEqual(
                 os.path.realpath(str(Path(unzipped_paths[0]).absolute())),
                 os.path.realpath(
-                    str(
-                        Path(__file__).parent.parent.parent
-                        / self.relative_path
-                        / "large.json"
-                    )
+                    str(Path(rllib.__file__).parent / self.relative_path / "large.json")
                 ),
             )
 

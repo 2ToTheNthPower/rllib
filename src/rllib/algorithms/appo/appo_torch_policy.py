@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, Any
 import gymnasium as gym
 import numpy as np
 
+import rllib
 import rllib.algorithms.impala.vtrace_torch as vtrace
 from rllib.algorithms.appo.utils import make_appo_models
 from rllib.algorithms.impala.impala_torch_policy import (

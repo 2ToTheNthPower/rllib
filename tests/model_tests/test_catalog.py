@@ -148,6 +148,8 @@ class TestModelCatalog(unittest.TestCase):
         }
 
         for fw, test_cases in test_suite.items():
+            if fw != "torch" and tf1 is None:
+                continue
             for test in test_cases:
                 model_config = {}
                 if test["expected_model"] == "ComplexInputNetwork":
@@ -173,6 +175,7 @@ class TestModelCatalog(unittest.TestCase):
                 self.assertTrue(out.shape == (batch_size, test["num_outputs"]))
                 self.assertTrue(state_outs == [])
 
+    @unittest.skipIf(tf1 is None, "TensorFlow is not installed.")
     def test_custom_model(self):
         ray.init(object_store_memory=1000 * 1024 * 1024)
         ModelCatalog.register_custom_model("foo", CustomModel)
@@ -184,6 +187,7 @@ class TestModelCatalog(unittest.TestCase):
         )
         self.assertEqual(str(type(p1)), str(CustomModel))
 
+    @unittest.skipIf(tf1 is None, "TensorFlow is not installed.")
     def test_custom_action_distribution(self):
         class Model:
             pass
@@ -224,6 +228,7 @@ class TestModelCatalog(unittest.TestCase):
         with self.assertRaises(NotImplementedError):
             dist.entropy()
 
+    @unittest.skipIf(tf1 is None, "TensorFlow is not installed.")
     def test_custom_multi_action_distribution(self):
         class Model:
             pass

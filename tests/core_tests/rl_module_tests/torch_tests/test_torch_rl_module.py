@@ -141,9 +141,8 @@ class TestRLModule(unittest.TestCase):
 
 class TestRLModuleGPU(unittest.TestCase):
     @unittest.skipIf(not _dynamo_is_available(), "torch._dynamo not available")
+    @unittest.skipIf(not torch.cuda.is_available(), "Test requires a GPU.")
     def test_torch_compile_no_memory_leak_gpu(self):
-        assert torch.cuda.is_available()
-
         def get_memory_usage_cuda():
             torch.cuda.empty_cache()
             return torch.cuda.memory_allocated()

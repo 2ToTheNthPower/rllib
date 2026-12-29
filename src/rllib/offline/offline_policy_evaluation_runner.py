@@ -416,6 +416,8 @@ class OfflinePolicyEvaluationRunner(Runner, Checkpointable):
         For example, when using a gym.Env in this EnvRunner, you should make sure
         that its `close()` method is called.
         """
+        if self._batch_iterator:
+            self._batch_iterator.close()
 
     def __del__(self) -> None:
         """If this Actor is deleted, clears all resources used by it."""

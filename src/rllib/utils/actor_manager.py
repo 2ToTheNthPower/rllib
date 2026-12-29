@@ -396,6 +396,20 @@ class FaultTolerantActorManager:
         )
 
     @DeveloperAPI
+    def all_healthy_actors_have_capacity(self, tag: str | None = None) -> bool:
+        """Whether every healthy actor can take another async request right now.
+
+        Args:
+            tag: Only consider in-flight requests with this tag. If None, consider all
+                in-flight requests.
+        """
+        return all(
+            self._remote_actor_states[actor_id].get_num_in_flight_requests(tag)
+            < self._max_remote_requests_in_flight_per_actor
+            for actor_id in self.healthy_actor_ids()
+        )
+
+    @DeveloperAPI
     def is_actor_healthy(self, actor_id: int) -> bool:
         """Whether a remote actor is in healthy state.
 
