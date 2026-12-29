@@ -271,15 +271,14 @@ class DefaultDQNTorchRLModule(TorchRLModule, DefaultDQNRLModule):
             if self.num_atoms > 1:
                 # Compute the advantage stream distribution.
                 af_dist_output = self.compute_advantage_distribution(qf_outs)
-                # Center the advantage stream distribution.
+                # Center the advantage stream distribution over the actions. Note, the
+                # logits have shape (..., num_actions, num_atoms).
                 centered_af_logits = af_dist_output["logits"] - af_dist_output[
                     "logits"
-                ].mean(dim=-1, keepdim=True)
+                ].mean(dim=-2, keepdim=True)
                 # Calculate the Q-value distribution by adding advantage and
-                # value stream.
-                qf_logits = centered_af_logits + vf_outs.view(
-                    -1, *((1,) * (centered_af_logits.dim() - 1))
-                )
+                # value stream. The latter has shape (..., num_atoms).
+                qf_logits = centered_af_logits + vf_outs.unsqueeze(-2)
                 # Calculate probabilites for the Q-value distribution along
                 # the support given by the atoms.
                 qf_probs = nn.functional.softmax(qf_logits, dim=-1)

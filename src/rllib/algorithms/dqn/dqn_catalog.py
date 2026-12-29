@@ -85,7 +85,11 @@ class DQNCatalog(Catalog):
         self.af_head_config = self._get_head_config(
             output_layer_dim=int(self.action_space.n * self.num_atoms)
         )
-        self.vf_head_config = self._get_head_config(output_layer_dim=1)
+        # The value stream also needs one output per atom. A single value, added to all
+        # atoms' logits, would cancel out in the softmax over the atoms.
+        self.vf_head_config = self._get_head_config(
+            output_layer_dim=int(self.num_atoms)
+        )
 
     @OverrideToImplementCustomLogic
     def build_af_head(self, framework: str) -> Model:

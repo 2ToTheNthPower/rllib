@@ -183,6 +183,40 @@ class TestDQNRLModule:
             assert Columns.ACTIONS in output
             assert output[Columns.ACTIONS].shape == (1,)
 
+    @pytest.mark.parametrize("use_lstm", [False, True])
+    def test_dueling_distributional_value_stream(self, use_lstm):
+        """The value stream must contribute to the Q-value distribution."""
+        num_actions, num_atoms = 3, 5
+        module = _get_dqn_module(
+            OBS_SPACES["box"],
+            Discrete(num_actions),
+            num_atoms=num_atoms,
+            use_lstm=use_lstm,
+        )
+        if use_lstm:
+            batch = {
+                Columns.OBS: torch.randn(2, 4, 8),
+                Columns.STATE_IN: {
+                    k: torch.zeros(2, *v.shape)
+                    for k, v in module.get_initial_state().items()
+                },
+            }
+            leading_dims = (2, 4)
+        else:
+            batch = {Columns.OBS: torch.randn(8, 8)}
+            leading_dims = (8,)
+
+        output = module.compute_q_values(batch)
+        assert output["qf_preds"].shape == (*leading_dims, num_actions)
+        assert output["qf_logits"].shape == (*leading_dims, num_actions, num_atoms)
+        # Advantages are centered over the actions, leaving only the value stream.
+        values = module.vf(module.encoder(batch)[ENCODER_OUT])
+        torch.testing.assert_close(output["qf_logits"].mean(dim=-2), values)
+
+        # The value stream must be trainable.
+        output["qf_preds"].square().sum().backward()
+        assert max(p.grad.abs().max() for p in module.vf.parameters()) > 0.01
+
     def test_exploration_randomness_uses_q_value_device(self):
         """Test epsilon-greedy sampling on a non-CPU module device."""
         obs_space = OBS_SPACES["box"]
