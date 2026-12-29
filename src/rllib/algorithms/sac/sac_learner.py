@@ -80,27 +80,20 @@ class SACLearner(DQNLearner):
         config_overrides=None,
         new_should_module_be_updated=None,
     ):
-        # First call `super`'s `add_module` method.
-        super().add_module(
+        # First call `super`'s `add_module` method. This also creates the new module's
+        # log alpha (see `self.curr_log_alpha`) and registers it with its optimizer. Do
+        # not replace that variable here, otherwise it would never be trained.
+        marl_spec = super().add_module(
             module_id=module_id,
             module_spec=module_spec,
             config_overrides=config_overrides,
             new_should_module_be_updated=new_should_module_be_updated,
         )
-        # Now add the log alpha.
-        self.curr_log_alpha[module_id] = self._get_tensor_variable(
-            # Note, we want to train the temperature parameter.
-            [
-                np.log(
-                    self.config.get_config_for_module(module_id).initial_alpha
-                ).astype(np.float32)
-            ],
-            trainable=True,
-        )
         # Add also the target entropy for the new module.
         self.target_entropy[module_id] = self._get_tensor_variable(
             self._get_target_entropy(module_id)
         )
+        return marl_spec
 
     def _get_target_entropy(self, module_id: ModuleID) -> TensorType:
         """Returns the target entropy to use for the loss.

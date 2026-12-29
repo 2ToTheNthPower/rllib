@@ -5,6 +5,7 @@ import pytest
 from rllib.algorithms.sac import SACConfig
 from rllib.core import DEFAULT_MODULE_ID
 from rllib.core.columns import Columns
+from rllib.core.rl_module.rl_module import RLModuleSpec
 from rllib.utils.framework import try_import_torch
 
 torch, _ = try_import_torch()
@@ -21,6 +22,30 @@ def _build_learner(action_space, **training_kwargs):
     )
     spaces = {DEFAULT_MODULE_ID: (OBS_SPACE, action_space)}
     return config.build_learner(spaces=spaces)
+
+
+def _compute_loss(learner, module_id, batch_size=8):
+    module = learner.module[module_id]
+    if isinstance(module.action_space, gym.spaces.Discrete):
+        actions = torch.zeros(batch_size, dtype=torch.long)
+    else:
+        actions = torch.zeros(batch_size, *module.action_space.shape)
+    batch = {
+        Columns.OBS: torch.randn(batch_size, 4),
+        Columns.NEXT_OBS: torch.randn(batch_size, 4),
+        Columns.ACTIONS: actions,
+        Columns.REWARDS: torch.ones(batch_size),
+        Columns.TERMINATEDS: torch.zeros(batch_size),
+        Columns.TRUNCATEDS: torch.zeros(batch_size),
+        "weights": torch.ones(batch_size),
+        "n_step": torch.ones(batch_size),
+    }
+    return learner.compute_loss_for_module(
+        module_id=module_id,
+        config=learner.config.get_config_for_module(module_id),
+        batch=batch,
+        fwd_out=module.forward_train(batch),
+    )
 
 
 @pytest.mark.parametrize(
@@ -50,27 +75,31 @@ def test_discrete_alpha_moves_toward_target_entropy(logit, alpha_increases):
         weight.zero_()
         bias.copy_(torch.tensor([logit, 0.0, 0.0]))
 
-    batch_size = 8
-    batch = {
-        Columns.OBS: torch.randn(batch_size, 4),
-        Columns.NEXT_OBS: torch.randn(batch_size, 4),
-        Columns.ACTIONS: torch.zeros(batch_size, dtype=torch.long),
-        Columns.REWARDS: torch.ones(batch_size),
-        Columns.TERMINATEDS: torch.zeros(batch_size),
-        Columns.TRUNCATEDS: torch.zeros(batch_size),
-        "weights": torch.ones(batch_size),
-        "n_step": torch.ones(batch_size),
-    }
-    loss = learner.compute_loss_for_module(
-        module_id=DEFAULT_MODULE_ID,
-        config=learner.config,
-        batch=batch,
-        fwd_out=module.forward_train(batch),
-    )
-    loss.backward()
+    _compute_loss(learner, DEFAULT_MODULE_ID).backward()
     # Gradient descent increases alpha, if the gradient is negative.
     grad = learner.curr_log_alpha[DEFAULT_MODULE_ID].grad
     assert (grad.item() < 0.0) == alpha_increases
+
+
+@pytest.mark.parametrize("action_space", [BOX, gym.spaces.Discrete(3)])
+def test_alpha_of_added_module_is_trained(action_space):
+    learner = _build_learner(action_space)
+    module_spec = RLModuleSpec.from_module(learner.module[DEFAULT_MODULE_ID])
+    marl_spec = learner.add_module(
+        module_id="new_module",
+        module_spec=module_spec,
+        config_overrides=SACConfig.overrides(initial_alpha=0.5),
+    )
+    module_ids = [DEFAULT_MODULE_ID, "new_module"]
+    old = {mid: learner.curr_log_alpha[mid].item() for mid in module_ids}
+    np.testing.assert_allclose(old["new_module"], np.log(0.5), rtol=1e-5)
+
+    losses = {mid: _compute_loss(learner, mid) for mid in module_ids}
+    gradients = learner.compute_gradients(losses)
+    learner.apply_gradients(learner.postprocess_gradients(gradients))
+    for mid in module_ids:
+        assert learner.curr_log_alpha[mid].item() != old[mid], mid
+    assert "new_module" in marl_spec.module_specs
 
 
 if __name__ == "__main__":
