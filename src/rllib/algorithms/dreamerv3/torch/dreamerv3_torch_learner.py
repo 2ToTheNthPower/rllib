@@ -920,9 +920,11 @@ class DreamerV3TorchLearner(DreamerV3Learner, TorchLearner):
 
         # [1] eq. 11 (first term).
         offset = actor.ema_value_target_pct5
+        # Only scale down large returns, but never scale up small ones (`max(1, S)`).
+        # Otherwise, noise is amplified if returns are sparse or (almost) constant.
         invscale = torch.clamp(
             (actor.ema_value_target_pct95 - actor.ema_value_target_pct5),
-            min=1e-8,
+            min=1.0,
         )
         scaled_value_targets_H_B = (value_targets_H_B - offset) / invscale
         scaled_value_predictions_H_B = (value_predictions_H_B - offset) / invscale
